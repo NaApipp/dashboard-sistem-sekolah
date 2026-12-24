@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMS Kepala Sekolah — Monitoring Pengumuman Sekolah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF6FF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#0F172A',
+        'on-secondary': '#FFFFFF',
+        'accent': '#38BDF8',
+        'on-accent': '#082F49',
+        'accent-soft': '#E0F2FE',
+        'on-accent-soft': '#0369A1',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'surface-glass': '#F8FAFC',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'text-primary': '#0F172A',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'macos-close': '#FF5F57',
+        'macos-minimize': '#FEBC2E',
+        'macos-maximize': '#28C840',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'surface-enter': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased selection:bg-primary-soft selection:text-on-primary-soft">
+
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Read-Only Principal Sidebar -->
+    <aside aria-label="Navigasi Kepala Sekolah" class="hidden lg:flex w-64 min-h-[1024px] bg-secondary text-on-secondary flex-col justify-between border-r border-border/15 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-macos-close"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-macos-minimize"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-macos-maximize"></span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS</span>
+              <span class="font-body text-label-sm text-accent truncate">SMA Negeri 1 Nusantara</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-gutter-md pt-gutter-md pb-gutter-xs">
+          <div class="px-gutter-sm py-1.5 rounded-md bg-surface/5 border border-surface/10 flex items-center justify-between">
+            <span class="font-label text-label-sm text-border-strong">Akses</span>
+            <span class="px-2 py-0.5 rounded-full bg-primary/20 text-accent font-label text-label-sm">Kepala Sekolah</span>
+          </div>
+        </div>
+
+        <nav class="px-gutter-sm py-gutter-sm flex flex-col gap-1">
+          <a href="../sims-dashboard-principal/SimsDashboardPrincipal.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Dashboard</span>
+          </a>
+          <a href="#pengumuman" aria-current="page" class="flex items-center justify-between px-gutter-sm py-2 rounded-md bg-primary text-on-primary font-label text-label-md">
+            <span class="flex items-center gap-gutter-sm"><i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i><span>Pengumuman Sekolah</span></span>
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-surface/10 flex items-center gap-gutter-sm">
+        <span class="w-9 h-9 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-sm shrink-0">SP</span>
+        <div class="min-w-0 flex flex-col">
+          <span class="font-label text-label-md text-on-secondary truncate">Dr. Surya Pratama, M.Pd</span>
+          <span class="font-body text-label-sm text-border-strong truncate">Kepala Sekolah</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Read-Only Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-gutter-md md:px-gutter-lg py-3 flex items-center justify-between">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-body text-label-sm text-text-secondary">
+          <span>SIMS</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-text-muted"></i>
+          <span class="text-text-primary font-medium">Monitoring Pengumuman Sekolah</span>
+        </nav>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle text-on-surface-subtle border border-border font-label text-label-sm">
+          <i data-lucide="lock" class="w-3 h-3"></i> Mode Baca Saja (Monitoring)
+        </span>
+      </header>
+
+      <main class="flex-1 p-gutter-md md:p-gutter-lg max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div>
+          <h1 class="font-headline text-headline-md text-text-primary">Monitoring Pengumuman &amp; Status Publikasi</h1>
+          <p class="font-body text-body-md text-text-secondary">Pantau seluruh pengumuman resmi dari Admin Sekolah/TU, Guru, dan Wali Kelas beserta tingkat keterbacaan penerima.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-gutter-md">
+          <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm"><span class="font-label text-label-sm text-text-secondary">Total Terbit</span><p class="font-headline text-headline-md tabular-nums mt-1">18</p></article>
+          <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm"><span class="font-label text-label-sm text-text-secondary">Terjadwal</span><p class="font-headline text-headline-md text-warning tabular-nums mt-1">2</p></article>
+          <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm"><span class="font-label text-label-sm text-text-secondary">Draft</span><p class="font-headline text-headline-md text-text-secondary tabular-nums mt-1">3</p></article>
+          <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm"><span class="font-label text-label-sm text-text-secondary">Rata-Rata Dibaca</span><p class="font-headline text-headline-md text-success tabular-nums mt-1">91,3%</p></article>
+        </div>
+
+        <div class="bg-surface border border-border rounded-xl overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border font-label text-label-sm text-on-surface-subtle">
+                  <th class="py-3 px-4">Judul Pengumuman</th>
+                  <th class="py-3 px-4">Pembuat</th>
+                  <th class="py-3 px-4">Target</th>
+                  <th class="py-3 px-4">Status Publikasi</th>
+                  <th class="py-3 px-4 tabular-nums">Status Dibaca</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border font-body text-body-sm">
+                <tr>
+                  <td class="py-3 px-4 font-medium text-text-primary">Jadwal Pembagian Rapor Semester Ganjil</td>
+                  <td class="py-3 px-4">Admin Sekolah / TU</td>
+                  <td class="py-3 px-4">Semua Kelas</td>
+                  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Terbit</span></td>
+                  <td class="py-3 px-4 tabular-nums">1.304 / 1.428 (91%)</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-medium text-text-primary">Informasi Libur Akhir Semester</td>
+                  <td class="py-3 px-4">Admin Sekolah / TU</td>
+                  <td class="py-3 px-4">Umum Sekolah</td>
+                  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Terjadwal (24 Des)</span></td>
+                  <td class="py-3 px-4 tabular-nums">—</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-medium text-text-primary">Remedial Matematika Wajib</td>
+                  <td class="py-3 px-4">Ratna Dewi, S.Pd (Guru)</td>
+                  <td class="py-3 px-4">X IPA 1, X IPA 3</td>
+                  <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Terbit</span></td>
+                  <td class="py-3 px-4 tabular-nums">58 / 71 (82%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>lucide.createIcons();</script>
+
+
+</body></html>

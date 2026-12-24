@@ -1,0 +1,1 @@
+<template><div class="space-y-6"><h3 class="text-headline-md font-display">Pengumuman & Notifikasi Guru</h3><div class="bg-surface p-6 rounded-xl border border-border">Pusat pengumuman untuk tenaga pendidik.</div></div></template><script setup></script>

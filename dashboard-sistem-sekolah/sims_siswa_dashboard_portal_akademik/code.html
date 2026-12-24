@@ -1,0 +1,617 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMS Siswa — Dashboard &amp; Portal Akademik</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF6FF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#0F172A',
+        'on-secondary': '#FFFFFF',
+        'accent': '#38BDF8',
+        'on-accent': '#082F49',
+        'accent-soft': '#E0F2FE',
+        'on-accent-soft': '#0369A1',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'surface-glass': '#F8FAFC',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'text-primary': '#0F172A',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'macos-close': '#FF5F57',
+        'macos-minimize': '#FEBC2E',
+        'macos-maximize': '#28C840',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'surface-enter': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased selection:bg-primary-soft selection:text-on-primary-soft">
+
+  <div class="min-h-[1024px] flex bg-background pb-16 lg:pb-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="mobile-sidebar-backdrop" hidden class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- Student Sidebar -->
+    <aside id="app-sidebar" aria-label="Navigasi Portal Siswa" class="fixed inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 -translate-x-full lg:translate-x-0 lg:static transition-transform duration-state-change ease-state-change shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 rounded-full bg-macos-close"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-macos-minimize"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-macos-maximize"></span>
+            </div>
+            <button id="close-mobile-sidebar" type="button" aria-label="Tutup menu" class="lg:hidden p-1 rounded-sm text-border-strong hover:text-on-secondary cursor-pointer">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex flex-col">
+              <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS Siswa</span>
+              <span class="font-body text-label-sm text-accent truncate">SMA Negeri 1 Nusantara</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-gutter-md pt-gutter-md pb-gutter-xs">
+          <div class="px-gutter-sm py-1.5 rounded-md bg-surface/5 border border-surface/10 flex items-center justify-between">
+            <span class="font-label text-label-sm text-border-strong">Kelas</span>
+            <span class="px-2 py-0.5 rounded-full bg-primary/20 text-accent font-label text-label-sm">XI IPA 2</span>
+          </div>
+        </div>
+
+        <nav class="px-gutter-sm py-gutter-sm flex flex-col gap-1">
+          <button type="button" data-view="dashboard" class="siswa-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md bg-primary text-on-primary font-label text-label-md text-left cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Dashboard</span>
+          </button>
+          <button type="button" data-view="jadwal" class="siswa-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
+            <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i><span>Jadwal Pelajaran</span>
+          </button>
+          <button type="button" data-view="absensi" class="siswa-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
+            <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i><span>Absensi Saya</span>
+          </button>
+          <button type="button" data-view="nilai" class="siswa-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
+            <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i><span>Nilai Saya</span>
+          </button>
+          <button type="button" data-view="rapor" class="siswa-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
+            <i data-lucide="award" class="w-4 h-4 shrink-0"></i><span>Rapor</span>
+          </button>
+          <button type="button" data-view="pengumuman" class="siswa-nav-btn flex items-center justify-between px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
+            <span class="flex items-center gap-gutter-sm"><i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i><span>Pengumuman</span></span>
+            <span id="sidebar-unread-pill" class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums">3</span>
+          </button>
+          <button type="button" data-view="profil" class="siswa-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
+            <i data-lucide="user-circle" class="w-4 h-4 shrink-0"></i><span>Profil Saya</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-surface/10 flex items-center gap-gutter-sm">
+        <span class="w-9 h-9 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-sm shrink-0">NP</span>
+        <div class="min-w-0 flex flex-col">
+          <span class="font-label text-label-md text-on-secondary truncate">Nadia Putri Pratama</span>
+          <span class="font-body text-label-sm text-border-strong truncate">NISN 0084921034 • XI IPA 2</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Topbar with Bell Notification Dropdown -->
+      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-gutter-md md:px-gutter-lg py-3">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <button id="open-mobile-sidebar" type="button" aria-label="Buka menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface text-text-secondary border border-border cursor-pointer shrink-0">
+              <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+            <div class="flex flex-col min-w-0">
+              <span id="topbar-title" class="font-headline text-title-md text-text-primary truncate">Halo, Nadia Putri Pratama</span>
+              <span class="font-body text-label-sm text-text-secondary truncate">Kelas XI IPA 2 • Wali Kelas: Ratna Dewi, S.Pd</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm shrink-0 relative">
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle text-on-surface-subtle border border-border font-label text-label-sm">
+              TA 2026/2027 • Ganjil
+            </span>
+
+            <!-- Notification Bell Button -->
+            <button id="bell-btn" type="button" aria-label="Notifikasi pengumuman" aria-expanded="false" class="relative inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface text-text-primary border border-border hover:bg-surface-subtle cursor-pointer">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="bell-badge" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-error text-on-error font-mono text-mono-sm flex items-center justify-center tabular-nums">3</span>
+            </button>
+
+            <!-- Notification Dropdown -->
+            <div id="bell-dropdown" hidden class="absolute right-0 top-12 w-80 sm:w-96 bg-surface border border-border rounded-xl shadow-xl overflow-hidden z-50">
+              <div class="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-subtle">
+                <span class="font-headline text-title-md text-text-primary">Notifikasi Pengumuman</span>
+                <button id="mark-all-read-btn" type="button" class="font-label text-label-sm text-primary hover:underline cursor-pointer">Tandai Semua Dibaca</button>
+              </div>
+              <div class="divide-y divide-border max-h-80 overflow-y-auto">
+                <button type="button" data-view="pengumuman" class="notif-item w-full text-left p-3.5 bg-primary-soft/50 hover:bg-primary-soft flex flex-col gap-1 cursor-pointer">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm">Admin TU</span>
+                    <span class="flex items-center gap-1.5 font-mono text-mono-sm text-text-secondary">
+                      <span class="w-2 h-2 rounded-full bg-primary"></span> 08:00 WIB
+                    </span>
+                  </div>
+                  <p class="font-label text-label-md text-text-primary">Jadwal Pembagian Rapor Semester Ganjil</p>
+                  <p class="font-body text-body-sm text-text-secondary line-clamp-2">Pembagian rapor dilaksanakan Sabtu, 26 Des 2026 pukul 08:30 WIB.</p>
+                </button>
+                <button type="button" data-view="pengumuman" class="notif-item w-full text-left p-3.5 bg-primary-soft/50 hover:bg-primary-soft flex flex-col gap-1 cursor-pointer">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-label text-label-sm">Wali Kelas</span>
+                    <span class="flex items-center gap-1.5 font-mono text-mono-sm text-text-secondary">
+                      <span class="w-2 h-2 rounded-full bg-primary"></span> Kemarin
+                    </span>
+                  </div>
+                  <p class="font-label text-label-md text-text-primary">Persiapan Piket Kebersihan XI IPA 2</p>
+                  <p class="font-body text-body-sm text-text-secondary line-clamp-2">Harap siswa piket hari Jumat datang 15 menit lebih awal.</p>
+                </button>
+                <button type="button" data-view="pengumuman" class="notif-item w-full text-left p-3.5 bg-primary-soft/50 hover:bg-primary-soft flex flex-col gap-1 cursor-pointer">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Guru Mapel</span>
+                    <span class="flex items-center gap-1.5 font-mono text-mono-sm text-text-secondary">
+                      <span class="w-2 h-2 rounded-full bg-primary"></span> 20 Des
+                    </span>
+                  </div>
+                  <p class="font-label text-label-md text-text-primary">Pengumpulan Tugas Portofolio Matematika</p>
+                  <p class="font-body text-body-sm text-text-secondary line-clamp-2">Batas akhir pengumpulan buku catatan &amp; portofolio Bab Matriks.</p>
+                </button>
+                <button type="button" data-view="pengumuman" class="notif-item w-full text-left p-3.5 hover:bg-surface-subtle flex flex-col gap-1 cursor-pointer">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Admin TU • Dibaca</span>
+                    <span class="font-mono text-mono-sm text-text-secondary">15 Des</span>
+                  </div>
+                  <p class="font-label text-label-md text-text-secondary">Jadwal Classmeeting Akhir Semester</p>
+                </button>
+              </div>
+              <div class="p-2.5 border-t border-border bg-surface-subtle text-center">
+                <button type="button" data-view="pengumuman" class="siswa-nav-trigger font-label text-label-sm text-primary hover:underline cursor-pointer">Lihat Semua Pengumuman</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-md md:p-gutter-lg max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- VIEW 1: DASHBOARD SISWA -->
+        <div id="view-dashboard" class="siswa-panel flex flex-col gap-gutter-lg">
+          <!-- Summary Cards -->
+          <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+            <!-- Kehadiran Bulan Ini -->
+            <article class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-text-secondary">Kehadiran Bulan Ini</span>
+                <span class="w-9 h-9 rounded-md bg-success-soft text-on-success-soft flex items-center justify-center"><i data-lucide="calendar-check" class="w-4 h-4"></i></span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="font-headline text-headline-lg text-text-primary tabular-nums">96,7%</span>
+                <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Sangat Baik</span>
+              </div>
+              <p class="font-body text-body-sm text-text-secondary">19 Hadir • 1 Izin • 0 Sakit • 0 Alpa</p>
+            </article>
+
+            <!-- Ringkasan Nilai Terbaru -->
+            <article class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-text-secondary">Rata-Rata Nilai Terbaru</span>
+                <span class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center"><i data-lucide="award" class="w-4 h-4"></i></span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="font-headline text-headline-lg text-text-primary tabular-nums">88,4</span>
+                <span class="px-2 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Di Atas KKM</span>
+              </div>
+              <p class="font-body text-body-sm text-text-secondary">Matematika 90 • Fisika 86 • B. Inggris 91</p>
+            </article>
+
+            <!-- Kartu Pengumuman Terbaru -->
+            <article class="bg-surface border border-primary/40 rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-primary">Pengumuman Terbaru</span>
+                <span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm">3 Belum Dibaca</span>
+              </div>
+              <div>
+                <h2 class="font-headline text-title-md text-text-primary">Jadwal Pembagian Rapor Semester Ganjil</h2>
+                <p class="font-body text-body-sm text-text-secondary mt-1">Sabtu, 26 Des 2026 pukul 08:30 WIB • Admin TU</p>
+              </div>
+              <button type="button" data-view="pengumuman" class="siswa-nav-trigger self-start font-label text-label-sm text-primary hover:underline cursor-pointer">Buka Semua Pengumuman →</button>
+            </article>
+          </section>
+
+          <!-- Jadwal Hari Ini + Tugas & Info Akademik -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-start">
+            <section class="lg:col-span-2 bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="font-headline text-title-lg text-text-primary">Jadwal Pelajaran Hari Ini</h2>
+                  <p class="font-body text-body-sm text-text-secondary">Selasa, 22 Desember 2026 • Kelas XI IPA 2</p>
+                </div>
+                <button type="button" data-view="jadwal" class="siswa-nav-trigger font-label text-label-sm text-primary hover:underline cursor-pointer">Jadwal Mingguan</button>
+              </div>
+              <div class="divide-y divide-border">
+                <div class="py-3 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md bg-surface-subtle font-mono text-mono-sm text-on-surface-subtle">07:15–08:45</span>
+                    <div>
+                      <p class="font-label text-label-md text-text-primary">Bahasa Indonesia</p>
+                      <p class="font-body text-body-sm text-text-secondary">Ruang 204 • Dra. Siti Aminah</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Selesai</span>
+                </div>
+                <div class="py-3 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md bg-primary-soft font-mono text-mono-sm text-on-primary-soft">09:00–10:30</span>
+                    <div>
+                      <p class="font-label text-label-md text-text-primary">Matematika Wajib</p>
+                      <p class="font-body text-body-sm text-text-secondary">Ruang 204 • Ratna Dewi, S.Pd</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Berlangsung</span>
+                </div>
+                <div class="py-3 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-md bg-surface-subtle font-mono text-mono-sm text-on-surface-subtle">10:45–12:15</span>
+                    <div>
+                      <p class="font-label text-label-md text-text-primary">Kimia Peminatan</p>
+                      <p class="font-body text-body-sm text-text-secondary">Lab Kimia • Drs. Agus Salim</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Berikutnya</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-title-lg text-text-primary">Tugas &amp; Info Akademik</h2>
+              <div class="flex flex-col gap-3">
+                <div class="p-3 rounded-lg bg-warning-soft/50 border border-border flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-on-warning-soft">Batas: Besok, 14:00 WIB</span>
+                  <p class="font-label text-label-md text-text-primary">Portofolio Matematika Bab Matriks</p>
+                  <p class="font-body text-body-sm text-text-secondary">Kumpulkan ke meja Ibu Ratna Dewi</p>
+                </div>
+                <div class="p-3 rounded-lg bg-surface-subtle border border-border flex flex-col gap-1">
+                  <span class="font-label text-label-sm text-on-surface-subtle">Info Rapor</span>
+                  <p class="font-label text-label-md text-text-primary">Pengambilan Rapor Ganjil</p>
+                  <p class="font-body text-body-sm text-on-surface-subtle">Sabtu, 26 Des 2026 • Wajib didampingi wali murid</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- VIEW 2: JADWAL PELAJARAN SISWA -->
+        <div id="view-jadwal" hidden class="siswa-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <h1 class="font-headline text-headline-md text-text-primary">Jadwal Pelajaran XI IPA 2</h1>
+              <p class="font-body text-body-sm text-text-secondary">Semester Ganjil TA 2026/2027 • Data khusus kelas Anda.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Resmi Dipublikasikan</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border font-label text-label-sm text-on-surface-subtle">
+                  <th class="py-3 px-4">Jam</th>
+                  <th class="py-3 px-4">Senin</th>
+                  <th class="py-3 px-4">Selasa</th>
+                  <th class="py-3 px-4">Rabu</th>
+                  <th class="py-3 px-4">Kamis</th>
+                  <th class="py-3 px-4">Jumat</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border font-body text-body-sm">
+                <tr>
+                  <td class="py-3 px-4 font-mono text-mono-sm">07:15–08:45</td>
+                  <td class="py-3 px-4">Upacara &amp; PPKn</td>
+                  <td class="py-3 px-4 font-medium text-primary">Bahasa Indonesia</td>
+                  <td class="py-3 px-4">Fisika</td>
+                  <td class="py-3 px-4">Biologi</td>
+                  <td class="py-3 px-4">Pend. Agama</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-mono text-mono-sm">09:00–10:30</td>
+                  <td class="py-3 px-4">Matematika Wajib</td>
+                  <td class="py-3 px-4 font-medium text-primary">Matematika Wajib</td>
+                  <td class="py-3 px-4">Bahasa Inggris</td>
+                  <td class="py-3 px-4">Kimia</td>
+                  <td class="py-3 px-4">PJOK</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-4 font-mono text-mono-sm">10:45–12:15</td>
+                  <td class="py-3 px-4">Fisika</td>
+                  <td class="py-3 px-4 font-medium text-primary">Kimia</td>
+                  <td class="py-3 px-4">Sejarah</td>
+                  <td class="py-3 px-4">Matematika Minat</td>
+                  <td class="py-3 px-4">Informatika</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW 3: ABSENSI SAYA -->
+        <div id="view-absensi" hidden class="siswa-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-text-primary">Rekap Absensi Saya</h1>
+          <p class="font-body text-body-sm text-text-secondary">Riwayat kehadiran pribadi Nadia Putri Pratama (XI IPA 2).</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-lg bg-success-soft text-on-success-soft"><span class="font-label text-label-sm">Hadir</span><p class="font-headline text-headline-md tabular-nums">19 Hari</p></div>
+            <div class="p-3 rounded-lg bg-primary-soft text-on-primary-soft"><span class="font-label text-label-sm">Izin</span><p class="font-headline text-headline-md tabular-nums">1 Hari</p></div>
+            <div class="p-3 rounded-lg bg-warning-soft text-on-warning-soft"><span class="font-label text-label-sm">Sakit</span><p class="font-headline text-headline-md tabular-nums">0 Hari</p></div>
+            <div class="p-3 rounded-lg bg-surface-subtle text-on-surface-subtle"><span class="font-label text-label-sm">Alpa</span><p class="font-headline text-headline-md tabular-nums">0 Hari</p></div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: NILAI SAYA -->
+        <div id="view-nilai" hidden class="siswa-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-headline-md text-text-primary">Nilai Saya — Semester Ganjil 2026/2027</h1>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-surface-subtle border-b border-border font-label text-label-sm text-on-surface-subtle">
+                  <th class="py-3 px-4">Mata Pelajaran</th>
+                  <th class="py-3 px-4 tabular-nums">UH</th>
+                  <th class="py-3 px-4 tabular-nums">UTS</th>
+                  <th class="py-3 px-4 tabular-nums">UAS</th>
+                  <th class="py-3 px-4 tabular-nums">Nilai Akhir</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border font-body text-body-sm">
+                <tr><td class="py-3 px-4 font-medium">Matematika Wajib</td><td class="py-3 px-4 tabular-nums">88</td><td class="py-3 px-4 tabular-nums">90</td><td class="py-3 px-4 tabular-nums">92</td><td class="py-3 px-4 tabular-nums font-bold text-success">90</td></tr>
+                <tr><td class="py-3 px-4 font-medium">Bahasa Inggris</td><td class="py-3 px-4 tabular-nums">90</td><td class="py-3 px-4 tabular-nums">91</td><td class="py-3 px-4 tabular-nums">92</td><td class="py-3 px-4 tabular-nums font-bold text-success">91</td></tr>
+                <tr><td class="py-3 px-4 font-medium">Fisika Peminatan</td><td class="py-3 px-4 tabular-nums">84</td><td class="py-3 px-4 tabular-nums">86</td><td class="py-3 px-4 tabular-nums">88</td><td class="py-3 px-4 tabular-nums font-bold text-primary">86</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW 5: RAPOR DIGITAL -->
+        <div id="view-rapor" hidden class="siswa-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-headline text-headline-md text-text-primary">Rapor Digital Siswa</h1>
+              <p class="font-body text-body-sm text-text-secondary">Semester Ganjil TA 2026/2027 akan tersedia setelah pembagian rapor 26 Des 2026.</p>
+            </div>
+            <button type="button" data-toast-msg="Mengunduh Arsip Rapor Semester Genap 2025/2026 (PDF)" class="toast-trigger px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-sm cursor-pointer self-start">Unduh Rapor Sebelumnya</button>
+          </div>
+        </div>
+
+        <!-- VIEW 6: HALAMAN KHUSUS PENGUMUMAN SISWA -->
+        <div id="view-pengumuman" hidden class="siswa-panel flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-headline text-headline-md text-text-primary">Pengumuman Kelas XI IPA 2 &amp; Sekolah</h1>
+              <p class="font-body text-body-sm text-text-secondary">Menampilkan pengumuman yang ditujukan untuk semua kelas dan khusus kelas XI IPA 2.</p>
+            </div>
+          </div>
+
+          <!-- Filter & Search -->
+          <div class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="search" placeholder="Cari judul pengumuman..." class="w-full pl-9 pr-3 py-2 rounded-md border-border bg-background font-body text-body-sm">
+            </div>
+            <select aria-label="Filter berdasarkan pengirim" class="rounded-md border-border bg-background font-body text-body-sm">
+              <option>Semua Pengirim</option>
+              <option>Admin Sekolah / TU</option>
+              <option>Guru</option>
+              <option>Wali Kelas</option>
+            </select>
+            <input type="date" aria-label="Filter tanggal" class="rounded-md border-border bg-background font-body text-body-sm">
+          </div>
+
+          <!-- List + Detail -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-start">
+            <div class="flex flex-col gap-3">
+              <article class="bg-surface border-2 border-primary rounded-xl p-gutter-md shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">Admin TU • Belum Dibaca</span>
+                  <span class="font-mono text-mono-sm text-text-secondary">22 Des 2026</span>
+                </div>
+                <h2 class="font-headline text-title-md text-text-primary">Jadwal Pembagian Rapor Semester Ganjil 2026/2027</h2>
+                <p class="font-body text-body-sm text-text-secondary">Pembagian rapor dilaksanakan Sabtu, 26 Desember 2026 pukul 08:30 WIB bersama wali murid.</p>
+                <button type="button" data-toast-msg="Pengumuman ditandai sudah dibaca" class="toast-trigger self-start px-3 py-1.5 rounded-md bg-primary text-on-primary font-label text-label-sm cursor-pointer">Tandai Sudah Dibaca</button>
+              </article>
+
+              <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-label text-label-sm">Wali Kelas XI IPA 2</span>
+                  <span class="font-mono text-mono-sm text-text-secondary">21 Des 2026</span>
+                </div>
+                <h2 class="font-headline text-title-md text-text-primary">Persiapan Piket Kebersihan &amp; Dekorasi Kelas</h2>
+                <p class="font-body text-body-sm text-text-secondary">Mohon siswa kelompok piket Jumat hadir 15 menit lebih awal untuk merapikan kelas.</p>
+                <button type="button" data-toast-msg="Pengumuman ditandai sudah dibaca" class="toast-trigger self-start px-3 py-1.5 rounded-md bg-surface-subtle text-on-surface-subtle border border-border font-label text-label-sm cursor-pointer">Tandai Sudah Dibaca</button>
+              </article>
+            </div>
+
+            <!-- Detail Pengumuman Terpilih -->
+            <article class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-3">
+              <span class="font-label text-label-sm text-primary uppercase">Detail Pengumuman</span>
+              <h2 class="font-headline text-title-lg text-text-primary">Jadwal Pembagian Rapor Semester Ganjil 2026/2027</h2>
+              <p class="font-body text-body-sm text-text-secondary">Dari: Rina Wulandari, S.Kom (Admin Sekolah / TU) • Target: Semua Kelas</p>
+              <div class="p-4 rounded-lg bg-background border border-border font-body text-body-sm text-text-primary leading-relaxed">
+                Seluruh siswa kelas X, XI, dan XII wajib didampingi orang tua/wali pada acara pembagian rapor hari Sabtu, 26 Desember 2026 pukul 08:30 WIB di ruang kelas masing-masing.
+              </div>
+              <div class="flex items-center justify-between p-3 rounded-lg bg-surface-subtle border border-border">
+                <span class="font-label text-label-sm text-text-primary">Lampiran: Surat_Edaran_Rapor_Ganjil_2026.pdf</span>
+                <button type="button" data-toast-msg="Mengunduh lampiran..." class="toast-trigger font-label text-label-sm text-primary hover:underline cursor-pointer">Unduh</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- VIEW 7: PROFIL SAYA -->
+        <div id="view-profil" hidden class="siswa-panel bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-3">
+          <h1 class="font-headline text-headline-md text-text-primary">Profil Siswa</h1>
+          <p class="font-body text-body-sm text-text-secondary">Nadia Putri Pratama • NISN 0084921034 • Kelas XI IPA 2 • Wali Kelas: Ratna Dewi, S.Pd</p>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Navigasi Bawah Siswa" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border grid grid-cols-5 py-1.5">
+      <button type="button" data-view="dashboard" class="siswa-nav-trigger flex flex-col items-center gap-0.5 text-primary font-label text-label-sm cursor-pointer"><i data-lucide="home" class="w-4 h-4"></i><span>Beranda</span></button>
+      <button type="button" data-view="jadwal" class="siswa-nav-trigger flex flex-col items-center gap-0.5 text-text-secondary font-label text-label-sm cursor-pointer"><i data-lucide="calendar-days" class="w-4 h-4"></i><span>Jadwal</span></button>
+      <button type="button" data-view="nilai" class="siswa-nav-trigger flex flex-col items-center gap-0.5 text-text-secondary font-label text-label-sm cursor-pointer"><i data-lucide="book-open" class="w-4 h-4"></i><span>Nilai</span></button>
+      <button type="button" data-view="pengumuman" class="siswa-nav-trigger flex flex-col items-center gap-0.5 text-text-secondary font-label text-label-sm cursor-pointer"><i data-lucide="megaphone" class="w-4 h-4"></i><span>Info</span></button>
+      <button type="button" data-view="profil" class="siswa-nav-trigger flex flex-col items-center gap-0.5 text-text-secondary font-label text-label-sm cursor-pointer"><i data-lucide="user" class="w-4 h-4"></i><span>Profil</span></button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-banner" hidden class="fixed bottom-20 lg:bottom-5 right-5 z-50 bg-secondary text-on-secondary px-4 py-3 rounded-lg shadow-lg flex items-center gap-2.5 font-label text-label-sm">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-accent shrink-0"></i>
+    <span id="toast-message">Berhasil</span>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('mobile-sidebar-backdrop');
+    document.getElementById('open-mobile-sidebar')?.addEventListener('click', () => { sidebar.classList.remove('-translate-x-full'); backdrop.hidden = false; });
+    const closeSidebar = () => { sidebar.classList.add('-translate-x-full'); backdrop.hidden = true; };
+    document.getElementById('close-mobile-sidebar')?.addEventListener('click', closeSidebar);
+    backdrop?.addEventListener('click', closeSidebar);
+
+    function switchView(viewId) {
+      document.querySelectorAll('.siswa-panel').forEach(p => { p.hidden = p.id !== `view-${viewId}`; });
+      document.querySelectorAll('.siswa-nav-btn').forEach(b => {
+        const active = b.dataset.view === viewId;
+        b.classList.toggle('bg-primary', active);
+        b.classList.toggle('text-on-primary', active);
+        b.classList.toggle('text-border-strong', !active);
+      });
+      document.getElementById('bell-dropdown').hidden = true;
+      closeSidebar();
+    }
+    document.querySelectorAll('.siswa-nav-btn, .siswa-nav-trigger, .notif-item').forEach(b => {
+      b.addEventListener('click', () => switchView(b.dataset.view));
+    });
+
+    // Bell dropdown toggle
+    const bellBtn = document.getElementById('bell-btn');
+    const bellDrop = document.getElementById('bell-dropdown');
+    bellBtn?.addEventListener('click', () => {
+      bellDrop.hidden = !bellDrop.hidden;
+      bellBtn.setAttribute('aria-expanded', String(!bellDrop.hidden));
+    });
+
+    document.getElementById('mark-all-read-btn')?.addEventListener('click', () => {
+      document.getElementById('bell-badge').hidden = true;
+      document.getElementById('sidebar-unread-pill').hidden = true;
+      showToast('Semua notifikasi pengumuman ditandai sudah dibaca');
+    });
+
+    const toastEl = document.getElementById('toast-banner');
+    const toastMsg = document.getElementById('toast-message');
+    let timer;
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastEl.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => { toastEl.hidden = true; }, 3000);
+    }
+    document.querySelectorAll('.toast-trigger').forEach(b => b.addEventListener('click', () => showToast(b.dataset.toastMsg)));
+  </script>
+
+
+</body></html>

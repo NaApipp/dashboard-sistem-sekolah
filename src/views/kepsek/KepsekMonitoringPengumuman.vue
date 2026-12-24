@@ -1,0 +1,1 @@
+<template><div class="space-y-6"><h3 class="text-headline-md font-display">Monitoring Pengumuman Sekolah</h3><div class="bg-surface p-6 rounded-xl border border-border">Daftar pengumuman resmi sekolah untuk dipantau.</div></div></template><script setup></script>

@@ -1,0 +1,1 @@
+<template><div class="space-y-6"><h3 class="text-headline-md font-display">Dasbor Guru & Wali Kelas</h3><div class="bg-surface p-6 rounded-xl border border-border">Jadwal mengajar hari ini dan informasi kelas perwalian.</div></div></template><script setup></script>

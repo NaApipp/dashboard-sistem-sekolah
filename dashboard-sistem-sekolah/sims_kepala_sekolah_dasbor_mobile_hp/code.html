@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMS Kepala Sekolah — Dasbor Mobile (HP)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF6FF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#0F172A',
+        'on-secondary': '#FFFFFF',
+        'accent': '#38BDF8',
+        'on-accent': '#082F49',
+        'accent-soft': '#E0F2FE',
+        'on-accent-soft': '#0369A1',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'surface-glass': '#F8FAFC',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'text-primary': '#0F172A',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'macos-close': '#FF5F57',
+        'macos-minimize': '#FEBC2E',
+        'macos-maximize': '#28C840',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'surface-enter': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-text-primary font-body antialiased selection:bg-primary-soft selection:text-on-primary-soft">
+
+  <div class="min-h-[884px] flex flex-col bg-background pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Sticky Mobile Topbar -->
+    <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-accent text-on-accent flex items-center justify-center shrink-0 font-headline text-label-lg shadow-sm">
+          SP
+        </div>
+        <div class="min-w-0 flex flex-col">
+          <span class="font-headline text-title-md text-text-primary truncate leading-tight">Dr. Surya Pratama, M.Pd</span>
+          <span class="font-body text-label-sm text-on-surface-subtle truncate">Kepala Sekolah • Mode Baca Saja</span>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-surface-subtle border border-border text-on-surface-subtle font-label text-label-sm whitespace-nowrap shrink-0">
+        Baca Saja
+      </span>
+    </header>
+
+    <main class="flex-1 p-4 flex flex-col gap-4">
+      <!-- ==================== TAB 1: RINGKASAN ==================== -->
+      <div id="ks-tab-ringkasan" class="ks-panel flex flex-col gap-4">
+        <section class="bg-secondary text-on-secondary rounded-2xl p-4 shadow-md flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-slate-800 text-accent font-label text-label-sm border border-slate-700">Monitoring Eksekutif</span>
+            <span class="font-mono text-mono-sm text-slate-300">22 Des 2026</span>
+          </div>
+          <h1 class="font-headline text-title-lg text-on-secondary">Kinerja SMA Negeri 1 Nusantara</h1>
+          <p class="font-body text-body-sm text-slate-300">93,6% siswa tuntas di atas KKM 75,0 pada semester berjalan.</p>
+        </section>
+
+        <!-- 2x2 Executive KPI Grid -->
+        <section class="grid grid-cols-2 gap-3">
+          <article class="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-subtle">Total Siswa</span>
+            <span class="font-headline text-headline-md text-text-primary tabular-nums">1.428</span>
+            <span class="font-body text-label-sm text-on-success-soft">42 Rombel</span>
+          </article>
+          <article class="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-subtle">Total Guru</span>
+            <span class="font-headline text-headline-md text-text-primary tabular-nums">78</span>
+            <span class="font-body text-label-sm text-on-primary-soft">96% Sertifikasi</span>
+          </article>
+          <article class="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-subtle">Kehadiran Hari Ini</span>
+            <span class="font-headline text-headline-md text-success tabular-nums">96,8%</span>
+            <span class="font-body text-label-sm text-on-surface-subtle">+0,6% vs 30h</span>
+          </article>
+          <article class="bg-surface border border-border rounded-xl p-3.5 shadow-sm flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-subtle">Rata-rata Nilai</span>
+            <span class="font-headline text-headline-md text-primary tabular-nums">84,6</span>
+            <span class="font-body text-label-sm text-on-surface-subtle">KKM 75,0</span>
+          </article>
+        </section>
+
+        <!-- Kehadiran Terendah -->
+        <section class="bg-surface border border-border rounded-xl p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-title-md text-text-primary">Kehadiran Terendah</h2>
+            <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm whitespace-nowrap shrink-0">Perlu Perhatian</span>
+          </div>
+          <div class="divide-y divide-border">
+            <div class="py-2.5 flex items-center justify-between">
+              <div><p class="font-label text-label-md text-text-primary">1. XI IPS 2</p><p class="font-body text-label-sm text-on-surface-subtle">34 siswa • 3 alfa hari ini</p></div>
+              <span class="font-mono text-mono-sm text-error font-semibold tabular-nums">89,4%</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <div><p class="font-label text-label-md text-text-primary">2. X IPA 4</p><p class="font-body text-label-sm text-on-surface-subtle">36 siswa • 2 sakit, 1 izin</p></div>
+              <span class="font-mono text-mono-sm text-warning font-semibold tabular-nums">91,2%</span>
+            </div>
+            <div class="py-2.5 flex items-center justify-between">
+              <div><p class="font-label text-label-md text-text-primary">3. XII IPS 1</p><p class="font-body text-label-sm text-on-surface-subtle">32 siswa • 2 izin kegiatan</p></div>
+              <span class="font-mono text-mono-sm text-warning font-semibold tabular-nums">92,8%</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 2: KEHADIRAN ==================== -->
+      <div id="ks-tab-kehadiran" class="ks-panel hidden flex flex-col gap-3">
+        <h1 class="font-headline text-title-lg text-text-primary">Analisis Kehadiran Siswa</h1>
+        <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex items-center justify-between">
+          <div><p class="font-label text-label-md text-text-primary">Dimas Saputra</p><p class="font-body text-label-sm text-on-surface-subtle">XI IPS 2 • 2 Sakit, 1 Izin</p></div>
+          <span class="px-2.5 py-1 rounded-full bg-red-50 text-error font-label text-label-sm whitespace-nowrap shrink-0">5 Alfa</span>
+        </article>
+        <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex items-center justify-between">
+          <div><p class="font-label text-label-md text-text-primary">Rizky Ramadhan</p><p class="font-body text-label-sm text-on-surface-subtle">X IPA 4 • 3 Sakit, 2 Izin</p></div>
+          <span class="px-2.5 py-1 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm whitespace-nowrap shrink-0">3 Alfa</span>
+        </article>
+      </div>
+
+      <!-- ==================== TAB 3: CAPAIAN NILAI ==================== -->
+      <div id="ks-tab-nilai" class="ks-panel hidden flex flex-col gap-3">
+        <h1 class="font-headline text-title-lg text-text-primary">Capaian Nilai Sekolah</h1>
+        <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex items-center justify-between">
+          <div><p class="font-label text-label-md text-text-primary">Bahasa Indonesia</p><p class="font-body text-label-sm text-on-surface-subtle">Di bawah KKM: 3,1%</p></div>
+          <span class="font-headline text-title-lg text-primary tabular-nums">86,8</span>
+        </article>
+        <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex items-center justify-between">
+          <div><p class="font-label text-label-md text-text-primary">Bahasa Inggris</p><p class="font-body text-label-sm text-on-surface-subtle">Di bawah KKM: 4,5%</p></div>
+          <span class="font-headline text-title-lg text-primary tabular-nums">85,9</span>
+        </article>
+        <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex items-center justify-between">
+          <div><p class="font-label text-label-md text-text-primary">Matematika Wajib</p><p class="font-body text-label-sm text-on-surface-subtle">Di bawah KKM: 9,2%</p></div>
+          <span class="font-headline text-title-lg text-text-primary tabular-nums">81,4</span>
+        </article>
+      </div>
+
+      <!-- ==================== TAB 4: INPUT GURU ==================== -->
+      <div id="ks-tab-guru" class="ks-panel hidden flex flex-col gap-3">
+        <h1 class="font-headline text-title-lg text-text-primary">Kelengkapan Input Guru</h1>
+        <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <p class="font-label text-label-md text-text-primary">Ratna Dewi, S.Pd</p>
+            <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Lengkap</span>
+          </div>
+          <div class="h-2 rounded-full bg-surface-subtle"><div class="h-full bg-success rounded-full w-full"></div></div>
+          <span class="font-body text-label-sm text-on-surface-subtle">Absensi 100% • Nilai 100%</span>
+        </article>
+        <article class="bg-surface border border-border rounded-xl p-4 shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <p class="font-label text-label-md text-text-primary">Hendra Gunawan, S.E</p>
+            <span class="px-2 py-0.5 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm">Tindak Lanjut</span>
+          </div>
+          <div class="h-2 rounded-full bg-surface-subtle"><div class="h-full bg-warning rounded-full w-1/2"></div></div>
+          <span class="font-body text-label-sm text-on-surface-subtle">Absensi 72% • Nilai 50%</span>
+        </article>
+      </div>
+
+      <!-- ==================== TAB 5: PROFIL ==================== -->
+      <div id="ks-tab-profil" class="ks-panel hidden flex flex-col gap-4">
+        <section class="bg-surface border border-border rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl bg-accent text-on-accent flex items-center justify-center font-headline text-title-lg shrink-0">SP</div>
+          <div class="min-w-0">
+            <h1 class="font-headline text-title-lg text-text-primary truncate">Dr. Surya Pratama, M.Pd</h1>
+            <p class="font-body text-body-sm text-on-surface-subtle">Kepala Sekolah • Mode Baca Saja</p>
+          </div>
+        </section>
+        <a href="../sims-authentication/SimsAuthentication.html" class="w-full py-3 px-4 rounded-xl border border-border bg-surface text-error font-label text-label-lg flex items-center justify-center gap-2 shadow-sm">
+          <i data-lucide="log-out" class="w-4 h-4"></i><span>Keluar dari Sesi</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation -->
+    <nav aria-label="Navigasi Kepala Sekolah Mobile" class="fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border grid grid-cols-5 py-2 shadow-lg">
+      <button type="button" data-tab="ringkasan" onclick="switchKsTab(&#39;ringkasan&#39;)" class="ks-nav flex flex-col items-center gap-1 py-1 text-primary font-label text-label-sm cursor-pointer">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span>Ringkasan</span>
+      </button>
+      <button type="button" data-tab="kehadiran" onclick="switchKsTab(&#39;kehadiran&#39;)" class="ks-nav flex flex-col items-center gap-1 py-1 text-on-surface-subtle font-label text-label-sm cursor-pointer">
+        <i data-lucide="calendar-check" class="w-5 h-5"></i><span>Absensi</span>
+      </button>
+      <button type="button" data-tab="nilai" onclick="switchKsTab(&#39;nilai&#39;)" class="ks-nav flex flex-col items-center gap-1 py-1 text-on-surface-subtle font-label text-label-sm cursor-pointer">
+        <i data-lucide="award" class="w-5 h-5"></i><span>Nilai</span>
+      </button>
+      <button type="button" data-tab="guru" onclick="switchKsTab(&#39;guru&#39;)" class="ks-nav flex flex-col items-center gap-1 py-1 text-on-surface-subtle font-label text-label-sm cursor-pointer">
+        <i data-lucide="clipboard-check" class="w-5 h-5"></i><span>Guru</span>
+      </button>
+      <button type="button" data-tab="profil" onclick="switchKsTab(&#39;profil&#39;)" class="ks-nav flex flex-col items-center gap-1 py-1 text-on-surface-subtle font-label text-label-sm cursor-pointer">
+        <i data-lucide="user" class="w-5 h-5"></i><span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    function switchKsTab(tabKey) {
+      document.querySelectorAll('.ks-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('ks-tab-' + tabKey).classList.remove('hidden');
+      document.querySelectorAll('.ks-nav').forEach(btn => {
+        const active = btn.dataset.tab === tabKey;
+        btn.className = active
+          ? 'ks-nav flex flex-col items-center gap-1 py-1 text-primary font-label text-label-sm cursor-pointer'
+          : 'ks-nav flex flex-col items-center gap-1 py-1 text-on-surface-subtle font-label text-label-sm cursor-pointer';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    lucide.createIcons();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,1 @@
+<template><div class="space-y-6"><h3 class="text-headline-md font-display">Portal Akademik Siswa</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="bg-surface p-6 rounded-xl border border-border">Jadwal Pelajaran Hari Ini</div><div class="bg-surface p-6 rounded-xl border border-border">Rekap Nilai Terbaru</div></div></div></template><script setup></script>
