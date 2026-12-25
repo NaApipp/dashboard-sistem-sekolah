@@ -1,0 +1,454 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIMS — Lupa Password</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF6FF',
+        'on-primary-soft': '#1E40AF',
+        'secondary': '#0F172A',
+        'on-secondary': '#FFFFFF',
+        'accent': '#38BDF8',
+        'on-accent': '#082F49',
+        'accent-soft': '#E0F2FE',
+        'on-accent-soft': '#0369A1',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#475569',
+        'surface-glass': '#F8FAFC',
+        'border': '#E2E8F0',
+        'border-strong': '#CBD5E1',
+        'text-primary': '#0F172A',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'macos-close': '#FF5F57',
+        'macos-minimize': '#FEBC2E',
+        'macos-maximize': '#28C840',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'surface-enter': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-text-primary font-body antialiased min-h-[1024px] flex flex-col justify-center p-gutter-md lg:p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="auth-toast" class="fixed top-6 right-6 z-50 hidden items-center gap-3 bg-secondary text-on-secondary px-4 py-3 rounded-lg shadow-lg border border-slate-700 max-w-md transition-all duration-state-change">
+    <div class="w-8 h-8 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
+      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    </div>
+    <div class="flex-1 min-w-0">
+      <p id="toast-title" class="text-label-md font-semibold text-on-secondary">Berhasil</p>
+      <p id="toast-desc" class="text-body-sm text-slate-300">Tindakan berhasil diproses.</p>
+    </div>
+    <button type="button" onclick="hideToast()" class="text-slate-300 hover:text-on-secondary p-1 rounded" aria-label="Tutup notifikasi">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- Main macOS Application Window -->
+  <main class="w-full max-w-6xl mx-auto bg-surface rounded-2xl border border-border shadow-xl overflow-hidden">
+    <!-- macOS Window Chrome -->
+    <header class="bg-surface-subtle border-b border-border px-4 py-3 flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2" aria-hidden="true">
+          <span class="w-3 h-3 rounded-full bg-macos-close inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-macos-minimize inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-macos-maximize inline-block"></span>
+        </div>
+        <div class="h-4 w-px bg-border-strong hidden sm:block"></div>
+        <div class="flex items-center gap-2">
+          <span class="text-label-md font-semibold text-text-primary">SIMS</span>
+          <span class="text-body-sm text-on-surface-subtle hidden sm:inline">— Pemulihan Kata Sandi</span>
+        </div>
+      </div>
+
+      <!-- Flow Switcher (Masuk Akun & Lupa Password) -->
+      <nav class="flex flex-wrap items-center gap-1 bg-surface p-1 rounded-lg border border-border" aria-label="Alur Autentikasi">
+        <a href="../sims-authentication/SimsAuthentication.html" class="px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change text-on-surface-subtle hover:bg-surface-subtle">
+          Masuk Akun
+        </a>
+        <a href="SimsLupaPassword.html" aria-current="page" class="px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change bg-primary text-on-primary">
+          Lupa Password
+        </a>
+      </nav>
+    </header>
+
+    <!-- Split Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
+      <!-- Left Dark Navy Brand & Visi Misi Panel -->
+      <aside class="lg:col-span-5 bg-secondary text-on-secondary p-gutter-lg lg:p-gutter-xl flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
+        <div class="space-y-gutter-lg">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0">
+              <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="font-headline text-title-md text-on-secondary leading-tight">SMA Negeri 1 Nusantara</p>
+              <p class="text-body-sm text-slate-300">Sistem Informasi Manajemen Sekolah</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm bg-slate-800 text-accent border border-slate-700">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+              <span>Visi Sekolah</span>
+            </span>
+            <h1 class="font-headline text-title-lg text-on-secondary leading-snug">
+              “Mewujudkan generasi berkarakter unggul, berprestasi akademik, berwawasan global, dan adaptif terhadap teknologi.”
+            </h1>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-slate-800">
+            <p class="text-label-sm uppercase tracking-wider text-accent">Misi Sekolah</p>
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-lg bg-slate-800 text-accent flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </div>
+              <p class="text-body-sm text-slate-300">Menyelenggarakan pembelajaran aktif yang terintegrasi dengan teknologi dan literasi digital.</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-lg bg-slate-800 text-accent flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </div>
+              <p class="text-body-sm text-slate-300">Membangun tata kelola sekolah yang transparan, disiplin, dan kolaboratif bagi seluruh warga sekolah.</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-lg bg-slate-800 text-accent flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </div>
+              <p class="text-body-sm text-slate-300">Mengembangkan potensi akademik, kreativitas, dan karakter siswa secara berkelanjutan.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg mt-gutter-lg border-t border-slate-800 flex items-center justify-between text-body-sm text-slate-300">
+          <span class="font-mono text-mono-sm">SIMS v2.4.0</span>
+          <span>TA 2025/2026 • Semester Genap</span>
+        </div>
+      </aside>
+
+      <!-- Right Panel: Lupa Password (Verifikasi -> Ganti Password) -->
+      <section class="lg:col-span-7 bg-surface p-gutter-lg lg:p-gutter-xl flex flex-col justify-center">
+        <!-- STEP 1: VERIFIKASI NISN/NIP & TANGGAL LAHIR -->
+        <div id="step-verify" class="space-y-gutter-lg max-w-xl w-full mx-auto">
+          <div class="space-y-1">
+            <a href="../sims-authentication/SimsAuthentication.html" class="inline-flex items-center gap-1.5 text-label-sm text-on-surface-subtle hover:text-text-primary mb-2">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Kembali ke Halaman Masuk</span>
+            </a>
+            <h2 class="font-headline text-headline-md text-text-primary">Lupa Password</h2>
+            <p class="text-body-sm text-on-surface-subtle">Masukkan NISN atau NIP beserta tanggal, bulan, dan tahun lahir Anda. Jika data cocok, Anda dapat langsung mengganti password.</p>
+          </div>
+
+          <form id="form-forgot" onsubmit="handleForgotSubmit(event)" class="space-y-4" novalidate>
+            <div id="forgot-error" class="hidden items-start gap-2.5 p-3 rounded-lg bg-red-50 border border-red-200 text-error text-body-sm">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+              <span id="forgot-error-text">Data NISN / NIP dan tanggal lahir tidak cocok. Periksa kembali data Anda.</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="forgot-identifier" class="block text-label-md text-text-primary">NISN (Siswa) / NIP (Guru &amp; Staf)</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
+                  <i data-lucide="id-card" class="w-4 h-4"></i>
+                </span>
+                <input id="forgot-identifier" type="text" required value="0084129901" placeholder="Masukkan NISN atau NIP terdaftar" class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-border bg-surface font-mono text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="block text-label-md text-text-primary">Tanggal, Bulan &amp; Tahun Lahir</span>
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label for="forgot-day" class="sr-only">Tanggal Lahir</label>
+                  <input id="forgot-day" type="number" min="1" max="31" value="14" placeholder="Tgl (DD)" class="w-full px-3 py-2.5 rounded-lg border border-border bg-surface font-mono text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                </div>
+                <div>
+                  <label for="forgot-month" class="sr-only">Bulan Lahir</label>
+                  <select id="forgot-month" class="w-full px-3 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                    <option value="01">Januari</option>
+                    <option value="02">Februari</option>
+                    <option value="03">Maret</option>
+                    <option value="04">April</option>
+                    <option value="05" selected>Mei</option>
+                    <option value="06">Juni</option>
+                    <option value="07">Juli</option>
+                    <option value="08">Agustus</option>
+                    <option value="09">September</option>
+                    <option value="10">Oktober</option>
+                    <option value="11">November</option>
+                    <option value="12">Desember</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="forgot-year" class="sr-only">Tahun Lahir</label>
+                  <input id="forgot-year" type="number" min="1950" max="2020" value="2009" placeholder="Tahun (YYYY)" class="w-full px-3 py-2.5 rounded-lg border border-border bg-surface font-mono text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-lg bg-primary-soft border border-blue-200 text-on-primary-soft text-body-sm flex items-start gap-2.5">
+              <i data-lucide="shield-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
+              <span>Sistem mencocokkan NISN/NIP dan tanggal lahir dengan data induk sekolah. Jika sesuai, form ganti password baru akan langsung terbuka.</span>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-body-sm text-on-surface-subtle">Contoh data cocok: <code class="font-mono text-mono-sm text-text-primary">0084129901</code> • 14 Mei 2009</span>
+              <button type="button" onclick="simulateForgotMismatch()" class="text-label-sm text-on-surface-subtle hover:text-text-primary underline decoration-dotted">
+                Uji tidak cocok
+              </button>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-semibold text-label-lg flex items-center justify-center gap-2 shadow-sm transition-colors duration-state-change">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Verifikasi Data &amp; Ganti Password</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- STEP 2: GANTI PASSWORD BARU (MUNCUL JIKA DATA COCOK) -->
+        <div id="step-reset" class="hidden space-y-gutter-lg max-w-xl w-full mx-auto">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-success-soft text-on-success-soft text-label-sm">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span id="reset-verified-badge">Identitas Terverifikasi • Nadia Putri (Siswa)</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-text-primary">Buat Password Baru</h2>
+            <p class="text-body-sm text-on-surface-subtle">Data NISN / NIP dan tanggal lahir Anda cocok. Silakan atur kata sandi baru untuk akun SIMS Anda.</p>
+          </div>
+
+          <form onsubmit="handleResetSubmit(event)" class="space-y-4">
+            <div class="space-y-1.5">
+              <label for="reset-new-password" class="block text-label-md text-text-primary">Password Baru</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                </span>
+                <input id="reset-new-password" type="password" required oninput="checkStrength(this.value, &#39;reset-strength-bar&#39;, &#39;reset-strength-label&#39;)" placeholder="Minimal 8 karakter kombinasi" class="w-full pl-10 pr-11 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                <button type="button" onclick="togglePassword(&#39;reset-new-password&#39;, this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-subtle hover:text-text-primary p-1" aria-label="Tampilkan password">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <div class="flex-1 h-1.5 rounded-full bg-surface-subtle overflow-hidden">
+                  <div id="reset-strength-bar" class="h-full w-2/3 bg-primary transition-all duration-state-change"></div>
+                </div>
+                <span id="reset-strength-label" class="text-label-sm text-on-surface-subtle">Kuat</span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="reset-confirm-password" class="block text-label-md text-text-primary">Konfirmasi Password Baru</label>
+              <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
+                  <i data-lucide="check-check" class="w-4 h-4"></i>
+                </span>
+                <input id="reset-confirm-password" type="password" required placeholder="Ulangi password baru Anda" class="w-full pl-10 pr-11 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                <button type="button" onclick="togglePassword(&#39;reset-confirm-password&#39;, this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-subtle hover:text-text-primary p-1" aria-label="Tampilkan konfirmasi password">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+              <button type="button" onclick="backToVerify()" class="px-4 py-2.5 rounded-lg border border-border bg-surface hover:bg-surface-subtle text-label-lg text-text-primary">
+                Kembali
+              </button>
+              <button type="submit" class="flex-1 py-2.5 px-4 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-semibold text-label-lg flex items-center justify-center gap-2 shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Password Baru</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const RECOVERY_ACCOUNTS = {
+      '0084129901': { name: 'Nadia Putri (Siswa)', dob: '14-05-2009' },
+      '0091234410': { name: 'Rafi Pratama (Siswa)', dob: '22-08-2010' },
+      '198604122010012014': { name: 'Ratna Dewi, S.Pd (Guru)', dob: '12-04-1986' },
+      '198907192014021003': { name: 'Ahmad Fauzi, M.Pd (Guru)', dob: '19-07-1989' }
+    };
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.innerHTML = isPassword ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
+      lucide.createIcons();
+    }
+
+    function showToast(title, desc) {
+      const toast = document.getElementById('auth-toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-desc').textContent = desc;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('auth-toast');
+      toast.classList.add('hidden');
+      toast.classList.remove('flex');
+    }
+
+    function simulateForgotMismatch() {
+      const err = document.getElementById('forgot-error');
+      document.getElementById('forgot-error-text').textContent = 'Kombinasi NISN / NIP dan tanggal lahir tidak cocok dengan data induk sekolah.';
+      err.classList.remove('hidden');
+      err.classList.add('flex');
+    }
+
+    function handleForgotSubmit(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('forgot-identifier').value.trim();
+      const dayRaw = document.getElementById('forgot-day').value.trim();
+      const monthVal = document.getElementById('forgot-month').value;
+      const yearVal = document.getElementById('forgot-year').value.trim();
+      const err = document.getElementById('forgot-error');
+
+      if (!idVal || !dayRaw || !monthVal || !yearVal) {
+        document.getElementById('forgot-error-text').textContent = 'Mohon lengkapi NISN / NIP serta tanggal, bulan, dan tahun lahir Anda.';
+        err.classList.remove('hidden');
+        err.classList.add('flex');
+        return;
+      }
+
+      const dayPadded = dayRaw.padStart(2, '0');
+      const dobInput = `${dayPadded}-${monthVal}-${yearVal}`;
+      const match = RECOVERY_ACCOUNTS[idVal];
+
+      if (!match || match.dob !== dobInput) {
+        document.getElementById('forgot-error-text').textContent = 'Data NISN / NIP dan tanggal lahir tidak cocok. Pastikan sesuai dengan data induk sekolah.';
+        err.classList.remove('hidden');
+        err.classList.add('flex');
+        return;
+      }
+
+      err.classList.add('hidden');
+      err.classList.remove('flex');
+      document.getElementById('reset-verified-badge').textContent = `Identitas Terverifikasi • ${match.name}`;
+      document.getElementById('step-verify').classList.add('hidden');
+      document.getElementById('step-reset').classList.remove('hidden');
+      showToast('Data Cocok', 'Identitas terverifikasi. Silakan buat password baru Anda.');
+    }
+
+    function backToVerify() {
+      document.getElementById('step-reset').classList.add('hidden');
+      document.getElementById('step-verify').classList.remove('hidden');
+    }
+
+    function handleResetSubmit(e) {
+      e.preventDefault();
+      showToast('Password Diperbarui', 'Password baru tersimpan. Silakan masuk kembali di halaman Masuk Akun.');
+    }
+
+    function checkStrength(val, barId, labelId) {
+      const bar = document.getElementById(barId);
+      const label = document.getElementById(labelId);
+      if (val.length < 6) {
+        bar.className = 'h-full w-1/3 bg-error transition-all duration-state-change';
+        label.textContent = 'Lemah';
+      } else if (val.length < 10) {
+        bar.className = 'h-full w-2/3 bg-primary transition-all duration-state-change';
+        label.textContent = 'Kuat';
+      } else {
+        bar.className = 'h-full w-full bg-success transition-all duration-state-change';
+        label.textContent = 'Sangat Kuat';
+      }
+    }
+
+    lucide.createIcons();
+  </script>
+
+
+</body></html>

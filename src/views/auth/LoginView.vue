@@ -3,7 +3,7 @@
     <!-- Toast Notification -->
     <div v-if="toast.show" class="fixed top-6 right-6 z-50 flex items-center gap-3 bg-secondary text-on-secondary px-4 py-3 rounded-lg shadow-lg border border-slate-700 max-w-md transition-all duration-150">
       <div class="w-8 h-8 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
-        <i class="w-4 h-4" data-lucide="check-circle-2">✓</i>
+        ✓
       </div>
       <div class="flex-1 min-w-0">
         <p class="text-label-md font-semibold text-on-secondary">{{ toast.title }}</p>
@@ -38,9 +38,6 @@
           </router-link>
           <router-link to="/auth/lupa-password" class="px-3 py-1.5 rounded-md text-label-sm transition-colors text-on-surface-subtle hover:bg-surface-subtle">
             Lupa Password
-          </router-link>
-          <router-link to="/auth/reset-password" class="px-3 py-1.5 rounded-md text-label-sm transition-colors text-on-surface-subtle hover:bg-surface-subtle">
-            Reset Password
           </router-link>
         </nav>
       </header>
@@ -101,7 +98,7 @@
           <div class="space-y-6 max-w-xl w-full mx-auto">
             <div class="space-y-1">
               <h2 class="font-headline text-headline-md text-text-primary">Masuk ke SIMS</h2>
-              <p class="text-body-sm text-on-surface-subtle">Masukkan NIP, NISN, atau Email beserta password akun Anda untuk masuk ke dashboard.</p>
+              <p class="text-body-sm text-on-surface-subtle">Masukkan NIP, NISN, atau email beserta password akun Anda untuk masuk ke dashboard.</p>
             </div>
 
             <!-- Login Form -->
@@ -121,7 +118,7 @@
                     v-model="form.identifier"
                     type="text"
                     required
-                    placeholder="Masukkan NIP, NISN, atau email"
+                    placeholder="Masukkan NIP, NISN, atau email Anda"
                     class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   >
                 </div>
@@ -183,7 +180,7 @@
                 <button type="button" @click="quickFill('servis@sims.id', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Servis</button>
                 <button type="button" @click="quickFill('rina.tu@sman1nusantara.sch.id', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Admin TU</button>
                 <button type="button" @click="quickFill('kepsek@sman1nusantara.sch.id', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Kepsek</button>
-                <button type="button" @click="quickFill('1234567890', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Siswa</button>
+                <button type="button" @click="quickFill('0084129901', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Siswa</button>
               </div>
             </div>
           </div>
@@ -200,18 +197,17 @@ import { useAuthStore } from '../../stores/auth'
 
 const router = useRouter()
 const route = useRoute()
-const authStore = useAuthStore()
+const auth = useAuthStore()
 
 const form = reactive({
   identifier: '198704122011012008',
-  password: 'password123',
+  password: 'SimsAkun#2026',
   remember: true
 })
 
+const showPassword = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
-const showPassword = ref(false)
-
 const toast = reactive({
   show: false,
   title: '',
@@ -227,33 +223,38 @@ function showToast(title, desc) {
   }, 4000)
 }
 
-function simulateError() {
-  errorMessage.value = 'Kombinasi NIP / NISN dan password tidak sesuai. Sisa percobaan: 4 kali.'
-}
-
 function quickFill(id, pw) {
   form.identifier = id
   form.password = pw
   errorMessage.value = ''
 }
 
+function simulateError() {
+  errorMessage.value = 'Kombinasi NIP / NISN dan password tidak sesuai. Sisa percobaan: 4 kali.'
+}
+
 async function handleLoginSubmit() {
   if (!form.identifier || !form.password) {
-    errorMessage.value = 'Mohon lengkapi NIP / NISN dan password Anda.'
+    errorMessage.value = 'Mohon lengkapi NIP / NISN / email dan password Anda.'
     return
   }
 
   loading.value = true
   errorMessage.value = ''
+
   try {
-    const user = await authStore.login({ email: form.identifier, password: form.password }, form.remember)
-    showToast('Autentikasi Berhasil', `Mengarahkan ke dashboard ${user.role}...`)
-    const redirect = route.query.redirect || authStore.getDashboardRouteForRole(user.role)
+    const user = await auth.login({
+      identifier: form.identifier,
+      password: form.password
+    }, form.remember)
+
+    showToast('Autentikasi Berhasil', `Mengarahkan ke dashboard ${user.role || 'pengguna'}...`)
+    const redirectPath = route.query.redirect || auth.getDashboardRouteForRole(user.role)
     setTimeout(() => {
-      router.push(redirect)
-    }, 1000)
+      router.push(redirectPath)
+    }, 800)
   } catch (err) {
-    errorMessage.value = err.message || 'Gagal masuk. Periksa kembali NIP/NISN/Email dan kata sandi.'
+    errorMessage.value = err.message || 'Gagal masuk. Periksa kembali NIP/NISN dan password Anda.'
   } finally {
     loading.value = false
   }

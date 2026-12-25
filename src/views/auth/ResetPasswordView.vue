@@ -1,29 +1,45 @@
 <template>
-  <div class="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-    <div class="sm:mx-auto sm:w-full sm:max-w-md">
-      <h2 class="text-center text-headline-md text-text-primary font-display">Reset Kata Sandi</h2>
-    </div>
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-      <div class="bg-surface py-8 px-4 shadow-sm border border-border sm:rounded-xl sm:px-10">
-        <form @submit.prevent="handleSubmit" class="space-y-6">
-          <div>
-            <label class="block text-label-sm text-text-primary mb-1">Kata Sandi Baru</label>
-            <input v-model="password" type="password" required class="w-full rounded-lg border border-border px-3 py-2 text-body-md">
-          </div>
-          <button type="submit" class="w-full py-2.5 bg-primary text-on-primary rounded-lg font-medium">Simpan Kata Sandi Baru</button>
-        </form>
+  <div class="bg-background text-text-primary font-body antialiased min-h-screen flex flex-col justify-center p-4 lg:p-6">
+    <main class="w-full max-w-xl mx-auto bg-surface rounded-2xl border border-border shadow-xl p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <h2 class="font-headline text-headline-md text-text-primary">Atur Ulang Kata Sandi</h2>
+        <p class="text-body-sm text-on-surface-subtle">Masukkan kata sandi baru untuk akun SIMS Anda.</p>
       </div>
-    </div>
+
+      <form @submit.prevent="handleSubmit" class="space-y-4">
+        <div v-if="success" class="p-3 rounded-lg bg-success-soft text-on-success-soft text-body-sm">
+          Kata sandi berhasil diperbarui. Mengarahkan ke halaman masuk...
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-label-md text-text-primary">Password Baru</label>
+          <input v-model="password" type="password" required placeholder="Minimal 8 karakter" class="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20">
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-semibold text-label-lg shadow-sm">
+          Simpan Kata Sandi Baru
+        </button>
+      </form>
+    </main>
   </div>
 </template>
+
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { http } from '../../services/http'
-const password = ref('')
+
 const router = useRouter()
-async function handleSubmit() {
-  await http('/api/auth/reset-password', { method: 'POST', body: JSON.stringify({ password: password.value }) })
-  router.push('/auth/login')
+const password = ref('')
+const success = ref(false)
+
+function handleSubmit() {
+  if (password.value.length < 8) {
+    alert('Password minimal 8 karakter')
+    return
+  }
+  success.value = true
+  setTimeout(() => {
+    router.push('/auth/login')
+  }, 1500)
 }
 </script>

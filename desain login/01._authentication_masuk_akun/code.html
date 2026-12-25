@@ -147,20 +147,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <!-- Flow Switcher Tabs -->
+      <!-- Flow Switcher Tabs (Masuk Akun & Lupa Password) -->
       <nav class="flex flex-wrap items-center gap-1 bg-surface p-1 rounded-lg border border-border" aria-label="Alur Autentikasi">
-        <button type="button" data-flow="login" onclick="switchFlow(&#39;login&#39;)" class="flow-tab px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change bg-primary text-on-primary">
+        <a href="SimsAuthentication.html" aria-current="page" class="px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change bg-primary text-on-primary">
           Masuk Akun
-        </button>
-        <button type="button" data-flow="forgot" onclick="switchFlow(&#39;forgot&#39;)" class="flow-tab px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change text-on-surface-subtle hover:bg-surface-subtle">
+        </a>
+        <a href="../sims-lupa-password/SimsLupaPassword.html" class="px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change text-on-surface-subtle hover:bg-surface-subtle">
           Lupa Password
-        </button>
-        <button type="button" data-flow="reset" onclick="switchFlow(&#39;reset&#39;)" class="flow-tab px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change text-on-surface-subtle hover:bg-surface-subtle">
-          Reset Password
-        </button>
-        <button type="button" data-flow="first-login" onclick="switchFlow(&#39;first-login&#39;)" class="flow-tab px-3 py-1.5 rounded-md text-label-sm transition-colors duration-state-change text-on-surface-subtle hover:bg-surface-subtle">
-          Ganti Password Pertama Kali
-        </button>
+        </a>
       </nav>
     </header>
 
@@ -252,9 +246,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <div class="space-y-1.5">
               <div class="flex items-center justify-between">
                 <label for="login-password" class="block text-label-md text-text-primary">Password</label>
-                <button type="button" onclick="switchFlow(&#39;forgot&#39;)" class="text-label-sm text-primary hover:underline">
+                <a href="../sims-lupa-password/SimsLupaPassword.html" class="text-label-sm text-primary hover:underline">
                   Lupa password?
-                </button>
+                </a>
               </div>
               <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
@@ -283,205 +277,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </button>
           </form>
 
-          <!-- First Login Helper -->
-          <div class="p-3.5 rounded-lg bg-surface-subtle border border-border flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <i data-lucide="sparkles" class="w-4 h-4 text-primary shrink-0"></i>
-              <span class="text-body-sm text-on-surface-subtle">Baru menerima akun dengan password sementara?</span>
-            </div>
-            <button type="button" onclick="switchFlow(&#39;first-login&#39;)" class="text-label-sm text-primary hover:underline">
-              Aktivasi &amp; Ganti Password →
-            </button>
-          </div>
-        </div>
-
-        <!-- FLOW 2: LUPA PASSWORD -->
-        <div id="view-forgot" class="auth-view hidden space-y-gutter-lg max-w-xl w-full mx-auto">
-          <div class="space-y-1">
-            <button type="button" onclick="switchFlow(&#39;login&#39;)" class="inline-flex items-center gap-1.5 text-label-sm text-on-surface-subtle hover:text-text-primary mb-2">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              <span>Kembali ke Halaman Masuk</span>
-            </button>
-            <h2 class="font-headline text-headline-md text-text-primary">Lupa Password</h2>
-            <p class="text-body-sm text-on-surface-subtle">Masukkan email sekolah, NIP, atau NISN terdaftar untuk menerima tautan pemulihan kata sandi.</p>
-          </div>
-
-          <form onsubmit="handleForgotSubmit(event)" class="space-y-4">
-            <div class="space-y-1.5">
-              <label for="forgot-email" class="block text-label-md text-text-primary">Email Terdaftar / NIP / NISN</label>
-              <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
-                  <i data-lucide="mail" class="w-4 h-4"></i>
-                </span>
-                <input id="forgot-email" type="email" required value="rina.tu@sman1nusantara.sch.id" placeholder="contoh: nama@sman1nusantara.sch.id" class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-lg bg-primary-soft border border-blue-200 text-on-primary-soft text-body-sm flex items-start gap-2.5">
-              <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
-              <span>Tautan reset password berlaku selama 15 menit. Jika tidak memiliki akses email, hubungi Admin Sekolah / TU untuk reset manual.</span>
-            </div>
-
-            <button type="submit" class="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-semibold text-label-lg flex items-center justify-center gap-2 shadow-sm transition-colors duration-state-change">
-              <i data-lucide="send" class="w-4 h-4"></i>
-              <span>Kirim Tautan Reset Password</span>
-            </button>
-          </form>
-
-          <!-- Confirmation State -->
-          <div id="forgot-sent-card" class="hidden p-4 rounded-xl bg-success-soft border border-green-200 space-y-3">
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-full bg-surface text-success flex items-center justify-center shrink-0">
-                <i data-lucide="mail-check" class="w-4 h-4"></i>
-              </div>
-              <div>
-                <p class="text-label-md font-semibold text-on-success-soft">Tautan Pemulihan Terkirim</p>
-                <p class="text-body-sm text-on-success-soft">Kami telah mengirim instruksi reset ke <span class="font-mono text-mono-sm">r***@sman1nusantara.sch.id</span>.</p>
-              </div>
-            </div>
-            <div class="flex items-center justify-end">
-              <button type="button" onclick="switchFlow(&#39;reset&#39;)" class="px-3.5 py-2 rounded-lg bg-success text-on-success text-label-sm hover:opacity-95">
-                Buka Form Reset Password →
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- FLOW 3: RESET PASSWORD -->
-        <div id="view-reset" class="auth-view hidden space-y-gutter-lg max-w-xl w-full mx-auto">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-success-soft text-on-success-soft text-label-sm">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-              <span>Token Reset Valid • Berlaku 14:48</span>
-            </div>
-            <h2 class="font-headline text-headline-md text-text-primary">Buat Password Baru</h2>
-            <p class="text-body-sm text-on-surface-subtle">Atur ulang kata sandi akun Anda agar dapat kembali masuk ke portal SIMS.</p>
-          </div>
-
-          <form onsubmit="handleResetSubmit(event)" class="space-y-4">
-            <div class="space-y-1.5">
-              <label for="reset-new-password" class="block text-label-md text-text-primary">Password Baru</label>
-              <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
-                  <i data-lucide="lock" class="w-4 h-4"></i>
-                </span>
-                <input id="reset-new-password" type="password" oninput="checkStrength(this.value, &#39;reset-strength-bar&#39;, &#39;reset-strength-label&#39;)" placeholder="Minimal 8 karakter kombinasi" class="w-full pl-10 pr-11 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                <button type="button" onclick="togglePassword(&#39;reset-new-password&#39;, this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-subtle hover:text-text-primary p-1" aria-label="Tampilkan password">
-                  <i data-lucide="eye" class="w-4 h-4"></i>
-                </button>
-              </div>
-              <!-- Strength Bar -->
-              <div class="flex items-center gap-2 pt-1">
-                <div class="flex-1 h-1.5 rounded-full bg-surface-subtle overflow-hidden">
-                  <div id="reset-strength-bar" class="h-full w-2/3 bg-primary transition-all duration-state-change"></div>
-                </div>
-                <span id="reset-strength-label" class="text-label-sm text-on-surface-subtle">Kuat</span>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <label for="reset-confirm-password" class="block text-label-md text-text-primary">Konfirmasi Password Baru</label>
-              <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
-                  <i data-lucide="check-check" class="w-4 h-4"></i>
-                </span>
-                <input id="reset-confirm-password" type="password" placeholder="Ulangi password baru Anda" class="w-full pl-10 pr-11 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                <button type="button" onclick="togglePassword(&#39;reset-confirm-password&#39;, this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-subtle hover:text-text-primary p-1" aria-label="Tampilkan konfirmasi password">
-                  <i data-lucide="eye" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-3 pt-2">
-              <button type="button" onclick="switchFlow(&#39;login&#39;)" class="px-4 py-2.5 rounded-lg border border-border bg-surface hover:bg-surface-subtle text-label-lg text-text-primary">
-                Batal
-              </button>
-              <button type="submit" class="flex-1 py-2.5 px-4 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-semibold text-label-lg flex items-center justify-center gap-2 shadow-sm">
-                <i data-lucide="save" class="w-4 h-4"></i>
-                <span>Simpan Password Baru</span>
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- FLOW 4: GANTI PASSWORD PERTAMA KALI -->
-        <div id="view-first-login" class="auth-view hidden space-y-gutter-lg max-w-xl w-full mx-auto">
-          <div class="space-y-2">
-            <div class="p-3.5 rounded-lg bg-warning-soft border border-amber-200 text-on-warning-soft flex items-start gap-2.5">
-              <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i>
-              <div class="text-body-sm">
-                <p class="font-semibold">Wajib Ganti Password Pertama Kali</p>
-                <p>Akun Anda masih menggunakan password sementara dari Admin Sekolah / TU. Perbarui kata sandi untuk mengaktifkan akses penuh.</p>
-              </div>
-            </div>
-            <h2 class="font-headline text-headline-md text-text-primary pt-1">Aktivasi &amp; Keamanan Akun</h2>
-          </div>
-
-          <form onsubmit="handleFirstLoginSubmit(event)" class="space-y-4">
-            <div class="space-y-1.5">
-              <label for="first-temp-password" class="block text-label-md text-text-primary">Password Sementara</label>
-              <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-subtle">
-                  <i data-lucide="key" class="w-4 h-4"></i>
-                </span>
-                <input id="first-temp-password" type="password" value="Temp#2026" class="w-full pl-10 pr-11 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                <button type="button" onclick="togglePassword(&#39;first-temp-password&#39;, this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-subtle hover:text-text-primary p-1" aria-label="Tampilkan password sementara">
-                  <i data-lucide="eye" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="space-y-1.5">
-                <label for="first-new-password" class="block text-label-md text-text-primary">Password Baru</label>
-                <div class="relative">
-                  <input id="first-new-password" type="password" placeholder="Minimal 8 karakter" class="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                  <button type="button" onclick="togglePassword(&#39;first-new-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-subtle hover:text-text-primary p-1" aria-label="Tampilkan password baru">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="space-y-1.5">
-                <label for="first-confirm-password" class="block text-label-md text-text-primary">Ulangi Password Baru</label>
-                <div class="relative">
-                  <input id="first-confirm-password" type="password" placeholder="Ketik ulang password" class="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-border bg-surface text-body-md text-text-primary placeholder:text-on-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                  <button type="button" onclick="togglePassword(&#39;first-confirm-password&#39;, this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-subtle hover:text-text-primary p-1" aria-label="Tampilkan ulangi password">
-                    <i data-lucide="eye" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Password Checklist -->
-            <div class="grid grid-cols-2 gap-2 p-3 rounded-lg bg-surface-subtle border border-border text-body-sm text-on-surface-subtle">
-              <div class="flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0"></i>
-                <span>Minimal 8 karakter</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0"></i>
-                <span>Huruf besar &amp; kecil</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0"></i>
-                <span>Mengandung angka</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0"></i>
-                <span>Berbeda dari password awal</span>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-3 pt-1">
-              <button type="button" onclick="switchFlow(&#39;login&#39;)" class="px-4 py-2.5 rounded-lg border border-border bg-surface hover:bg-surface-subtle text-label-lg text-text-primary">
-                Kembali
-              </button>
-              <button type="submit" class="flex-1 py-2.5 px-4 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-semibold text-label-lg flex items-center justify-center gap-2 shadow-sm">
-                <i data-lucide="shield-check" class="w-4 h-4"></i>
-                <span>Aktifkan Akun &amp; Masuk</span>
-              </button>
-            </div>
-          </form>
         </div>
       </section>
     </div>
@@ -566,10 +361,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       showToast('Autentikasi Berhasil', 'Mengarahkan ke dashboard ' + resolved.role + '...');
     }
 
+    const RECOVERY_ACCOUNTS = {
+      '0084129901': { name: 'Nadia Putri (Siswa)', dob: '14-05-2009' },
+      '0091234410': { name: 'Rafi Pratama (Siswa)', dob: '22-08-2010' },
+      '198604122010012014': { name: 'Ratna Dewi, S.Pd (Guru)', dob: '12-04-1986' },
+      '198907192014021003': { name: 'Ahmad Fauzi, M.Pd (Guru)', dob: '19-07-1989' }
+    };
+
+    function simulateForgotMismatch() {
+      const err = document.getElementById('forgot-error');
+      document.getElementById('forgot-error-text').textContent = 'Kombinasi NISN / NIP dan tanggal lahir tidak cocok dengan data induk sekolah.';
+      err.classList.remove('hidden');
+      err.classList.add('flex');
+    }
+
     function handleForgotSubmit(e) {
       e.preventDefault();
-      document.getElementById('forgot-sent-card').classList.remove('hidden');
-      showToast('Tautan Terkirim', 'Silakan periksa kotak masuk email sekolah Anda.');
+      const idVal = document.getElementById('forgot-identifier').value.trim();
+      const dayRaw = document.getElementById('forgot-day').value.trim();
+      const monthVal = document.getElementById('forgot-month').value;
+      const yearVal = document.getElementById('forgot-year').value.trim();
+      const err = document.getElementById('forgot-error');
+
+      if (!idVal || !dayRaw || !monthVal || !yearVal) {
+        document.getElementById('forgot-error-text').textContent = 'Mohon lengkapi NISN / NIP serta tanggal, bulan, dan tahun lahir Anda.';
+        err.classList.remove('hidden');
+        err.classList.add('flex');
+        return;
+      }
+
+      const dayPadded = dayRaw.padStart(2, '0');
+      const dobInput = `${dayPadded}-${monthVal}-${yearVal}`;
+      const match = RECOVERY_ACCOUNTS[idVal];
+
+      if (!match || match.dob !== dobInput) {
+        document.getElementById('forgot-error-text').textContent = 'Data NISN / NIP dan tanggal lahir tidak cocok. Pastikan sesuai dengan data induk sekolah.';
+        err.classList.remove('hidden');
+        err.classList.add('flex');
+        return;
+      }
+
+      err.classList.add('hidden');
+      err.classList.remove('flex');
+      document.getElementById('reset-verified-badge').textContent = `Identitas Terverifikasi • ${match.name}`;
+      showToast('Data Cocok', 'Identitas terverifikasi. Silakan buat password baru Anda.');
+      switchFlow('reset');
     }
 
     function handleResetSubmit(e) {
