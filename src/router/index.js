@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { defineComponent, h } from 'vue'
 import { useAuthStore } from '../stores/auth'
+import guruMobile from './guruMobile'
 
-// Halaman switcher dev hanya aktif di development & mock
 const routes = [
   {
     path: '/',
@@ -79,12 +79,22 @@ const routes = [
     component: () => import('../layouts/GuruLayout.vue'),
     meta: { requiresAuth: true, allowedRoles: ['teacher', 'guru', 'wali_kelas'] },
     children: [
-      { path: 'dasbor', name: 'GuruDashboard', component: () => import('../views/guru/GuruDashboardHome.vue') },
+      {
+        path: 'dasbor',
+        name: 'GuruDashboard',
+        component: () => import('../views/guru/GuruDashboardHome.vue'),
+        // Di layar HP pindah ke Beranda mobile, kecuali diminta dasbor lengkap
+        beforeEnter: (to) =>
+          window.innerWidth < 768 && !to.query.lengkap
+            ? { name: 'guru-beranda', params: to.params }
+            : true,
+      },
       { path: 'jadwal', name: 'GuruJadwalMingguan', component: () => import('../views/guru/GuruJadwalMingguan.vue') },
       { path: 'absensi', name: 'GuruAbsensi', component: () => import('../views/guru/GuruAbsensiKelas.vue') },
       { path: 'nilai', name: 'GuruNilai', component: () => import('../views/guru/GuruInputNilaiMapel.vue') },
       { path: 'jurnal', name: 'GuruJurnal', component: () => import('../views/guru/GuruJurnal.vue') },
       { path: 'pengumuman', name: 'GuruPengumuman', component: () => import('../views/guru/GuruPengumuman.vue') },
+      ...guruMobile,
     ],
   },
   {
