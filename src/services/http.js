@@ -92,7 +92,7 @@ export async function http(endpoint, options = {}) {
       }
     }
 
-    if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/refresh') && !endpoint.includes('/auth/security-pin') && !endpoint.includes('/auth/forgot-password')) {
+    if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/refresh') && !endpoint.includes('/auth/security-pin') && !endpoint.includes('/auth/forgot-password') && !endpoint.includes('/auth/first-login-change')) {
       const originalRequest = { endpoint, options }
       
       if (!isRefreshing) {
@@ -162,15 +162,9 @@ export async function http(endpoint, options = {}) {
       throw new ApiError(200, 'Invalid JSON response from server', 'INVALID_JSON')
     })
     if (jsonRes.success !== undefined) {
-      return {
-        data: jsonRes.data,
-        meta: jsonRes.meta || {}
-      }
+      return jsonRes.data !== undefined ? jsonRes.data : jsonRes
     }
-    return {
-      data: jsonRes,
-      meta: jsonRes.meta || {}
-    }
+    return jsonRes
   } catch (error) {
     clearTimeout(timeoutId)
     if (error.name === 'AbortError') {
