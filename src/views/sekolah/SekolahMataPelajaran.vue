@@ -173,9 +173,9 @@ export default {
       loading.value = true
       errorMessage.value = ''
       try {
-        const res = await getMapelList({ q: searchQuery.value, kelompok: kelompokFilter.value })
-        mapelList.value = res.items
-        totalItems.value = res.total
+        const res = await getMapelList({ search: searchQuery.value })
+        mapelList.value = res.items || res.data || res || []
+        totalItems.value = res.meta?.total ?? res.total ?? mapelList.value.length
       } catch (err) {
         errorMessage.value = 'Gagal memuat data mata pelajaran dari server.'
       } finally {

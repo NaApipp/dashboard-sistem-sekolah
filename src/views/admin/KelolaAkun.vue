@@ -35,7 +35,7 @@
             <p class="text-slate-400">Admin TU</p>
           </div>
         </div>
-        <router-link to="/auth/login" class="text-slate-400 hover:text-white">🚪</router-link>
+        <router-link :to="tenantPath('/auth/login')" class="text-slate-400 hover:text-white">🚪</router-link>
       </div>
     </aside>
 

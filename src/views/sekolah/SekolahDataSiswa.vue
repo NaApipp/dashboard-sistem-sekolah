@@ -72,28 +72,28 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-border bg-surface">
-            <tr v-for="siswa in siswaList" :key="siswa.id" class="hover:bg-surface-subtle/50 transition-colors">
+            <tr v-for="siswa in siswaList" :key="siswa.id || siswa._id" class="hover:bg-surface-subtle/50 transition-colors">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-sm">
-                    {{ siswa.nama.charAt(0) }}
+                    {{ (siswa.nama || siswa.name || 'S').charAt(0) }}
                   </div>
                   <div>
-                    <div class="text-body-md font-medium text-text-primary">{{ siswa.nama }}</div>
-                    <div class="text-mono-sm text-text-secondary font-mono">{{ siswa.nisn }}</div>
+                    <div class="text-body-md font-medium text-text-primary">{{ siswa.nama || siswa.name || '-' }}</div>
+                    <div class="text-mono-sm text-text-secondary font-mono">{{ siswa.nisn || siswa.nis || '-' }}</div>
                   </div>
                 </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-primary font-medium">{{ siswa.kelas }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ siswa.jenisKelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ siswa.wali }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-primary font-medium">{{ siswa.kelas || siswa.className || '-' }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ (siswa.jenisKelamin || siswa.gender) === 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ siswa.wali || siswa.guardian || '-' }}</td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span :class="{
-                  'bg-success-soft text-on-success-soft': siswa.status === 'Aktif',
+                  'bg-success-soft text-on-success-soft': (siswa.status || 'Aktif') === 'Aktif' || siswa.status === 'active',
                   'bg-warning-soft text-on-warning-soft': siswa.status === 'Cuti',
-                  'bg-surface-subtle text-text-secondary': siswa.status === 'Lulus'
+                  'bg-surface-subtle text-text-secondary': siswa.status === 'Lulus' || siswa.status === 'inactive'
                 }" class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm">
-                  {{ siswa.status }}
+                  {{ siswa.status || 'Aktif' }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-body-sm font-medium">
@@ -191,9 +191,12 @@ async function fetchData() {
   loading.value = true
   errorMessage.value = ''
   try {
-    const res = await getSiswaList({ q: searchQuery.value, status: statusFilter.value })
-    siswaList.value = res.items
-    totalItems.value = res.total
+    let st = statusFilter.value
+    if (st === 'Aktif') st = 'active'
+    else if (st === 'Nonaktif' || st === 'Tidak Aktif') st = 'inactive'
+    const res = await getSiswaList({ search: searchQuery.value, status: st })
+    siswaList.value = Array.isArray(res) ? res : (res.data || res.items || [])
+    totalItems.value = res.meta?.total ?? res.total ?? siswaList.value.length
   } catch (err) {
     errorMessage.value = 'Gagal memuat data siswa dari server.'
   } finally {

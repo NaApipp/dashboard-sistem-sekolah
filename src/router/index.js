@@ -1,56 +1,40 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { defineComponent, h } from 'vue'
+import { useAuthStore } from '../stores/auth'
 
-// Halaman switcher sementara agar bisa langsung masuk & klik modul apa saja
-const DevEntryView = defineComponent({
-  setup() {
-    const links = [
-      { label: 'Servis', to: '/servis' },
-      { label: 'Sekolah (Dasbor)', to: '/sekolah/dasbor' },
-      { label: 'Kepsek', to: '/kepsek/dasbor' },
-      { label: 'Guru', to: '/guru/dasbor' },
-      { label: 'Siswa', to: '/siswa/portal' },
-      { label: 'Login', to: '/auth/login' },
-    ]
-    return () =>
-      h('div', { style: 'padding:24px;font-family:sans-serif' }, [
-        h('h2', 'Mode Dev (Auth Off)'),
-        h(
-          'ul',
-          links.map(item =>
-            h('li', { style: 'margin:8px 0' }, [
-              h('a', { href: item.to }, item.label),
-            ])
-          )
-        ),
-      ])
-  },
-})
-
+// Halaman switcher dev hanya aktif di development & mock
 const routes = [
   {
     path: '/',
-    name: 'DevEntry',
-    component: DevEntryView,
+    redirect: () => {
+      const defaultSlug = localStorage.getItem('sims_current_slug') || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
+      return `/${defaultSlug}/auth/login`
+    }
   },
   {
-    path: '/auth/login',
+    path: '/:schoolSlug/tenant-not-found',
+    name: 'TenantNotFound',
+    component: () => import('../views/errors/TenantNotFoundView.vue'),
+  },
+  {
+    path: '/:schoolSlug/auth/login',
     name: 'Login',
     component: () => import('../views/auth/LoginView.vue'),
   },
   {
-    path: '/auth/lupa-password',
+    path: '/:schoolSlug/auth/lupa-password',
     name: 'LupaPassword',
     component: () => import('../views/auth/ForgotPasswordView.vue'),
   },
   {
-    path: '/auth/reset-password',
+    path: '/:schoolSlug/auth/reset-password',
     name: 'ResetPassword',
     component: () => import('../views/auth/ResetPasswordView.vue'),
   },
   {
     path: '/servis',
     component: () => import('../layouts/ServisLayout.vue'),
+    meta: { requiresAuth: true, allowedRoles: ['servis'] },
     children: [
       { path: '', name: 'AdminServisDashboard', component: () => import('../views/servis/ServisDashboardHome.vue') },
       { path: 'sekolah', name: 'ServisSekolah', component: () => import('../views/servis/ServisManajemenSekolah.vue') },
@@ -63,8 +47,9 @@ const routes = [
     ],
   },
   {
-    path: '/sekolah',
+    path: '/:schoolSlug/sekolah',
     component: () => import('../layouts/SekolahLayout.vue'),
+    meta: { requiresAuth: true, allowedRoles: ['admin', 'admin_sekolah'] },
     children: [
       { path: 'dasbor', name: 'AdminSekolahDashboard', component: () => import('../views/sekolah/SekolahDashboardHome.vue') },
       { path: 'siswa', name: 'SekolahSiswa', component: () => import('../views/sekolah/SekolahDataSiswa.vue') },
@@ -74,35 +59,44 @@ const routes = [
       { path: 'tahun-ajaran', name: 'SekolahTahunAjaran', component: () => import('../views/sekolah/SekolahTahunAjaran.vue') },
       { path: 'jadwal', name: 'SekolahJadwal', component: () => import('../views/sekolah/SekolahPenjadwalan.vue') },
       { path: 'pengumuman', name: 'SekolahPengumuman', component: () => import('../views/sekolah/SekolahPengumuman.vue') },
+      { path: 'akun', name: 'SekolahAkun', component: () => import('../views/sekolah/SekolahAkun.vue') },
+      { path: 'invois', name: 'SekolahInvois', component: () => import('../views/sekolah/SekolahInvois.vue') },
       { path: 'atur-wali-kelas', name: 'SekolahAturWaliKelas', component: () => import('../views/admin/AturWaliKelas.vue') },
       { path: 'kelola-akun', name: 'SekolahKelolaAkun', component: () => import('../views/admin/KelolaAkun.vue') },
     ],
   },
   {
-    path: '/kepsek',
+    path: '/:schoolSlug/kepsek',
     component: () => import('../layouts/KepsekLayout.vue'),
+    meta: { requiresAuth: true, allowedRoles: ['principal', 'kepala_sekolah'] },
     children: [
       { path: 'dasbor', name: 'KepalaSekolahDashboard', component: () => import('../views/kepsek/KepsekDashboardHome.vue') },
       { path: 'pengumuman', name: 'KepsekPengumuman', component: () => import('../views/kepsek/KepsekMonitoringPengumuman.vue') },
     ],
   },
   {
-    path: '/guru',
+    path: '/:schoolSlug/guru',
     component: () => import('../layouts/GuruLayout.vue'),
+    meta: { requiresAuth: true, allowedRoles: ['teacher', 'guru', 'wali_kelas'] },
     children: [
       { path: 'dasbor', name: 'GuruDashboard', component: () => import('../views/guru/GuruDashboardHome.vue') },
+      { path: 'jadwal', name: 'GuruJadwalMingguan', component: () => import('../views/guru/GuruJadwalMingguan.vue') },
+      { path: 'absensi', name: 'GuruAbsensi', component: () => import('../views/guru/GuruAbsensiKelas.vue') },
+      { path: 'nilai', name: 'GuruNilai', component: () => import('../views/guru/GuruInputNilaiMapel.vue') },
+      { path: 'jurnal', name: 'GuruJurnal', component: () => import('../views/guru/GuruJurnal.vue') },
       { path: 'pengumuman', name: 'GuruPengumuman', component: () => import('../views/guru/GuruPengumuman.vue') },
     ],
   },
   {
-    path: '/siswa',
+    path: '/:schoolSlug/siswa',
     component: () => import('../layouts/SiswaLayout.vue'),
+    meta: { requiresAuth: true, allowedRoles: ['student', 'siswa'] },
     children: [
       { path: 'portal', name: 'SiswaPortal', component: () => import('../views/siswa/SiswaPortalHome.vue') },
     ],
   },
   {
-    path: '/publik/jadwal/:slug',
+    path: '/:schoolSlug/jadwal',
     name: 'PortalPublikJadwal',
     component: () => import('../views/publik/PublikJadwalView.vue'),
   },
@@ -123,8 +117,68 @@ const router = createRouter({
   routes,
 })
 
-// AUTH DIMATIKAN SEMENTARA
-router.beforeEach((to, from, next) => {
+const validatedSlugs = new Set()
+
+router.beforeEach(async (to, from, next) => {
+  const auth = useAuthStore()
+  let schoolSlug = to.params.schoolSlug
+
+  if (!schoolSlug) {
+    const savedSlug = localStorage.getItem('sims_current_slug')
+    const knownPrefixes = ['/auth', '/sekolah', '/kepsek', '/guru', '/siswa', '/jadwal']
+    const isKnownPath = knownPrefixes.some(p => to.path.startsWith(p))
+
+    if (savedSlug && isKnownPath) {
+      return next({ path: `/${savedSlug}${to.path}`, query: to.query, replace: true })
+    }
+    if (to.path === '/' || to.path === '') {
+      const defaultSlug = savedSlug || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
+      return next({ path: `/${defaultSlug}/auth/login`, replace: true })
+    }
+  }
+
+  if (schoolSlug && to.name !== 'TenantNotFound' && !validatedSlugs.has(schoolSlug)) {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-ternant-v2.vercel.app'
+    try {
+      const response = await fetch(`${baseUrl}/api/v1/${schoolSlug}/public/schedule?limit=1`)
+      if (response.status === 404) {
+        const errData = await response.json().catch(() => ({}))
+        if (errData?.error?.code === 'TENANT_NOT_FOUND' || response.status === 404) {
+          return next({ name: 'TenantNotFound', params: { schoolSlug } })
+        }
+      }
+      if (!response.ok) {
+        throw new Error('Server error')
+      }
+      validatedSlugs.add(schoolSlug)
+    } catch (err) {
+      return next(new Error('Gagal terhubung ke server'))
+    }
+  }
+
+  if (auth.isAuthenticated && !auth.user) {
+    await auth.fetchMe()
+  }
+
+  if (to.meta.requiresAuth) {
+    if (!auth.isAuthenticated) {
+      const slug = schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
+      return next({ path: `/${slug}/auth/login`, query: { redirect: to.fullPath } })
+    }
+
+    if (to.meta.allowedRoles && to.meta.allowedRoles.length > 0) {
+      const currentRole = auth.userRole
+      if (!to.meta.allowedRoles.includes(currentRole)) {
+        return next({ name: 'Unauthorized' })
+      }
+    }
+  }
+
+  if (to.name === 'Login' && auth.isAuthenticated) {
+    const slug = schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
+    return next(auth.getDashboardRouteForRole(auth.userRole, slug))
+  }
+
   next()
 })
 

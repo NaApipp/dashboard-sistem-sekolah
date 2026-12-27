@@ -143,6 +143,7 @@ const pageTitle = computed(() => navItems.find(i => i.path === route.path)?.name
 
 function handleLogout() {
   authStore.logout()
-  router.push('/auth/login')
+  const slug = localStorage.getItem('sims_current_slug') || 'sma-testing'
+  router.push(`/${slug}/auth/login`)
 }
 </script>

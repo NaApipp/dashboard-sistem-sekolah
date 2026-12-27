@@ -33,10 +33,10 @@
 
         <!-- Flow Switcher Tabs -->
         <nav class="flex flex-wrap items-center gap-1 bg-surface p-1 rounded-lg border border-border" aria-label="Alur Autentikasi">
-          <router-link to="/auth/login" class="px-3 py-1.5 rounded-md text-label-sm transition-colors bg-primary text-on-primary">
+          <router-link :to="tenantPath('/auth/login')" class="px-3 py-1.5 rounded-md text-label-sm transition-colors bg-primary text-on-primary">
             Masuk Akun
           </router-link>
-          <router-link to="/auth/lupa-password" class="px-3 py-1.5 rounded-md text-label-sm transition-colors text-on-surface-subtle hover:bg-surface-subtle">
+          <router-link :to="tenantPath('/auth/lupa-password')" class="px-3 py-1.5 rounded-md text-label-sm transition-colors text-on-surface-subtle hover:bg-surface-subtle">
             Lupa Password
           </router-link>
         </nav>
@@ -53,36 +53,19 @@
                 🎓
               </div>
               <div>
-                <p class="font-headline text-title-md text-on-secondary leading-tight">SMA Negeri 1 Nusantara</p>
+                <p class="font-headline text-title-md text-on-secondary leading-tight">{{ schoolName }}</p>
                 <p class="text-body-sm text-slate-300">Sistem Informasi Manajemen Sekolah</p>
               </div>
             </div>
 
-            <!-- Visi Sekolah -->
+            <!-- Identitas Layanan -->
             <div class="space-y-2 pt-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm bg-slate-800 text-accent border border-slate-700">
-                <span>🧭 Visi Sekolah</span>
+                <span>🛡️ Platform Terpadu</span>
               </span>
               <h1 class="font-headline text-title-lg text-on-secondary leading-snug">
-                “Mewujudkan generasi berkarakter unggul, berprestasi akademik, berwawasan global, dan adaptif terhadap teknologi.”
+                Portal Manajemen dan Akademik Multi-Tenant Sekolah Terintegrasi.
               </h1>
-            </div>
-
-            <!-- Misi Sekolah -->
-            <div class="space-y-3 pt-4 border-t border-slate-800">
-              <p class="text-label-sm uppercase tracking-wider text-accent">Misi Sekolah</p>
-              <div class="flex items-start gap-3">
-                <div class="w-7 h-7 rounded-lg bg-slate-800 text-accent flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</div>
-                <p class="text-body-sm text-slate-300">Menyelenggarakan pembelajaran aktif yang terintegrasi dengan teknologi dan literasi digital.</p>
-              </div>
-              <div class="flex items-start gap-3">
-                <div class="w-7 h-7 rounded-lg bg-slate-800 text-accent flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</div>
-                <p class="text-body-sm text-slate-300">Membangun tata kelola sekolah yang transparan, disiplin, dan kolaboratif bagi seluruh warga sekolah.</p>
-              </div>
-              <div class="flex items-start gap-3">
-                <div class="w-7 h-7 rounded-lg bg-slate-800 text-accent flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</div>
-                <p class="text-body-sm text-slate-300">Mengembangkan potensi akademik, kreativitas, dan karakter siswa secara berkelanjutan.</p>
-              </div>
             </div>
           </div>
 
@@ -127,7 +110,7 @@
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                   <label for="login-password" class="block text-label-md text-text-primary">Password</label>
-                  <router-link to="/auth/lupa-password" class="text-label-sm text-primary hover:underline">
+                  <router-link :to="tenantPath('/auth/lupa-password')" class="text-label-sm text-primary hover:underline">
                     Lupa password?
                   </router-link>
                 </div>
@@ -148,13 +131,7 @@
               </div>
 
               <div class="flex items-center justify-between pt-1">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                  <input v-model="form.remember" type="checkbox" class="w-4 h-4 rounded border-border-strong text-primary focus:ring-primary">
-                  <span class="text-body-sm text-on-surface-subtle">Ingat sesi perangkat ini (7 hari)</span>
-                </label>
-                <button type="button" @click="simulateError" class="text-label-sm text-on-surface-subtle hover:text-text-primary underline decoration-dotted">
-                  Uji validasi gagal
-                </button>
+                <!-- Checkbox Ingat Sesi Dihapus Sesuai Kebijakan SessionStorage -->
               </div>
 
               <button
@@ -169,20 +146,6 @@
                 </template>
               </button>
             </form>
-
-            <!-- Quick Demo Accounts -->
-            <div class="p-3.5 rounded-lg bg-surface-subtle border border-border space-y-2">
-              <div class="flex items-center gap-2.5">
-                <span>✨</span>
-                <span class="text-body-sm font-semibold text-text-primary">Akun Uji Coba Cepat (Klik untuk isi):</span>
-              </div>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button type="button" @click="quickFill('servis@sims.id', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Servis</button>
-                <button type="button" @click="quickFill('rina.tu@sman1nusantara.sch.id', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Admin TU</button>
-                <button type="button" @click="quickFill('kepsek@sman1nusantara.sch.id', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Kepsek</button>
-                <button type="button" @click="quickFill('0084129901', 'password123')" class="text-xs py-1.5 px-2 bg-surface rounded border border-border hover:bg-primary hover:text-white transition-colors">Siswa</button>
-              </div>
-            </div>
           </div>
         </section>
       </div>
@@ -191,18 +154,20 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
+import { tenantPath } from '../../router/tenant'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 
+const schoolName = computed(() => auth.schoolName)
+
 const form = reactive({
-  identifier: '198704122011012008',
-  password: 'SimsAkun#2026',
-  remember: true
+  identifier: '',
+  password: ''
 })
 
 const showPassword = ref(false)
@@ -223,16 +188,6 @@ function showToast(title, desc) {
   }, 4000)
 }
 
-function quickFill(id, pw) {
-  form.identifier = id
-  form.password = pw
-  errorMessage.value = ''
-}
-
-function simulateError() {
-  errorMessage.value = 'Kombinasi NIP / NISN dan password tidak sesuai. Sisa percobaan: 4 kali.'
-}
-
 async function handleLoginSubmit() {
   if (!form.identifier || !form.password) {
     errorMessage.value = 'Mohon lengkapi NIP / NISN / email dan password Anda.'
@@ -246,12 +201,14 @@ async function handleLoginSubmit() {
     const user = await auth.login({
       identifier: form.identifier,
       password: form.password
-    }, form.remember)
+    })
 
     showToast('Autentikasi Berhasil', `Mengarahkan ke dashboard ${user.role || 'pengguna'}...`)
-    const redirectPath = route.query.redirect || auth.getDashboardRouteForRole(user.role)
+    const redirectPath = user.mustSetPassword 
+      ? `/${route.params.schoolSlug || 'sma-testing'}/auth/reset-password` 
+      : (route.query.redirect || auth.getDashboardRouteForRole(user.role, route.params.schoolSlug))
     setTimeout(() => {
-      router.push(redirectPath)
+      router.replace(redirectPath)
     }, 800)
   } catch (err) {
     errorMessage.value = err.message || 'Gagal masuk. Periksa kembali NIP/NISN dan password Anda.'

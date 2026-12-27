@@ -21,7 +21,7 @@
             </div>
             <div class="min-w-0 flex flex-col">
               <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS</span>
-              <span class="font-body text-label-sm text-accent truncate">SMA Negeri 1 Nusantara</span>
+              <span class="font-body text-label-sm text-accent truncate">{{ schoolName }}</span>
             </div>
           </div>
         </div>
@@ -36,7 +36,7 @@
         <nav class="px-2 py-2 flex flex-col gap-4">
           <div class="flex flex-col gap-1">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Utama</span>
-            <router-link to="/kepsek/dasbor" @click="mobileMenuOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-md transition-colors text-left" :class="[currentRoute === '/kepsek/dasbor' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
+            <router-link :to="tenantPath('/kepsek/dasbor')" @click="mobileMenuOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-md transition-colors text-left" :class="[currentRoute === tenantPath('/kepsek/dasbor') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
               <LayoutDashboard class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span class="font-label text-label-md">Dashboard</span>
             </router-link>
@@ -44,7 +44,7 @@
 
           <div class="flex flex-col gap-1">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Monitoring</span>
-            <router-link to="/kepsek/pengumuman" @click="mobileMenuOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-md transition-colors text-left" :class="[currentRoute === '/kepsek/pengumuman' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
+            <router-link :to="tenantPath('/kepsek/pengumuman')" @click="mobileMenuOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-md transition-colors text-left" :class="[currentRoute === tenantPath('/kepsek/pengumuman') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
               <Megaphone class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span class="font-label text-label-md">Monitoring Pengumuman</span>
             </router-link>
@@ -54,9 +54,9 @@
 
       <div class="p-4 border-t border-surface/10 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="w-9 h-9 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-sm shrink-0">SP</span>
+          <span class="w-9 h-9 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-sm shrink-0">{{ authStore.displayInitials }}</span>
           <div class="min-w-0 flex flex-col">
-            <span class="font-label text-label-md text-on-secondary truncate">Dr. Surya Pratama, M.Pd</span>
+            <span class="font-label text-label-md text-on-secondary truncate">{{ authStore.displayName }}</span>
             <span class="font-body text-label-sm text-border-strong truncate">Kepala Sekolah</span>
           </div>
         </div>
@@ -106,6 +106,7 @@
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { tenantPath } from '../router/tenant'
 import {
   LayoutDashboard,
   Megaphone,
@@ -123,6 +124,8 @@ const router = useRouter()
 const authStore = useAuthStore()
 const mobileMenuOpen = ref(false)
 
+const schoolName = computed(() => authStore.schoolName)
+
 const currentRoute = computed(() => route.path)
 const pageTitle = computed(() => {
   if (route.path.includes('pengumuman')) return 'Monitoring Pengumuman'
@@ -131,6 +134,6 @@ const pageTitle = computed(() => {
 
 function logout() {
   authStore.logout()
-  router.push('/auth/login')
+  router.push(tenantPath('/auth/login'))
 }
 </script>

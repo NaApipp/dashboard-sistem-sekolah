@@ -111,6 +111,12 @@ import { getTahunAjaranList } from './../../services/api/tahunAjaran'
 
 export default {
   name: 'SekolahTahunAjaran',
+  components: {
+    CalendarRange,
+    Plus,
+    CheckCircle,
+    X
+  },
   setup() {
     const loading = ref(true)
     const errorMessage = ref('')
@@ -125,8 +131,8 @@ export default {
       errorMessage.value = ''
       try {
         const res = await getTahunAjaranList()
-        tahunList.value = res.items
-        totalItems.value = res.total
+        tahunList.value = Array.isArray(res) ? res : (res.data || res.items || [])
+        totalItems.value = res.meta?.total ?? res.total ?? tahunList.value.length
       } catch (err) {
         errorMessage.value = 'Gagal memuat data tahun ajaran dari server.'
       } finally {

@@ -26,7 +26,7 @@
             @input="fetchData"
           >
         </div>
-        <select v-model="statusFilter" class="bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary" @change="fetchData">
+        <select v-if="false" v-model="statusFilter" class="bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary" @change="fetchData">
           <option value="Semua">Semua Status</option>
           <option value="Aktif">Aktif</option>
           <option value="Cuti">Cuti</option>
@@ -178,6 +178,12 @@ import { getGuruList } from './../../services/api/guru'
 
 export default {
   name: 'SekolahGuruStaf',
+  components: {
+    Plus,
+    Search,
+    GraduationCap,
+    X
+  },
   setup() {
     const loading = ref(true)
     const errorMessage = ref('')
@@ -194,9 +200,9 @@ export default {
       loading.value = true
       errorMessage.value = ''
       try {
-        const res = await getGuruList({ q: searchQuery.value, status: statusFilter.value })
-        guruList.value = res.items
-        totalItems.value = res.total
+        const res = await getGuruList({ search: searchQuery.value })
+        guruList.value = res.data || res.items || res || []
+        totalItems.value = res.meta?.total ?? res.total ?? guruList.value.length
       } catch (err) {
         errorMessage.value = 'Gagal memuat data guru dari server.'
       } finally {

@@ -65,17 +65,17 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-border bg-surface">
-            <tr v-for="kelas in kelasList" :key="kelas.id" class="hover:bg-surface-subtle/50 transition-colors">
+            <tr v-for="kelas in kelasList" :key="kelas.id || kelas._id" class="hover:bg-surface-subtle/50 transition-colors">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center gap-3">
                   <div class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md">
-                    {{ kelas.kelas.charAt(0) }}
+                    {{ (kelas.kelas || kelas.name || 'K').charAt(0) }}
                   </div>
-                  <div class="text-body-md font-medium text-text-primary">{{ kelas.kelas }}</div>
+                  <div class="text-body-md font-medium text-text-primary">{{ kelas.kelas || kelas.name || '-' }}</div>
                 </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-primary font-medium">{{ kelas.tingkat }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ kelas.waliKelas }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-primary font-medium">{{ kelas.tingkat || kelas.grade || '-' }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ kelas.waliKelas || kelas.homeroomTeacher || '-' }}</td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm bg-success-soft text-on-success-soft">
                   {{ kelas.kapasitas }} Siswa
@@ -163,9 +163,9 @@ export default {
       loading.value = true
       errorMessage.value = ''
       try {
-        const res = await getKelasList({ q: searchQuery.value })
-        kelasList.value = res.items
-        totalItems.value = res.total
+        const res = await getKelasList({ search: searchQuery.value })
+        kelasList.value = Array.isArray(res) ? res : (res.data || res.items || [])
+        totalItems.value = res.meta?.total ?? res.total ?? kelasList.value.length
       } catch (err) {
         errorMessage.value = 'Gagal memuat data kelas dari server.'
       } finally {
