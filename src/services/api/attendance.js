@@ -1,8 +1,8 @@
-import { http } from '../http'
+import { http, buildQuery } from '../http'
 
 export async function getAttendances(params = {}) {
-  const query = new URLSearchParams(params).toString()
-  return await http(`/attendances${query ? `?${query}` : ''}`)
+  const query = buildQuery(params)
+  return await http(`/attendances${query}`)
 }
 
 export async function createAttendance(data) {
