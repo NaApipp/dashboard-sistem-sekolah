@@ -24,9 +24,9 @@
         </div>
         <div class="space-y-3">
           <div v-for="(sch, sIdx) in day.schedules" :key="sIdx" class="p-3 rounded-lg border flex flex-col gap-1.5" :class="sch.statusClass || 'bg-surface-subtle border-border text-text-secondary'">
-            <span class="font-mono text-xs">{{ sch.time || sch.jam || '07:15 – 08:45' }}</span>
-            <p class="font-label text-label-md text-text-primary">{{ sch.className || sch.class || 'Kelas' }}</p>
-            <p class="text-body-sm">{{ sch.subjectName || sch.subject || 'Mapel' }} • {{ sch.room || 'R.101' }}</p>
+                        <span class="font-mono text-xs">{{ sch.time || sch.jam || (sch.startTime ? `${sch.startTime} – ${sch.endTime}` : '-') }}</span>
+            <p class="font-label text-label-md text-text-primary">{{ sch.class?.name || sch.className || '-' }}</p>
+            <p class="text-body-sm">{{ sch.subject?.name || sch.subjectName || '-' }} • {{ sch.room?.name || sch.room || '-' }}</p>
           </div>
           <div v-if="day.schedules.length === 0" class="py-4 text-center text-text-secondary text-sm">Tidak ada jadwal</div>
         </div>

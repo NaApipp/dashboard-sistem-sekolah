@@ -22,4 +22,11 @@ body {
 .selection\:text-on-primary-soft::selection {
   color: #1E40AF;
 }
+@media (max-width: 1023px) {
+  aside[aria-label^="Navigasi"] {
+    min-height: 0 !important;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}
 
