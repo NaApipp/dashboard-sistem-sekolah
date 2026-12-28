@@ -1,7 +1,19 @@
-﻿node_modules
+node_modules
 dist
 .env
 .env.local
 docs/
 desain/
 desain login/
+desain dasbor admin tu/
+desain*/
+**/docs/
+**/desain login/
+**/desain dasbor admin tu/
+
+# Standar project Vue / Node
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
