@@ -10,6 +10,7 @@ desain*/
 **/docs/
 **/desain login/
 **/desain dasbor admin tu/
+tests/
 
 # Standar project Vue / Node
 node_modules/
