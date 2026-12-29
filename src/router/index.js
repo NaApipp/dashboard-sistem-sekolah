@@ -79,9 +79,19 @@ const routes = [
     path: '/:schoolSlug/kepsek',
     component: () => import('../layouts/KepsekLayout.vue'),
     meta: { requiresAuth: true, allowedRoles: ['principal', 'kepala_sekolah'] },
+    redirect: (to) => {
+      const slug = to.params.schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
+      return { path: `/${slug}/kepsek/dasbor`, replace: true }
+    },
     children: [
+      { path: '', redirect: { name: 'KepalaSekolahDashboard' } },
       { path: 'dasbor', name: 'KepalaSekolahDashboard', component: () => import('../views/kepsek/KepsekDashboardHome.vue') },
+      { path: 'e-rapor', name: 'KepsekValidasiErapor', component: () => import('../views/kepsek/KepsekValidasiErapor.vue') },
+      { path: 'jurnal-mengajar', name: 'KepsekMonitoringJurnal', component: () => import('../views/kepsek/KepsekMonitoringJurnal.vue') },
       { path: 'pengumuman', name: 'KepsekPengumuman', component: () => import('../views/kepsek/KepsekMonitoringPengumuman.vue') },
+      { path: 'kehadiran', name: 'KepsekKehadiran', component: () => import('../views/kepsek/KepsekKehadiran.vue') },
+      { path: 'nilai', name: 'KepsekCapaianNilai', component: () => import('../views/kepsek/KepsekCapaianNilai.vue') },
+      { path: 'kelengkapan', name: 'KepsekKelengkapanGuru', component: () => import('../views/kepsek/KepsekKelengkapanGuru.vue') },
     ],
   },
   {
@@ -165,7 +175,9 @@ router.beforeEach(async (to) => {
   const rawSlug = to.params.schoolSlug
   const schoolSlug = Array.isArray(rawSlug) ? rawSlug[0] : rawSlug
 
-  if (!schoolSlug) {
+  if (schoolSlug) {
+    localStorage.setItem('sims_current_slug', schoolSlug)
+  } else {
     const savedSlug = localStorage.getItem('sims_current_slug')
     const knownPrefixes = ['/auth', '/sekolah', '/kepsek', '/guru', '/siswa', '/jadwal']
     const isKnownPath = knownPrefixes.some((p) => to.path.startsWith(p))
