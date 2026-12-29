@@ -10,14 +10,6 @@
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <button
           type="button"
-          :disabled="distributing || classes.length === 0"
-          @click="autoDistributeStudents"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-text-primary disabled:opacity-50 cursor-pointer transition-colors"
-        >
-          <span>{{ distributing ? 'Membagi...' : 'Bagi Otomatis per Kapasitas' }}</span>
-        </button>
-        <button
-          type="button"
           @click="openCreateModal"
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-on-primary hover:bg-on-primary-soft font-label text-label-md cursor-pointer transition-colors"
         >
@@ -34,6 +26,59 @@
     >
       {{ errorMessage }}
     </div>
+
+    <!-- Search & Filter Bar -->
+    <section class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+          <Search
+            class="w-4 h-4 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            v-model.trim="classSearch"
+            type="text"
+            placeholder="Cari nama kelas, ruang, atau wali kelas..."
+            class="w-full pl-9 pr-3 py-1.5 rounded-md border border-border bg-surface text-body-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+          >
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            @click="gradeFilter = 'all'"
+            :class="gradeFilter === 'all' ? 'bg-secondary text-on-secondary' : 'bg-surface-subtle text-on-surface-subtle hover:bg-border/60'"
+            class="px-3 py-1.5 rounded-md font-label text-label-sm cursor-pointer transition-colors"
+          >
+            Semua Kelas
+          </button>
+          <button
+            v-for="lvl in ['X', 'XI', 'XII']"
+            :key="lvl"
+            type="button"
+            @click="gradeFilter = lvl"
+            :class="gradeFilter === lvl ? 'bg-secondary text-on-secondary' : 'bg-surface-subtle text-on-surface-subtle hover:bg-border/60'"
+            class="px-3 py-1.5 rounded-md font-label text-label-sm cursor-pointer transition-colors"
+          >
+            Kelas {{ lvl }}
+          </button>
+          <button
+            v-if="hasActiveClassFilter"
+            type="button"
+            @click="resetClassFilters"
+            class="px-2.5 py-1.5 rounded-md font-label text-label-sm text-error hover:bg-error/10 cursor-pointer transition-colors"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-border/60">
+        <span class="font-body text-body-xs text-text-secondary">
+          Menampilkan <strong class="text-text-primary tabular-nums">{{ filteredClasses.length }}</strong> dari <strong class="text-text-primary tabular-nums">{{ classes.length }}</strong> rombel
+        </span>
+      </div>
+    </section>
 
     <!-- Class Table + Detail Split -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
@@ -54,7 +99,7 @@
               </tr>
               <tr
                 v-else
-                v-for="item in classes"
+                v-for="item in filteredClasses"
                 :key="item.id"
                 @click="selectClassItem(item)"
                 :class="selectedClass?.id === item.id ? 'bg-primary-soft/30' : 'hover:bg-surface-subtle/50'"
@@ -71,6 +116,11 @@
                   >
                     Edit
                   </button>
+                </td>
+              </tr>
+              <tr v-if="!loading && filteredClasses.length === 0">
+                <td colspan="4" class="px-4 py-8 text-center text-text-secondary">
+                  Tidak ada kelas yang cocok dengan pencarian atau filter.
                 </td>
               </tr>
             </tbody>
@@ -306,7 +356,7 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { Plus, X, CheckCircle2 } from 'lucide-vue-next'
+import { Plus, Search, X, CheckCircle2 } from 'lucide-vue-next'
 import { getKelasList, createKelas, updateKelas, setHomeroom, getClassStudents, enrollStudents } from '../../services/api/kelas'
 import { getSiswaList } from '../../services/api/siswa'
 import { getTahunAjaranList } from '../../services/api/tahunAjaran'
@@ -320,10 +370,12 @@ const assignedStudentIds = ref(new Set())
 const loading = ref(false)
 const loadingMembers = ref(false)
 const enrolling = ref(false)
-const distributing = ref(false)
 const errorMessage = ref('')
 const tahunAjaranList = ref([])
 const guruList = ref([])
+
+const classSearch = ref('')
+const gradeFilter = ref('all')
 
 const showModal = ref(false)
 const showMembersModal = ref(false)
@@ -357,6 +409,42 @@ function extractList(res) {
   if (Array.isArray(res?.items)) return res.items
   return []
 }
+
+const normalizeGrade = (item) => {
+  const g = String(item?.grade || '').trim().toUpperCase()
+  if (g === '10' || g === 'X') return 'X'
+  if (g === '11' || g === 'XI') return 'XI'
+  if (g === '12' || g === 'XII') return 'XII'
+
+  const name = String(item?.name || '').trim().toUpperCase()
+  if (name.startsWith('XII') || name.startsWith('12')) return 'XII'
+  if (name.startsWith('XI') || name.startsWith('11')) return 'XI'
+  if (name.startsWith('X') || name.startsWith('10')) return 'X'
+  return ''
+}
+
+const hasActiveClassFilter = computed(() => {
+  return classSearch.value.length > 0 || gradeFilter.value !== 'all'
+})
+
+const resetClassFilters = () => {
+  classSearch.value = ''
+  gradeFilter.value = 'all'
+}
+
+const filteredClasses = computed(() => {
+  const q = classSearch.value.toLowerCase()
+  return classes.value.filter((item) => {
+    const matchGrade =
+      gradeFilter.value === 'all' || normalizeGrade(item) === gradeFilter.value
+    const matchSearch =
+      !q ||
+      String(item.name || '').toLowerCase().includes(q) ||
+      String(item.homeroom || '').toLowerCase().includes(q) ||
+      String(item.room || '').toLowerCase().includes(q)
+    return matchGrade && matchSearch
+  })
+})
 
 const enrolledIdSet = computed(() => {
   return new Set(
@@ -612,61 +700,6 @@ const handleEnrollSelected = async () => {
     showToast(err?.message || 'Gagal mendaftarkan siswa ke kelas.')
   } finally {
     enrolling.value = false
-  }
-}
-
-const autoDistributeStudents = async () => {
-  distributing.value = true
-  try {
-    await Promise.all([loadAllStudents(), refreshAssignedStudentsIndex(classes.value)])
-    const allStudentIds = allStudents.value
-      .map((s) => String(s.id || s._id || ''))
-      .filter(Boolean)
-
-    const unassigned = allStudentIds.filter((id) => !assignedStudentIds.value.has(id))
-    if (unassigned.length === 0) {
-      showToast('Semua siswa sudah terdaftar di rombel.')
-      return
-    }
-
-    let cursor = 0
-    let distributedCount = 0
-    let totalConflictChunks = 0
-
-    for (const cls of classes.value) {
-      if (cursor >= unassigned.length) break
-      const cap = Number(cls.capacity || 36)
-      const currentCount = Number(cls.studentsCount || 0)
-      const space = Math.max(0, cap - currentCount)
-      if (space <= 0) continue
-
-      const batch = unassigned.slice(cursor, cursor + space)
-      const { totalEnrolled, conflictChunks } = await enrollInChunks(cls.id, batch)
-      distributedCount += totalEnrolled
-      totalConflictChunks += conflictChunks
-      cursor += batch.length
-      cls.studentsCount = currentCount + totalEnrolled
-    }
-
-    await refreshAssignedStudentsIndex(classes.value)
-    if (selectedClass.value?.id) {
-      await loadClassStudents(selectedClass.value.id)
-    }
-
-    const sisa = Math.max(0, unassigned.length - cursor)
-    if (totalConflictChunks > 0) {
-      showToast(`${distributedCount} siswa terbagi, ada konflik (409) pada sebagian rombel.`)
-    } else {
-      showToast(
-        sisa > 0
-          ? `${distributedCount} siswa terbagi otomatis. Sisa ${sisa} siswa (kapasitas rombel penuh).`
-          : `${distributedCount} siswa berhasil dibagi otomatis sesuai kapasitas rombel.`
-      )
-    }
-  } catch (err) {
-    showToast(err?.message || 'Gagal membagi siswa otomatis.')
-  } finally {
-    distributing.value = false
   }
 }
 
