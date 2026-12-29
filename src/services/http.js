@@ -12,7 +12,7 @@ let isRefreshing = false
 let refreshSubscribers = []
 
 function onRefreshed(token) {
-  refreshSubscribers.forEach(callback => callback(token))
+  refreshSubscribers.forEach((callback) => callback(token))
   refreshSubscribers = []
 }
 
@@ -43,7 +43,7 @@ export function clearSession(schoolSlug = getActiveSchoolSlug()) {
 }
 
 export async function http(endpoint, options = {}) {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-ternant-v2.vercel.app'
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-tenant-v2.vercel.app'
   const schoolSlug = getActiveSchoolSlug()
   const useMock = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === 'true'
 
@@ -56,27 +56,33 @@ export async function http(endpoint, options = {}) {
 
   const session = getSession(schoolSlug)
   const token = session?.accessToken || session?.token
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
 
   const headers = {
-    'Content-Type': 'application/json',
-    ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
-    ...(options.headers || {})
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {}),
+  }
+
+  // Pastikan browser mengatur multipart boundary sendiri untuk FormData
+  if (isFormData && 'Content-Type' in headers) {
+    delete headers['Content-Type']
   }
 
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 15000)
+  const timeoutId = setTimeout(() => controller.abort(), options.timeout || 25000)
 
   try {
     const response = await fetch(fullUrl, {
       ...options,
       headers,
-      signal: controller.signal
+      signal: controller.signal,
     })
 
     clearTimeout(timeoutId)
 
     if (response.status === 404) {
-      const errData = await response.json().catch(() => ({}))
+      const errData = await response.clone().json().catch(() => ({}))
       if (errData?.error?.code === 'TENANT_NOT_FOUND' || (errData?.error?.message || '').toLowerCase().includes('tenant')) {
         window.location.href = `/${schoolSlug}/tenant-not-found`
         throw new ApiError(404, 'Sekolah tidak ditemukan atau belum aktif.', 'TENANT_NOT_FOUND')
@@ -84,7 +90,7 @@ export async function http(endpoint, options = {}) {
     }
 
     if (response.status === 403) {
-      const errData = await response.json().catch(() => ({}))
+      const errData = await response.clone().json().catch(() => ({}))
       if (errData?.error?.code === 'TENANT_MISMATCH' || (errData?.error?.message || '').toLowerCase().includes('mismatch')) {
         clearSession(schoolSlug)
         window.location.href = `/${schoolSlug}/auth/login`
@@ -92,26 +98,29 @@ export async function http(endpoint, options = {}) {
       }
     }
 
-    if (response.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/refresh') && !endpoint.includes('/auth/security-pin') && !endpoint.includes('/auth/forgot-password') && !endpoint.includes('/auth/first-login-change')) {
+    if (
+      response.status === 401 &&
+      !endpoint.includes('/auth/login') &&
+      !endpoint.includes('/auth/refresh') &&
+      !endpoint.includes('/auth/security-pin') &&
+      !endpoint.includes('/auth/forgot-password') &&
+      !endpoint.includes('/auth/first-login-change')
+    ) {
       const originalRequest = { endpoint, options }
-      
+
       if (!isRefreshing) {
         isRefreshing = true
         try {
           const refreshToken = session?.refreshToken
-          if (!refreshToken) {
-            throw new Error('No refresh token available')
-          }
+          if (!refreshToken) throw new Error('No refresh token available')
 
           const refreshRes = await fetch(`${baseUrl}/api/v1/${schoolSlug}/auth/refresh`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refreshToken })
+            body: JSON.stringify({ refreshToken }),
           })
 
-          if (!refreshRes.ok) {
-            throw new Error('Refresh token expired')
-          }
+          if (!refreshRes.ok) throw new Error('Refresh token expired')
 
           const refreshData = await refreshRes.json()
           const newAccessToken = refreshData.data?.accessToken || refreshData.accessToken || refreshData.token
@@ -121,14 +130,14 @@ export async function http(endpoint, options = {}) {
           setSession(schoolSlug, {
             ...currentSession,
             accessToken: newAccessToken,
-            ...(newRefreshToken ? { refreshToken: newRefreshToken } : {})
+            ...(newRefreshToken ? { refreshToken: newRefreshToken } : {}),
           })
 
           isRefreshing = false
           onRefreshed(newAccessToken)
 
           return http(originalRequest.endpoint, originalRequest.options)
-        } catch (refreshError) {
+        } catch {
           isRefreshing = false
           refreshSubscribers = []
           clearSession(schoolSlug)
@@ -137,7 +146,7 @@ export async function http(endpoint, options = {}) {
         }
       } else {
         return new Promise((resolve) => {
-          addRefreshTokenSubscriber(token => {
+          addRefreshTokenSubscriber(() => {
             resolve(http(originalRequest.endpoint, originalRequest.options))
           })
         })
@@ -145,23 +154,42 @@ export async function http(endpoint, options = {}) {
     }
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => {
-        throw new ApiError(response.status, 'Invalid JSON response from server', 'INVALID_JSON')
-      })
+      const rawText = await response.text().catch(() => '')
+      let errorData = {}
+      try {
+        errorData = rawText ? JSON.parse(rawText) : {}
+      } catch {
+        throw new ApiError(response.status, rawText || 'Invalid JSON response from server', 'INVALID_JSON')
+      }
       const errPayload = errorData.error || errorData
       const code = errPayload.code || 'SERVER_ERROR'
-      let message = errPayload.message || 'Terjadi kesalahan pada server'
-      if (code === 'HOMEROOM_TEACHER_CONFLICT') {
-        message = message || 'Konflik wali kelas terdeteksi pada guru tersebut.'
-      }
+      const message = errPayload.message || 'Terjadi kesalahan pada server'
       throw new ApiError(response.status, message, code, errPayload.details)
     }
 
     if (response.status === 204) return { data: null, meta: {} }
-    const jsonRes = await response.json().catch(() => {
+
+    const contentType = response.headers.get('content-type') || ''
+    if (
+      options.responseType === 'blob' ||
+      cleanEndpoint.includes('/import/template') ||
+      contentType.includes('spreadsheetml') ||
+      contentType.includes('octet-stream')
+    ) {
+      return await response.blob()
+    }
+
+    const rawText = await response.text()
+    if (!rawText) return { data: null, meta: {} }
+
+    let jsonRes
+    try {
+      jsonRes = JSON.parse(rawText)
+    } catch {
       throw new ApiError(200, 'Invalid JSON response from server', 'INVALID_JSON')
-    })
-    if (jsonRes.success !== undefined) {
+    }
+
+    if (jsonRes.success !== undefined && !options.raw) {
       return jsonRes.data !== undefined ? jsonRes.data : jsonRes
     }
     return jsonRes
@@ -174,10 +202,12 @@ export async function http(endpoint, options = {}) {
   }
 }
 
-function handleMock(endpoint, options) {
-  return new Promise((resolve, reject) => {
-    reject(new ApiError(404, 'Mock dinonaktifkan. Menggunakan API nyata.', 'MOCK_DISABLED'))
-  })
+export function httpList(endpoint, params = {}) {
+  return http(`${endpoint}${buildQuery(params)}`, { raw: true })
+}
+
+function handleMock() {
+  return Promise.reject(new ApiError(404, 'Mock dinonaktifkan. Menggunakan API nyata.', 'MOCK_DISABLED'))
 }
 
 export function buildQuery(params = {}) {
@@ -190,4 +220,3 @@ export function buildQuery(params = {}) {
   const query = new URLSearchParams(filtered).toString()
   return query ? `?${query}` : ''
 }
-

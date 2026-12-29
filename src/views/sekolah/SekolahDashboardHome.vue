@@ -11,25 +11,10 @@
         </p>
       </div>
 
-      <div class="inline-flex items-center gap-1 p-1 rounded-md bg-surface-subtle border border-border self-start">
-        <span class="px-2 font-label text-label-sm text-on-surface-subtle">State:</span>
-        <button
-          v-for="state in stateOptions"
-          :key="state.key"
-          type="button"
-          @click="viewState = state.key"
-          :class="viewState === state.key
-            ? 'bg-surface text-text-primary shadow-sm'
-            : 'text-on-surface-subtle hover:text-text-primary'"
-          class="px-2.5 py-1 rounded-sm font-label text-label-sm cursor-pointer transition-colors"
-        >
-          {{ state.label }}
-        </button>
-      </div>
     </div>
 
     <!-- State: Loading -->
-    <div v-if="viewState === 'loading' || loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+    <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
       <div
         v-for="n in 4"
         :key="n"
@@ -43,7 +28,7 @@
 
     <!-- State: Error -->
     <div
-      v-else-if="viewState === 'error' || errorMessage"
+      v-else-if="errorMessage"
       class="bg-surface border border-error/30 rounded-xl p-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md"
     >
       <div class="flex items-start gap-3">
@@ -53,7 +38,7 @@
         <div class="flex flex-col gap-1">
           <h2 class="font-headline text-title-md text-text-primary">Gagal Memuat Ringkasan Operasional</h2>
           <p class="font-body text-body-sm text-text-secondary">
-            {{ errorMessage || 'Koneksi ke server sinkronisasi Dapodik & absensi sekolah terputus sementara.' }}
+            {{ errorMessage }}
           </p>
         </div>
       </div>
@@ -66,26 +51,6 @@
       </button>
     </div>
 
-    <!-- State: Empty -->
-    <div
-      v-else-if="viewState === 'empty'"
-      class="bg-surface border border-border rounded-xl p-gutter-xl text-center flex flex-col items-center gap-3"
-    >
-      <div class="w-12 h-12 rounded-full bg-surface-subtle text-on-surface-subtle flex items-center justify-center">
-        <Inbox aria-hidden="true" class="w-6 h-6" />
-      </div>
-      <h2 class="font-headline text-title-lg text-text-primary">Belum Ada Antrean Tugas TU Hari Ini</h2>
-      <p class="font-body text-body-sm text-text-secondary max-w-md">
-        Semua data siswa, jadwal mengajar, dan pengumuman terjadwal telah diproses untuk semester berjalan.
-      </p>
-      <button
-        type="button"
-        @click="viewState = 'normal'"
-        class="px-4 py-2 rounded-md bg-primary-soft text-on-primary-soft font-label text-label-md cursor-pointer"
-      >
-        Kembali ke Tampilan Normal
-      </button>
-    </div>
 
     <!-- State: Normal -->
     <div v-else class="flex flex-col gap-gutter-lg">
@@ -268,7 +233,6 @@
 import { ref, onMounted } from 'vue'
 import {
   AlertTriangle,
-  Inbox,
   Users,
   GraduationCap,
   CalendarCheck,
@@ -278,77 +242,57 @@ import {
   Award,
 } from 'lucide-vue-next'
 import { tenantPath } from '../../router/tenant'
-import { getSiswaList } from '../../services/api/siswa'
-import { getGuruList } from '../../services/api/guru'
-import { getKelasList } from '../../services/api/kelas'
-import { getAnnouncements } from '../../services/api/announcement'
-import { getAttendances } from '../../services/api/attendance'
+import { httpList } from '../../services/http'
 
-const viewState = ref('normal')
 const loading = ref(false)
 const errorMessage = ref('')
 
 const kpi = ref({
-  totalStudents: '1.428',
-  totalTeachers: '94',
-  totalClasses: '42',
-  attendanceRate: '96,4%',
-  totalAnnouncements: '6',
+  totalStudents: '-',
+  totalTeachers: '-',
+  totalClasses: '-',
+  attendanceRate: '-',
+  totalAnnouncements: '-',
 })
 
 const latestAnnouncements = ref([])
 
-const stateOptions = [
-  { key: 'normal', label: 'Normal' },
-  { key: 'loading', label: 'Loading' },
-  { key: 'empty', label: 'Empty' },
-  { key: 'error', label: 'Error' },
-]
+const total = (res) => (res?.meta?.total != null ? String(res.meta.total) : '-')
 
 const fetchDashboardData = async () => {
   loading.value = true
   errorMessage.value = ''
-  try {
-    const [sRes, gRes, kRes, aRes, attRes] = await Promise.all([
-      getSiswaList({ limit: 1 }).catch(() => null),
-      getGuruList({ limit: 1 }).catch(() => null),
-      getKelasList({ limit: 1 }).catch(() => null),
-      getAnnouncements({ limit: 3 }).catch(() => null),
-      getAttendances().catch(() => null),
-    ])
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+  const hasil = await Promise.allSettled([
+    httpList('/students', { limit: 1, status: 'active' }),
+    httpList('/teachers', { limit: 1 }),
+    httpList('/classes', { limit: 1 }),
+    httpList('/announcements', { limit: 3 }),
+    httpList('/attendances', { date, limit: 1 }),
+    httpList('/attendances', { date, status: 'hadir', limit: 1 }),
+  ])
+  const [siswa, guru, kelas, pengumuman, absensi, hadir] = hasil.map((h) => h.value)
 
-    if (sRes) {
-      kpi.value.totalStudents = sRes.meta?.total ?? sRes.total ?? (Array.isArray(sRes.data) ? sRes.data.length : '1.428')
-    }
-    if (gRes) {
-      kpi.value.totalTeachers = gRes.meta?.total ?? gRes.total ?? (Array.isArray(gRes.data) ? gRes.data.length : '94')
-    }
-    if (kRes) {
-      kpi.value.totalClasses = kRes.meta?.total ?? kRes.total ?? (Array.isArray(kRes.data) ? kRes.data.length : '42')
-    }
-    if (aRes) {
-      const list = Array.isArray(aRes) ? aRes : (aRes?.data || aRes?.items || [])
-      kpi.value.totalAnnouncements = aRes.meta?.total ?? list.length ?? '6'
-      latestAnnouncements.value = list.slice(0, 3).map(item => ({
-        id: item.id,
-        status: item.status || 'Terbit',
-        date: item.date || 'Hari ini',
-        title: item.title || item.judul || 'Pengumuman',
-        target: item.target || 'Semua Kelas',
-      }))
-    }
-    if (attRes) {
-      const attList = Array.isArray(attRes) ? attRes : (attRes?.data || attRes?.items || [])
-      if (attList.length > 0) {
-        const presentCount = attList.filter(a => a.status === 'present' || a.status === 'hadir').length
-        kpi.value.attendanceRate = `${Math.round((presentCount / attList.length) * 100)}%`
-      }
-    }
-  } catch (err) {
-    errorMessage.value = err?.message || 'Gagal memuat data dashboard.'
-  } finally {
-    loading.value = false
-  }
+  kpi.value.totalStudents = total(siswa)
+  kpi.value.totalTeachers = total(guru)
+  kpi.value.totalClasses = total(kelas)
+  kpi.value.totalAnnouncements = total(pengumuman)
+
+  const semua = absensi?.meta?.total
+  kpi.value.attendanceRate =
+    semua > 0 && hadir ? `${Math.round((hadir.meta.total / semua) * 100)}%` : 'Belum ada data'
+
+  latestAnnouncements.value = (pengumuman?.data || []).map((item) => ({
+    id: item.id,
+    status: item.publishedAt && new Date(item.publishedAt) > new Date() ? 'Terjadwal' : 'Terbit',
+    date: (item.publishedAt || item.createdAt || '').slice(0, 10) || '-',
+    title: item.title,
+    target: (item.targetRoles || []).join(', ') || '-',
+  }))
+
+  const gagal = hasil.find((h) => h.status === 'rejected')
+  if (gagal) errorMessage.value = gagal.reason?.message || 'Gagal memuat data dashboard.'
+  loading.value = false
 }
 
 onMounted(() => {

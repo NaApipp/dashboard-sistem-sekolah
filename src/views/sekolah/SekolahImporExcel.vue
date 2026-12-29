@@ -9,6 +9,9 @@ import {
   Info,
   CheckCircle2,
 } from 'lucide-vue-next'
+import { http } from '../../services/http'
+import { getTeacherImportTemplate, importTeachers } from '../../services/api/guru'
+import { getKelasList, enrollStudents } from '../../services/api/kelas'
 
 const route = useRoute()
 const schoolSlug = computed(
@@ -18,92 +21,133 @@ const schoolSlug = computed(
 const currentMode = ref('siswa') // 'siswa' | 'guru'
 const autoCreateAccount = ref(true)
 const updateExisting = ref(true)
+const selectedFile = ref(null)
 const selectedFileName = ref('')
 const isImported = ref(false)
+const uploading = ref(false)
+const downloading = ref(false)
+const errorMessage = ref('')
 
-const toast = ref({
-  visible: false,
-  message: '',
-})
+// Penempatan kelas siswa (manual / batch setelah impor)
+const classesList = ref([])
+const targetClassId = ref('')
+const enrolling = ref(false)
+const enrollSummary = ref('')
+
+const importResult = ref(null)
+const toast = ref({ visible: false, message: '' })
 let toastTimer = null
 
 const siswaColumns = [
   '1. NISN *',
-  '2. NIS',
-  '3. Nama_Lengkap *',
+  '2. Nama_Lengkap *',
+  '3. Gender (L/P) *',
   '4. Tgl_Lahir (DDMMYYYY) *',
-  '5. Kelas_Rombel *',
-  '6. Nama_Wali_Murid',
+  '5. Status',
+  '6. Biodata_Opsional',
 ]
 
 const guruColumns = [
-  '1. NIP_NUPTK *',
-  '2. Nama_Gelar *',
-  '3. Tgl_Lahir (DDMMYYYY) *',
-  '4. Jabatan *',
-  '5. Mapel_Utama',
-  '6. Status_Pegawai',
+  '1. nip *',
+  '2. email',
+  '3. name *',
+  '4. tanggal_lahir *',
+  '5. subjects (kode mapel)',
 ]
 
-const siswaPreviewRows = [
+const fallbackSiswaRows = [
   {
     row: 2,
     identitas: '0094518821',
     nama: 'Aulia Rahmawati',
-    info: 'X IPA 1',
-    tglLahir: '18-03-2010',
-    passwordAwal: '2118032010',
-    status: 'Valid',
+    info: 'Penempatan via Kelas & Rombel',
+    tglLahir: '18032010',
+    passwordAwal: '180310 (ddmmyy)',
+    status: 'Contoh Template',
     warning: false,
   },
   {
     row: 3,
     identitas: '0094518822',
     nama: 'Bagas Pratama',
-    info: 'X IPA 1',
-    tglLahir: '05-11-2010',
-    passwordAwal: '2205112010',
-    status: 'Valid',
+    info: 'Penempatan via Kelas & Rombel',
+    tglLahir: '05112010',
+    passwordAwal: '051110 (ddmmyy)',
+    status: 'Contoh Template',
     warning: false,
-  },
-  {
-    row: 4,
-    identitas: '0094518823',
-    nama: 'Citra Kirana',
-    info: 'X IPS 2',
-    tglLahir: 'Kosong',
-    passwordAwal: '-',
-    status: 'Tgl lahir wajib diisi',
-    warning: true,
   },
 ]
 
-const guruPreviewRows = [
+const fallbackGuruRows = [
   {
     row: 2,
-    identitas: '199103152019031008',
-    nama: 'Dimas Saputra, S.Pd',
-    info: 'Fisika • Guru Mapel',
-    tglLahir: '15-03-1991',
-    passwordAwal: '0815031991',
-    status: 'Valid',
-    warning: false,
-  },
-  {
-    row: 3,
-    identitas: '198811242015022001',
-    nama: 'Siti Nurhaliza, M.Pd',
-    info: 'Bahasa Inggris • Guru Mapel',
-    tglLahir: '24-11-1988',
-    passwordAwal: '0124111988',
-    status: 'Valid',
+    identitas: '199001012020011001',
+    nama: 'Budi Wijaya, S.Pd.',
+    info: 'MTK01, FIS01',
+    tglLahir: '010190',
+    passwordAwal: '010190 (ddmmyy)',
+    status: 'Contoh Template',
     warning: false,
   },
 ]
 
 const isSiswa = computed(() => currentMode.value === 'siswa')
 const activeColumns = computed(() => (isSiswa.value ? siswaColumns : guruColumns))
-const activeRows = computed(() => (isSiswa.value ? siswaPreviewRows : guruPreviewRows))
+
+const insertedList = computed(() => {
+  const res = importResult.value
+  if (!res) return []
+  if (Array.isArray(res.inserted)) return res.inserted
+  if (Array.isArray(res.created)) return res.created
+  if (Array.isArray(res.items)) return res.items
+  return []
+})
+
+const insertedIds = computed(() => {
+  return insertedList.value
+    .map((item) => item?.id || item?._id || item?.studentId || (typeof item === 'string' ? item : ''))
+    .filter(Boolean)
+})
+
+const activeRows = computed(() => {
+  const res = importResult.value
+  if (!res) return isSiswa.value ? fallbackSiswaRows : fallbackGuruRows
+
+  const rows = []
+  const errors = Array.isArray(res.errors) ? res.errors : []
+
+  insertedList.value.forEach((item, idx) => {
+    const subjectsText = Array.isArray(item?.subjects)
+      ? item.subjects.map((s) => s?.code || s?.name || s).join(', ')
+      : (item?.subjects || item?.email || 'Akun guru aktif')
+
+    rows.push({
+      row: item?.row ?? idx + 2,
+      identitas: item?.nisn || item?.nip || item?.identifier || item?.id || '-',
+      nama: item?.name || item?.nama || 'Tersimpan',
+      info: isSiswa.value ? 'Belum di-enroll kelas' : subjectsText,
+      tglLahir: item?.tanggal_lahir || '-',
+      passwordAwal: 'ddmmyy (awal)',
+      status: 'Tersimpan',
+      warning: false,
+    })
+  })
+
+  errors.forEach((err, idx) => {
+    rows.push({
+      row: err?.row ?? insertedList.value.length + idx + 2,
+      identitas: err?.identifier || '-',
+      nama: 'Gagal diproses',
+      info: '-',
+      tglLahir: '-',
+      passwordAwal: '-',
+      status: err?.message || 'Error validasi',
+      warning: true,
+    })
+  })
+
+  return rows
+})
 
 function showToast(msg) {
   toast.value = { visible: true, message: msg }
@@ -115,38 +159,129 @@ function showToast(msg) {
 
 function switchExcelTab(mode) {
   currentMode.value = mode
+  selectedFile.value = null
+  selectedFileName.value = ''
+  importResult.value = null
+  enrollSummary.value = ''
+  errorMessage.value = ''
+  isImported.value = false
 }
 
 function handleExcelSelect(event) {
   const file = event.target?.files?.[0]
   if (!file) return
+  selectedFile.value = file
   selectedFileName.value = file.name
+  importResult.value = null
+  enrollSummary.value = ''
+  errorMessage.value = ''
   isImported.value = false
-  showToast(`File Excel "${file.name}" berhasil dimuat untuk pratinjau.`)
+  showToast(`File "${file.name}" siap diimpor.`)
   event.target.value = ''
 }
 
-function downloadTemplate() {
-  showToast(
-    isSiswa.value
-      ? 'Mengunduh Template_Impor_Siswa.xlsx'
-      : 'Mengunduh Template_Impor_Guru.xlsx'
-  )
+async function downloadTemplate() {
+  downloading.value = true
+  errorMessage.value = ''
+  try {
+    const res = isSiswa.value
+      ? await http('/students/import/template', { responseType: 'blob' })
+      : await getTeacherImportTemplate()
+
+    if (res instanceof Blob) {
+      const url = URL.createObjectURL(res)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = isSiswa.value ? 'Template_Impor_Siswa.xlsx' : 'Template_Impor_Guru.xlsx'
+      a.click()
+      URL.revokeObjectURL(url)
+      showToast(`Template ${isSiswa.value ? 'Siswa' : 'Guru'} berhasil diunduh.`)
+    } else {
+      showToast('Template berhasil diminta dari server.')
+    }
+  } catch (err) {
+    errorMessage.value = err?.message || 'Gagal mengunduh template dari server.'
+  } finally {
+    downloading.value = false
+  }
 }
 
-function confirmExcelImport() {
-  isImported.value = true
-  showToast(
-    isSiswa.value
-      ? '41 data siswa dari Excel berhasil disimpan & akun massal siap digunakan.'
-      : '12 data guru dari Excel berhasil disimpan & akun massal siap digunakan.'
-  )
+async function confirmExcelImport() {
+  if (!selectedFile.value) {
+    errorMessage.value = 'Pilih file .xlsx, .xls, atau .csv terlebih dahulu.'
+    return
+  }
+
+  uploading.value = true
+  errorMessage.value = ''
+  enrollSummary.value = ''
+
+  try {
+    const formData = new FormData()
+    formData.append('file', selectedFile.value)
+
+    const rawRes = isSiswa.value
+      ? await http('/students/import', {
+          method: 'POST',
+          headers: {},
+          body: formData,
+        })
+      : await importTeachers(formData)
+
+    const payload = rawRes?.data || rawRes
+    importResult.value = payload
+    isImported.value = true
+
+    const okCount = payload?.successCount ?? insertedList.value.length
+    const failCount = payload?.failedCount ?? payload?.errors?.length ?? 0
+    showToast(`Impor selesai: ${okCount} berhasil, ${failCount} gagal.`)
+  } catch (err) {
+    errorMessage.value = err?.message || 'Gagal memproses impor Excel.'
+  } finally {
+    uploading.value = false
+  }
+}
+
+async function enrollImportedStudents() {
+  if (!targetClassId.value || insertedIds.value.length === 0) return
+  enrolling.value = true
+  errorMessage.value = ''
+  enrollSummary.value = ''
+
+  try {
+    const uniqueIds = [...new Set(insertedIds.value)]
+    let totalEnrolled = 0
+
+    for (let i = 0; i < uniqueIds.length; i += 100) {
+      const chunk = uniqueIds.slice(i, i + 100)
+      const res = await enrollStudents(targetClassId.value, chunk)
+      const data = res?.data || res
+      totalEnrolled += Number(data?.enrolledCount ?? chunk.length)
+    }
+
+    enrollSummary.value = `${totalEnrolled} siswa hasil impor berhasil di-enroll ke rombel.`
+    showToast(enrollSummary.value)
+  } catch (err) {
+    errorMessage.value = err?.message || 'Gagal mendaftarkan siswa ke kelas.'
+  } finally {
+    enrolling.value = false
+  }
+}
+
+async function loadClasses() {
+  try {
+    const res = await getKelasList({ limit: 100 })
+    classesList.value = Array.isArray(res) ? res : (res?.data || [])
+  } catch {
+    classesList.value = []
+  }
 }
 
 onMounted(() => {
   if (window.location.hash === '#guru') {
     currentMode.value = 'guru'
   }
+  loadClasses()
 })
 
 onBeforeUnmount(() => {
@@ -163,7 +298,7 @@ onBeforeUnmount(() => {
           Unggah &amp; Impor Data Excel (.xlsx / .xls)
         </h1>
         <p class="font-body text-body-md text-text-secondary">
-          Impor massal data induk siswa dan guru dari file Excel Dapodik atau template SIMS, lengkap dengan validasi kolom dan pratinjau akun otomatis.
+          Impor massal data induk siswa dan guru (maks. 4 MB / 500 baris). Penempatan kelas siswa dilakukan terpisah lewat menu Rombel atau aksi enroll hasil impor.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -214,6 +349,14 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
+    <div
+      v-if="errorMessage"
+      role="alert"
+      class="px-4 py-3 rounded-xl border border-error/30 bg-error/10 text-error font-body text-body-sm"
+    >
+      {{ errorMessage }}
+    </div>
+
     <!-- Upload & Template Section -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
       <!-- Upload Dropzone -->
@@ -227,16 +370,17 @@ onBeforeUnmount(() => {
               Format yang didukung:
               <span class="font-mono text-mono-sm text-text-primary">.xlsx</span>,
               <span class="font-mono text-mono-sm text-text-primary">.xls</span>, atau
-              <span class="font-mono text-mono-sm text-text-primary">.csv</span> (maks. 10 MB).
+              <span class="font-mono text-mono-sm text-text-primary">.csv</span> (maks. 4 MB / 500 baris).
             </p>
           </div>
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-surface-subtle hover:bg-border/40 font-label text-label-sm text-on-surface-subtle cursor-pointer shrink-0 transition-colors duration-state-change"
+            :disabled="downloading"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-border bg-surface-subtle hover:bg-border/40 font-label text-label-sm text-on-surface-subtle cursor-pointer disabled:opacity-50 shrink-0 transition-colors duration-state-change"
             @click="downloadTemplate"
           >
             <Download class="w-4 h-4 text-primary" />
-            <span>{{ isSiswa ? 'Unduh Template Siswa.xlsx' : 'Unduh Template Guru.xlsx' }}</span>
+            <span>{{ downloading ? 'Mengunduh...' : (isSiswa ? 'Unduh Template Siswa.xlsx' : 'Unduh Template Guru.xlsx') }}</span>
           </button>
         </div>
 
@@ -260,13 +404,10 @@ onBeforeUnmount(() => {
             </p>
             <p class="font-body text-body-sm text-on-surface-subtle">
               <template v-if="selectedFileName">
-                File dipilih: <span class="font-mono text-mono-sm text-text-primary">{{ selectedFileName }}</span> (Siap diproses)
-              </template>
-              <template v-else-if="isSiswa">
-                Contoh terpilih: <span class="font-mono text-mono-sm text-text-primary">Data_Siswa_TA2026_2027.xlsx</span> (42 baris siap validasi)
+                File dipilih: <span class="font-mono text-mono-sm text-text-primary">{{ selectedFileName }}</span> (Siap diimpor)
               </template>
               <template v-else>
-                Contoh terpilih: <span class="font-mono text-mono-sm text-text-primary">Data_Guru_GTK_2026.xlsx</span> (12 baris siap validasi)
+                Belum ada file dipilih • Gunakan template resmi agar kolom sesuai API.
               </template>
             </p>
           </div>
@@ -281,8 +422,8 @@ onBeforeUnmount(() => {
               class="mt-0.5 rounded border-border text-primary focus:ring-primary"
             >
             <span class="text-body-sm">
-              <span class="block font-label text-label-md text-text-primary">Buat akun login otomatis</span>
-              <span class="text-text-secondary">Username NISN/NIP &amp; password 2 digit akhir + tgl lahir (DDMMYYYY).</span>
+              <span class="block font-label text-label-md text-text-primary">Akun login otomatis (backend)</span>
+              <span class="text-text-secondary">Username NISN/NIP &amp; password awal format 6 digit ddmmyy.</span>
             </span>
           </label>
           <label class="flex items-start gap-2.5 p-3 rounded-lg border border-border bg-surface cursor-pointer">
@@ -292,8 +433,8 @@ onBeforeUnmount(() => {
               class="mt-0.5 rounded border-border text-primary focus:ring-primary"
             >
             <span class="text-body-sm">
-              <span class="block font-label text-label-md text-text-primary">Perbarui data jika NISN/NIP ada</span>
-              <span class="text-text-secondary">Lewati duplikasi dan perbarui kelas atau jabatan terbaru.</span>
+              <span class="block font-label text-label-md text-text-primary">Partial success &amp; laporan error</span>
+              <span class="text-text-secondary">Baris valid tetap masuk; baris bermasalah tampil di tabel hasil.</span>
             </span>
           </label>
         </div>
@@ -302,9 +443,9 @@ onBeforeUnmount(() => {
       <!-- Column Guide & Summary -->
       <aside class="lg:col-span-5 bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
         <div class="space-y-3">
-          <h2 class="font-headline text-title-lg text-text-primary">2. Struktur Kolom Wajib Excel</h2>
+          <h2 class="font-headline text-title-lg text-text-primary">2. Struktur Kolom Template</h2>
           <p class="font-body text-body-sm text-text-secondary">
-            Pastikan baris pertama (header) file Excel {{ isSiswa ? 'siswa' : 'guru' }} memuat kolom berikut agar terbaca otomatis:
+            Baris pertama (header) file {{ isSiswa ? 'siswa' : 'guru' }} mengikuti template resmi backend:
           </p>
           <div class="grid grid-cols-2 gap-2 font-mono text-mono-sm">
             <div
@@ -320,27 +461,27 @@ onBeforeUnmount(() => {
         <div class="p-3.5 rounded-lg bg-primary-soft border border-primary/20 text-on-primary-soft text-body-sm flex items-start gap-2.5">
           <Info class="w-4 h-4 shrink-0 mt-0.5" />
           <span>
-            Format tanggal lahir pada Excel disarankan teks <span class="font-mono text-mono-sm">DDMMYYYY</span> (misal <span class="font-mono text-mono-sm">14052009</span>) agar generator password akun massal berjalan akurat.
+            Tanggal lahir di file impor mendukung <span class="font-mono text-mono-sm">ddmmyy</span>, <span class="font-mono text-mono-sm">YYYY-MM-DD</span>, atau <span class="font-mono text-mono-sm">DD/MM/YYYY</span>.
           </span>
         </div>
       </aside>
     </div>
 
-    <!-- Excel Preview Table -->
+    <!-- Hasil Impor & Enroll Kelas (Manual / Batch) -->
     <article class="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
-      <div class="px-gutter-lg py-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="px-gutter-lg py-4 border-b border-border flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 class="font-headline text-title-lg text-text-primary">3. Pratinjau &amp; Validasi Baris Excel</h2>
+          <h2 class="font-headline text-title-lg text-text-primary">3. Hasil Impor &amp; Penempatan Kelas</h2>
           <p class="font-body text-body-sm text-text-secondary">
-            <template v-if="isSiswa">
-              Menampilkan sampel dari <span class="font-medium text-text-primary">{{ selectedFileName || 'Data_Siswa_TA2026_2027.xlsx' }}</span> • {{ isImported ? '41 Tersimpan, 1 Perlu Perbaikan.' : '41 Valid, 1 Perlu Perbaikan.' }}
+            <template v-if="importResult">
+              Total: {{ importResult.totalRows ?? activeRows.length }} • Berhasil: {{ importResult.successCount ?? 0 }} • Gagal: {{ importResult.failedCount ?? 0 }}
             </template>
             <template v-else>
-              Menampilkan sampel dari <span class="font-medium text-text-primary">{{ selectedFileName || 'Data_Guru_GTK_2026.xlsx' }}</span> • {{ isImported ? '12 Tersimpan, 0 Bermasalah.' : '12 Valid, 0 Bermasalah.' }}
+              Unggah file lalu klik <strong>Proses &amp; Simpan Data Excel</strong> untuk melihat hasil backend.
             </template>
           </p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
           <RouterLink
             :to="`/${schoolSlug}/sekolah/akun`"
             class="px-3 py-2 rounded-md border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-text-primary transition-colors duration-state-change"
@@ -349,11 +490,42 @@ onBeforeUnmount(() => {
           </RouterLink>
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary hover:bg-primary/90 text-on-primary font-label text-label-md cursor-pointer transition-colors duration-state-change"
+            :disabled="uploading || !selectedFile"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary hover:bg-primary/90 text-on-primary font-label text-label-md cursor-pointer disabled:opacity-50 transition-colors duration-state-change"
             @click="confirmExcelImport"
           >
             <CheckCircle2 class="w-4 h-4" />
-            <span>Proses &amp; Simpan Data Excel</span>
+            <span>{{ uploading ? 'Mengimpor...' : 'Proses & Simpan Data Excel' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Baris Enroll Manual untuk Siswa Hasil Impor -->
+      <div
+        v-if="isSiswa && insertedIds.length > 0"
+        class="px-gutter-lg py-3 bg-surface-subtle border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div class="text-body-sm text-text-primary">
+          <strong>{{ insertedIds.length }} siswa</strong> siap dimasukkan ke kelas via <span class="font-mono text-xs">POST /classes/:id/students</span>:
+          <span v-if="enrollSummary" class="ml-2 text-primary font-medium">{{ enrollSummary }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <select
+            v-model="targetClassId"
+            class="rounded-md border border-border bg-surface px-3 py-1.5 text-body-sm text-text-primary"
+          >
+            <option value="">-- Pilih Kelas Rombel --</option>
+            <option v-for="cls in classesList" :key="cls.id || cls._id" :value="cls.id || cls._id">
+              {{ cls.name || cls.nama }}
+            </option>
+          </select>
+          <button
+            type="button"
+            :disabled="!targetClassId || enrolling"
+            @click="enrollImportedStudents"
+            class="px-3.5 py-1.5 rounded-md bg-secondary text-on-secondary font-label text-label-sm disabled:opacity-50 cursor-pointer"
+          >
+            {{ enrolling ? 'Menyimpan...' : 'Enroll ke Kelas' }}
           </button>
         </div>
       </div>
@@ -370,7 +542,7 @@ onBeforeUnmount(() => {
                 {{ isSiswa ? 'Nama Lengkap' : 'Nama & Gelar' }}
               </th>
               <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">
-                {{ isSiswa ? 'Kelas' : 'Mapel / Jabatan' }}
+                {{ isSiswa ? 'Kelas / Rombel' : 'Mapel / Email' }}
               </th>
               <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Tgl Lahir</th>
               <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Password Awal</th>
@@ -380,29 +552,15 @@ onBeforeUnmount(() => {
           <tbody class="divide-y divide-border font-body text-body-sm">
             <tr
               v-for="item in activeRows"
-              :key="item.row"
+              :key="`${item.row}-${item.identitas}`"
               :class="item.warning ? 'bg-warning-soft/20' : ''"
             >
               <td class="px-4 py-3 font-mono text-mono-sm text-text-secondary">{{ item.row }}</td>
               <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">{{ item.identitas }}</td>
               <td class="px-4 py-3 font-medium text-text-primary">{{ item.nama }}</td>
               <td class="px-4 py-3">{{ item.info }}</td>
-              <td
-                :class="[
-                  'px-4 py-3 font-mono text-mono-sm',
-                  item.tglLahir === 'Kosong' ? 'text-error' : '',
-                ]"
-              >
-                {{ item.tglLahir }}
-              </td>
-              <td
-                :class="[
-                  'px-4 py-3 font-mono text-mono-sm',
-                  item.passwordAwal === '-' ? 'text-text-secondary' : 'text-primary',
-                ]"
-              >
-                {{ item.passwordAwal }}
-              </td>
+              <td class="px-4 py-3 font-mono text-mono-sm">{{ item.tglLahir }}</td>
+              <td class="px-4 py-3 font-mono text-mono-sm text-primary">{{ item.passwordAwal }}</td>
               <td class="px-4 py-3">
                 <span
                   :class="[

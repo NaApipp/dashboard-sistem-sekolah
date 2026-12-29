@@ -147,15 +147,19 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label for="guru-mapel" class="block font-label text-label-sm text-text-secondary mb-1">
-              Mata Pelajaran Utama
+              Mata Pelajaran Utama <span class="text-error">*</span>
             </label>
-            <input
+            <select
               id="guru-mapel"
-              v-model.trim="form.mapelUtama"
-              type="text"
-              placeholder="Contoh: Fisika"
+              v-model="form.subjectId"
+              required
               class="w-full rounded-md border-border text-body-sm"
             >
+              <option value="">Pilih Mata Pelajaran</option>
+              <option v-for="m in mapelList" :key="m.id || m._id" :value="m.id || m._id">
+                {{ m.name || m.nama }}
+              </option>
+            </select>
           </div>
 
           <div>
@@ -246,15 +250,17 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed, onBeforeUnmount } from 'vue'
+import { reactive, ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChevronRight, ArrowLeft, FileSpreadsheet, Save, CheckCircle2 } from 'lucide-vue-next'
 import { tenantPath } from '../../router/tenant'
 import { createGuru } from '../../services/api/guru'
+import { getMapelList } from '../../services/api/mapel'
 
 const router = useRouter()
 const submitting = ref(false)
 const errorMessage = ref('')
+const mapelList = ref([])
 
 const form = reactive({
   nama: '',
@@ -263,10 +269,22 @@ const form = reactive({
   email: '',
   statusKepegawaian: 'ASN / PNS',
   hp: '',
-  mapelUtama: '',
+  subjectId: '',
   bebanJam: 24,
   waliKelas: '',
   autoAkun: true,
+})
+
+onMounted(async () => {
+  try {
+    const res = await getMapelList({ limit: 100 })
+    mapelList.value = Array.isArray(res) ? res : (res?.data || res?.items || [])
+    if (mapelList.value.length > 0) {
+      form.subjectId = mapelList.value[0].id || mapelList.value[0]._id || ''
+    }
+  } catch (e) {
+    mapelList.value = []
+  }
 })
 
 const toast = ref({ visible: false, message: '' })
@@ -299,11 +317,16 @@ async function saveGuru() {
   submitting.value = true
   errorMessage.value = ''
   try {
+    const selectedSub = form.subjectId ? [String(form.subjectId).trim()] : []
+    const validSubjectIds = selectedSub.filter(id => /^[a-f\d]{24}$/i.test(id))
+    if (validSubjectIds.length === 0) {
+      throw new Error('Pilih mata pelajaran utama yang valid (Format ID MongoDB ObjectId).')
+    }
     const payload = {
       nip: form.nip,
       email: form.email || `${form.nip}@sman1nusantara.sch.id`,
       name: form.nama,
-      subjectIds: form.mapelUtama ? [1] : [],
+      subjectIds: validSubjectIds,
       tanggal_lahir: formatDateToDDMMYY(form.tanggalLahir),
     }
     await createGuru(payload)

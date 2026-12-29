@@ -401,12 +401,12 @@ const mobileMenuOpen = ref(false)
 
 const schoolName = computed(() => authStore.schoolName)
 const tahunAjaranList = ref([])
-const activeTahunAjaran = ref('TA 2026/2027 • Ganjil')
+const activeTahunAjaran = ref('TA -')
 
 onMounted(async () => {
   try {
     const tRes = await getTahunAjaranList({ limit: 10 })
-    const items = tRes.data || tRes.items || []
+    const items = Array.isArray(tRes) ? tRes : (tRes?.data || [])
     tahunAjaranList.value = items
     const active = items.find((i) => i.isActive) || items[0]
     if (active) {

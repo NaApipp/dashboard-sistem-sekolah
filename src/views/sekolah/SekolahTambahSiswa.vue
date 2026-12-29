@@ -52,7 +52,7 @@
       <!-- 1. Identitas Siswa -->
       <section class="space-y-4">
         <h2 class="font-headline text-title-md text-text-primary border-b border-border pb-2">
-          1. Identitas Siswa
+          1. Identitas Peserta Didik
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
@@ -71,7 +71,7 @@
 
           <div>
             <label for="siswa-nisn" class="block font-label text-label-sm text-text-secondary mb-1">
-              NISN (Username Login) <span class="text-error">*</span>
+              NISN (10 digit) <span class="text-error">*</span>
             </label>
             <input
               id="siswa-nisn"
@@ -84,18 +84,7 @@
             >
           </div>
 
-          <div>
-            <label for="siswa-nis" class="block font-label text-label-sm text-text-secondary mb-1">
-              NIS Sekolah
-            </label>
-            <input
-              id="siswa-nis"
-              v-model.trim="form.nis"
-              type="text"
-              placeholder="Contoh: 20260101"
-              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 font-mono text-body-md text-text-primary focus:outline-none focus:border-primary"
-            >
-          </div>
+
 
           <div>
             <label for="siswa-tempat-lahir" class="block font-label text-label-sm text-text-secondary mb-1">
@@ -112,7 +101,7 @@
 
           <div>
             <label for="siswa-tanggal-lahir" class="block font-label text-label-sm text-text-secondary mb-1">
-              Tanggal Lahir (ddmmyy atau date)
+              Tanggal Lahir
             </label>
             <input
               id="siswa-tanggal-lahir"
@@ -135,18 +124,203 @@
               <option value="P">Perempuan</option>
             </select>
           </div>
+
+          <div>
+            <label for="siswa-agama" class="block font-label text-label-sm text-text-secondary mb-1">
+              Agama
+            </label>
+            <select
+              id="siswa-agama"
+              v-model="form.agama"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+              <option value="Islam">Islam</option>
+              <option value="Kristen Protestan">Kristen Protestan</option>
+              <option value="Katolik">Katolik</option>
+              <option value="Hindu">Hindu</option>
+              <option value="Buddha">Buddha</option>
+              <option value="Konghucu">Konghucu</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="siswa-anak-ke" class="block font-label text-label-sm text-text-secondary mb-1">
+              Anak ke- / Jumlah Saudara
+            </label>
+            <input
+              id="siswa-anak-ke"
+              v-model.trim="form.anak_ke"
+              type="text"
+              placeholder="Contoh: 1 dari 2 bersaudara"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+
+          <div>
+            <label for="siswa-status-keluarga" class="block font-label text-label-sm text-text-secondary mb-1">
+              Status dalam Keluarga
+            </label>
+            <select
+              id="siswa-status-keluarga"
+              v-model="form.status_keluarga"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+              <option value="Anak Kandung">Anak Kandung</option>
+              <option value="Anak Tiri">Anak Tiri</option>
+              <option value="Anak Angkat">Anak Angkat</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label for="siswa-alamat" class="block font-label text-label-sm text-text-secondary mb-1">
+              Alamat Lengkap Tempat Tinggal
+            </label>
+            <input
+              id="siswa-alamat"
+              v-model.trim="form.alamat"
+              type="text"
+              placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
         </div>
       </section>
 
-      <!-- 2. Penempatan Kelas & Wali Murid -->
+      <!-- 2. Riwayat Sekolah Asal -->
       <section class="space-y-4">
         <h2 class="font-headline text-title-md text-text-primary border-b border-border pb-2">
-          2. Penempatan Kelas &amp; Wali Murid
+          2. Riwayat Sekolah Asal (SMP / MTs / Sederajat)
         </h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="sekolah-asal" class="block font-label text-label-sm text-text-secondary mb-1">
+              Nama Sekolah Asal
+            </label>
+            <input
+              id="sekolah-asal"
+              v-model.trim="form.sekolah_asal"
+              type="text"
+              placeholder="Contoh: SMPN 1 Nusantara"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+          <div>
+            <label for="no-ijazah" class="block font-label text-label-sm text-text-secondary mb-1">
+              Tahun &amp; Nomor Ijazah SMP
+            </label>
+            <input
+              id="no-ijazah"
+              v-model.trim="form.nomor_ijazah"
+              type="text"
+              placeholder="Contoh: 2026 / DN-01/M-SMP/..."
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+          <div>
+            <label for="no-skhun" class="block font-label text-label-sm text-text-secondary mb-1">
+              Nomor SKHUN / Rata-rata Ujian
+            </label>
+            <input
+              id="no-skhun"
+              v-model.trim="form.nomor_skhun"
+              type="text"
+              placeholder="Contoh: SKHUN-9821 / 88.5"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Orang Tua & Wali Murid -->
+      <section class="space-y-4">
+        <h2 class="font-headline text-title-md text-text-primary border-b border-border pb-2">
+          3. Keterangan Orang Tua &amp; Wali Murid
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="nama-ayah" class="block font-label text-label-sm text-text-secondary mb-1">
+              Nama Ayah Kandung
+            </label>
+            <input
+              id="nama-ayah"
+              v-model.trim="form.nama_ayah"
+              type="text"
+              placeholder="Nama Lengkap Ayah"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+          <div>
+            <label for="pekerjaan-ayah" class="block font-label text-label-sm text-text-secondary mb-1">
+              Pekerjaan Ayah
+            </label>
+            <input
+              id="pekerjaan-ayah"
+              v-model.trim="form.pekerjaan_ayah"
+              type="text"
+              placeholder="PNS / Wiraswasta / Petani"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+          <div>
+            <label for="nama-ibu" class="block font-label text-label-sm text-text-secondary mb-1">
+              Nama Ibu Kandung
+            </label>
+            <input
+              id="nama-ibu"
+              v-model.trim="form.nama_ibu"
+              type="text"
+              placeholder="Nama Lengkap Ibu"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+          <div>
+            <label for="pekerjaan-ibu" class="block font-label text-label-sm text-text-secondary mb-1">
+              Pekerjaan Ibu
+            </label>
+            <input
+              id="pekerjaan-ibu"
+              v-model.trim="form.pekerjaan_ibu"
+              type="text"
+              placeholder="Ibu Rumah Tangga / Guru / Lainnya"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+          <div>
+            <label for="siswa-wali" class="block font-label text-label-sm text-text-secondary mb-1">
+              Nama Wali (Jika ada)
+            </label>
+            <input
+              id="siswa-wali"
+              v-model.trim="form.wali"
+              type="text"
+              placeholder="Nama Wali Murid"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+          <div>
+            <label for="siswa-hp-wali" class="block font-label text-label-sm text-text-secondary mb-1">
+              No. HP / WhatsApp Orang Tua / Wali
+            </label>
+            <input
+              id="siswa-hp-wali"
+              v-model.trim="form.hp_wali"
+              type="tel"
+              placeholder="+62 812-xxxx-xxxx"
+              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
+            >
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Penempatan Kelas & Status -->
+      <section class="space-y-4">
+        <h2 class="font-headline text-title-md text-text-primary border-b border-border pb-2">
+          4. Penempatan Rombel &amp; Status Akademik
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="siswa-kelas" class="block font-label text-label-sm text-text-secondary mb-1">
-              Kelas / Rombel (Opsional / Enrollment)
+              Kelas / Rombel
             </label>
             <select
               id="siswa-kelas"
@@ -171,33 +345,8 @@
             >
               <option value="active">Aktif</option>
               <option value="inactive">Tidak Aktif</option>
+              <option value="alumni">Lulus / Alumni</option>
             </select>
-          </div>
-
-          <div>
-            <label for="siswa-wali" class="block font-label text-label-sm text-text-secondary mb-1">
-              Nama Orang Tua / Wali
-            </label>
-            <input
-              id="siswa-wali"
-              v-model.trim="form.wali"
-              type="text"
-              placeholder="Contoh: Bpk. Joko Santoso"
-              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
-            >
-          </div>
-
-          <div>
-            <label for="siswa-hp-wali" class="block font-label text-label-sm text-text-secondary mb-1">
-              No. HP / WhatsApp Wali
-            </label>
-            <input
-              id="siswa-hp-wali"
-              v-model.trim="form.hp_wali"
-              type="tel"
-              placeholder="+62 812-xxxx-xxxx"
-              class="w-full bg-background border border-border rounded-md px-3.5 py-2.5 text-body-md text-text-primary focus:outline-none focus:border-primary"
-            >
           </div>
         </div>
       </section>
@@ -265,8 +414,18 @@ const form = reactive({
   status: 'active',
   tanggal_lahir: '',
   kelasId: '',
-  nis: '',
   tempat_lahir: '',
+  agama: 'Islam',
+  anak_ke: '',
+  status_keluarga: 'Anak Kandung',
+  alamat: '',
+  sekolah_asal: '',
+  nomor_ijazah: '',
+  nomor_skhun: '',
+  nama_ayah: '',
+  pekerjaan_ayah: '',
+  nama_ibu: '',
+  pekerjaan_ibu: '',
   wali: '',
   hp_wali: '',
 })
@@ -293,22 +452,43 @@ const showToast = (message) => {
 
 function formatDateToDDMMYY(dateStr) {
   if (!dateStr) return undefined
-  const parts = dateStr.split('-')
-  if (parts.length !== 3) return dateStr
-  const [year, month, day] = parts
-  return `${day}${month}${year.slice(-2)}`
+  const clean = String(dateStr).trim()
+  if (/^\d{6}$/.test(clean)) return clean
+  const parts = clean.split('-')
+  if (parts.length === 3) {
+    const [year, month, day] = parts
+    const dmy = `${day}${month}${year.slice(-2)}`
+    if (/^\d{6}$/.test(dmy)) return dmy
+  }
+  const digits = clean.replace(/\D/g, '')
+  if (digits.length >= 6) return digits.slice(0, 6)
+  return '010108'
 }
 
 async function saveSiswa() {
   submitting.value = true
   errorMessage.value = ''
   try {
+    const formattedDob = formatDateToDDMMYY(form.tanggal_lahir)
+    if (!formattedDob || !/^\d{6}$/.test(formattedDob)) {
+      throw new Error('tanggal_lahir wajib berformat ddmmyy (6 digit angka).')
+    }
     const payload = {
       nisn: form.nisn,
       name: form.name,
       gender: form.gender,
       status: form.status,
-      tanggal_lahir: formatDateToDDMMYY(form.tanggal_lahir),
+      tanggal_lahir: formattedDob,
+      classId: form.kelasId || undefined,
+      birthPlace: form.tempat_lahir || undefined,
+      religion: form.agama || undefined,
+      childOrder: form.anak_ke ? Number(String(form.anak_ke).replace(/\D/g, '')) || undefined : undefined,
+      familyStatus: form.status_keluarga || undefined,
+      address: form.alamat || undefined,
+      phone: form.hp_wali || undefined,
+      previousEducation: form.sekolah_asal ? { schoolName: form.sekolah_asal, certificateNumber: form.nomor_ijazah, skhunNumber: form.nomor_skhun } : undefined,
+      parents: (form.nama_ayah || form.nama_ibu) ? { fatherName: form.nama_ayah, fatherOccupation: form.pekerjaan_ayah, motherName: form.nama_ibu, motherOccupation: form.pekerjaan_ibu } : undefined,
+      guardian: form.wali ? { name: form.wali, phone: form.hp_wali } : undefined,
     }
     await createSiswa(payload)
     showToast('Data siswa baru berhasil disimpan.')

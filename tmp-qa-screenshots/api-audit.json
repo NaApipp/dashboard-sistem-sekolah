@@ -1,0 +1,370 @@
+[
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 200,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:29.522Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:29.600Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:45:33.380Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:35.356Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:45:37.190Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:39.450Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:45:40.808Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:43.496Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:45:44.838Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:47.557Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:45:48.943Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:51.523Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:45:52.905Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:55.467Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:45:56.807Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:45:59.551Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:46:00.943Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:03.639Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:46:04.966Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:07.641Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:46:08.981Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "http://localhost:5173/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:11.662Z"
+  },
+  {
+    "tenant": "sma-testing-new",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing-new/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"kamis\",\"startTime\":\"07:30\",\"endTime\":\"09:00\",\"class\":{\"name\":\"XI Testing 1\",\"grade\":\"XI\",\"major\":\"IPS Testing\"},\"subject\":{\"code\":\"BIG-TST\",\"name\":\"Bahasa Inggris Testing\"},\"teacher\":{\"name\":\"Guru B. Inggris Testing\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":6}}",
+    "timestamp": "2026-12-29T02:46:12.996Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 200,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:15.128Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:15.401Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:20.163Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:22.142Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:23.459Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:26.261Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:27.583Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:30.264Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:31.603Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:34.291Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:35.625Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:38.324Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:39.676Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:42.367Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:43.702Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:46.376Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:47.768Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:50.307Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:51.646Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:54.341Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:55.705Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "http://localhost:5175/src/services/api/mapping.js",
+    "status": 304,
+    "responseSnippet": "export const TODO_RESPONSE_MAPPING = {\n  accessTokenKey: 'accessToken',\n  refreshTokenKey: 'refreshToken',\n  userKey: 'user'\n}\n\n//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIm1hcHBpbmcuanMiXSwic291cmNlc0NvbnRlbnQiOlsiZXhwb3J0IGNvbnN0IFRPRE9fUkVTUE9OU0VfTUFQUElORyA9IHtcbiAgYWNjZXNzVG9rZW5LZXk6ICdhY2Nlc3NUb2tlbicsXG4gIHJlZnJlc2hUb2tlbktleTogJ3JlZnJlc2hUb2tlbicsXG4gIHVzZXJLZXk6ICd1c2VyJ1xufVxuIl0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE1BQU0sQ0FBQyxLQUFLLENBQUMscU...",
+    "timestamp": "2026-12-29T02:46:58.502Z"
+  },
+  {
+    "tenant": "sma-testing",
+    "method": "GET",
+    "url": "https://api-ternant-v2.vercel.app/api/v1/sma-testing/public/schedule?limit=1",
+    "status": 304,
+    "responseSnippet": "{\"success\":true,\"data\":[{\"semester\":\"ganjil\",\"day\":\"senin\",\"startTime\":\"07:30\",\"endTime\":\"09:30\",\"class\":{\"name\":\"X Testing 1\",\"grade\":\"10\",\"major\":\"IPA Testing Updated\"},\"subject\":{\"code\":\"TST01\",\"name\":\"Matematika Testing Updated\"},\"teacher\":{\"name\":\"Guru Testing Updated\"}}],\"meta\":{\"page\":1,\"limit\":1,\"total\":1}}",
+    "timestamp": "2026-12-29T02:46:59.834Z"
+  }
+]
