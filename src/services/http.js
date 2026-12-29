@@ -43,7 +43,7 @@ export function clearSession(schoolSlug = getActiveSchoolSlug()) {
 }
 
 export async function http(endpoint, options = {}) {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-tenant-v2.vercel.app'
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-ternant-v2.vercel.app'
   const schoolSlug = getActiveSchoolSlug()
   const useMock = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === 'true'
 
