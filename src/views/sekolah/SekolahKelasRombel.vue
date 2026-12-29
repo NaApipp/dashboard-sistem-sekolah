@@ -1,229 +1,290 @@
 <template>
-  <div class="space-y-gutter-lg">
-    <!-- Header & Action Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-lg max-w-7xl mx-auto w-full">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
       <div>
-        <h2 class="text-headline-md font-headline text-text-primary tracking-tight">Manajemen Kelas & Rombel</h2>
-        <p class="text-body-sm text-text-secondary mt-1">Kelola rombongan belajar, kapasitas kelas, dan penunjukan wali kelas.</p>
+        <h1 class="font-headline text-headline-md text-text-primary">Manajemen Kelas &amp; Rombel</h1>
+        <p class="font-body text-body-md text-text-secondary">
+          42 rombongan belajar aktif di Tingkat X, XI, dan XII beserta anggota siswa dan guru mapel.
+        </p>
       </div>
-      <div class="flex items-center gap-gutter-sm">
-        <button @click="openModal('tambah')" class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md font-label text-label-md hover:bg-primary/90 transition-colors shadow-sm">
-          <Plus class="w-4 h-4" /> Tambah Kelas Baru
-        </button>
-      </div>
+      <button
+        type="button"
+        @click="openCreateModal"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-on-primary hover:bg-on-primary-soft font-label text-label-md cursor-pointer shrink-0 transition-colors"
+      >
+        <Plus aria-hidden="true" class="w-4 h-4" />
+        <span>Tambah Kelas</span>
+      </button>
     </div>
 
-    <!-- Filter & Search Bar -->
-    <div class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md shadow-sm">
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm flex-1">
-        <div class="relative flex-1 max-w-md">
-          <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Cari nama kelas atau wali kelas..."
-            class="w-full pl-9 pr-3 py-2 bg-background border border-border rounded-md text-body-md text-text-primary focus:outline-none focus:border-primary"
-            @input="fetchData"
-          >
+    <!-- Class Overview Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+      <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-text-secondary">Tingkat X (Fase E)</span>
+          <p class="font-headline text-headline-md text-text-primary tabular-nums">14 Rombel</p>
         </div>
-      </div>
-      <div class="text-body-sm text-text-secondary">
-        Total Rombel: <span class="font-mono font-medium text-text-primary">{{ totalItems }}</span>
-      </div>
-    </div>
-
-    <!-- State 1: Memuat (Loading) -->
-    <div v-if="loading" class="bg-surface border border-border rounded-lg p-12 text-center text-text-secondary">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-      Memuat data kelas dan rombel...
-    </div>
-
-    <!-- State 3: Galat (Error) -->
-    <div v-else-if="errorMessage" class="bg-error/10 border border-error/20 rounded-lg p-6 text-center text-error space-y-3">
-      <p>{{ errorMessage }}</p>
-      <button @click="fetchData" class="px-4 py-2 bg-error text-on-error rounded-md text-label-md font-label">Coba Lagi</button>
-    </div>
-
-    <!-- State 2: Kosong (Empty) -->
-    <div v-else-if="kelasList.length === 0" class="bg-surface border border-border rounded-lg p-12 text-center text-text-secondary space-y-3">
-      <School class="w-12 h-12 text-text-muted mx-auto" />
-      <p class="text-title-md text-text-primary">Tidak ada kelas ditemukan</p>
-      <p class="text-body-sm">Coba ubah kata kunci pencarian.</p>
-    </div>
-
-    <!-- State 4: Terisi (Filled) & Tabel Utama -->
-    <div v-else class="bg-surface border border-border rounded-lg shadow-sm overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-border">
-          <thead class="bg-surface-subtle">
-            <tr>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Nama Kelas</th>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Tingkat / Fase</th>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Wali Kelas</th>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Kapasitas / Siswa</th>
-              <th scope="col" class="px-6 py-3 text-right font-label text-label-sm text-text-secondary uppercase tracking-wider">Aksi</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-border bg-surface">
-            <tr v-for="kelas in kelasList" :key="kelas.id || kelas._id" class="hover:bg-surface-subtle/50 transition-colors">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md">
-                    {{ (kelas.kelas || kelas.name || 'K').charAt(0) }}
-                  </div>
-                  <div class="text-body-md font-medium text-text-primary">{{ kelas.kelas || kelas.name || '-' }}</div>
-                </div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-primary font-medium">{{ kelas.tingkat || kelas.grade || '-' }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ kelas.waliKelas || kelas.homeroomTeacher || '-' }}</td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm bg-success-soft text-on-success-soft">
-                  {{ kelas.kapasitas }} Siswa
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-body-sm font-medium">
-                <button @click="openModal('edit', kelas)" class="text-primary hover:underline mr-3">Edit</button>
-                <button @click="confirmDelete(kelas)" class="text-error hover:underline">Hapus</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Pagination Footer -->
-      <div class="px-6 py-4 bg-surface border-t border-border flex items-center justify-between">
-        <div class="text-body-sm text-text-secondary">
-          Menampilkan <span class="font-medium text-text-primary">{{ kelasList.length }}</span> dari <span class="font-medium text-text-primary">{{ totalItems }}</span> data kelas
+        <span class="px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-mono text-mono-sm">492 Siswa</span>
+      </article>
+      <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-text-secondary">Tingkat XI (Fase F)</span>
+          <p class="font-headline text-headline-md text-text-primary tabular-nums">14 Rombel</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button class="px-3 py-1.5 border border-border rounded-md text-body-sm font-medium disabled:opacity-50" disabled>Sebelumnya</button>
-          <button class="px-3 py-1.5 bg-primary text-on-primary rounded-md text-body-sm font-medium">1</button>
-          <button class="px-3 py-1.5 border border-border rounded-md text-body-sm font-medium disabled:opacity-50" disabled>Berikutnya</button>
+        <span class="px-2.5 py-1 rounded-full bg-accent-soft text-on-accent-soft font-mono text-mono-sm">476 Siswa</span>
+      </article>
+      <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-text-secondary">Tingkat XII (Fase F)</span>
+          <p class="font-headline text-headline-md text-text-primary tabular-nums">14 Rombel</p>
         </div>
-      </div>
+        <span class="px-2.5 py-1 rounded-full bg-success-soft text-on-success-soft font-mono text-mono-sm">460 Siswa</span>
+      </article>
     </div>
 
-    <!-- Modal Tambah / Edit Kelas -->
-    <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/50 backdrop-blur-sm">
-      <div class="bg-surface border border-border rounded-xl shadow-xl max-w-lg w-full overflow-hidden">
-        <div class="px-6 py-4 border-b border-border flex items-center justify-between">
-          <h3 class="text-title-lg font-headline text-text-primary">{{ modalMode === 'tambah' ? 'Tambah Kelas Baru' : 'Edit Data Kelas' }}</h3>
-          <button @click="modalOpen = false" class="p-1 rounded-md text-text-secondary hover:bg-surface-subtle"><X class="w-5 h-5" /></button>
+    <!-- Class Table + Detail Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <article class="lg:col-span-7 bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-border">
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Kelas</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Wali Kelas</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Kapasitas</th>
+                <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border font-body text-body-sm">
+              <tr
+                v-for="item in classes"
+                :key="item.id"
+                @click="selectClassItem(item)"
+                :class="selectedClass?.id === item.id ? 'bg-primary-soft/30' : 'hover:bg-surface-subtle/50'"
+                class="cursor-pointer transition-colors"
+              >
+                <td class="px-4 py-3 font-medium text-text-primary">{{ item.name }}</td>
+                <td class="px-4 py-3">{{ item.homeroom }}</td>
+                <td class="px-4 py-3 tabular-nums">{{ item.studentsCount }} / {{ item.capacity }}</td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    @click.stop="openEditModal(item)"
+                    class="font-label text-label-sm text-primary hover:underline cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <form @submit.prevent="saveKelas" class="p-6 space-y-4">
+      </article>
+
+      <!-- Class Detail: Members & Teacher Assignments -->
+      <article v-if="selectedClass" class="lg:col-span-5 bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-border pb-3">
           <div>
-            <label class="block text-label-sm text-text-primary mb-1">Nama Kelas / Rombel</label>
-            <input v-model="form.kelas" type="text" required class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary" placeholder="Contoh: XII IPA 1">
+            <h2 class="font-headline text-title-lg text-text-primary">Detail: {{ selectedClass.name }}</h2>
+            <p class="font-body text-body-sm text-text-secondary">
+              {{ selectedClass.room }} • Wali: {{ selectedClass.homeroom }}
+            </p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">
+            {{ selectedClass.studentsCount }} Siswa
+          </span>
+        </div>
+        <div class="flex flex-col gap-2">
+          <h3 class="font-label text-label-md text-text-primary">Penugasan Guru Mata Pelajaran</h3>
+          <ul class="divide-y divide-border font-body text-body-sm">
+            <li
+              v-for="assign in selectedClass.assignments"
+              :key="assign.subject"
+              class="py-2 flex justify-between gap-2"
+            >
+              <span>{{ assign.subject }}</span>
+              <span class="font-medium text-text-primary text-right">{{ assign.teacher }}</span>
+            </li>
+          </ul>
+        </div>
+        <button
+          type="button"
+          @click="showToast(`Daftar ${selectedClass.studentsCount} anggota siswa ${selectedClass.name} dibuka`)"
+          class="w-full py-2 rounded-md border border-border bg-surface-subtle hover:bg-border/40 font-label text-label-sm text-on-surface-subtle cursor-pointer transition-colors"
+        >
+          Kelola Anggota Siswa ({{ selectedClass.studentsCount }})
+        </button>
+      </article>
+    </div>
+
+    <!-- Modal Add / Edit Class -->
+    <div
+      v-if="showModal"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/60 backdrop-blur-sm"
+    >
+      <div class="bg-surface border border-border rounded-2xl shadow-xl max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-border pb-3">
+          <h2 class="font-headline text-title-lg text-text-primary">
+            {{ isEditing ? 'Edit Kelas' : 'Tambah Kelas' }}
+          </h2>
+          <button type="button" @click="showModal = false" aria-label="Tutup modal" class="p-1 text-text-secondary hover:bg-surface-subtle rounded-md cursor-pointer">
+            <X aria-hidden="true" class="w-5 h-5" />
+          </button>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div>
+            <label class="block font-label text-label-sm text-text-secondary mb-1">Nama Rombel</label>
+            <input v-model.trim="form.name" type="text" class="w-full rounded-md border-border text-body-sm">
           </div>
           <div>
-            <label class="block text-label-sm text-text-primary mb-1">Tingkat / Fase</label>
-            <select v-model="form.tingkat" class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary">
-              <option value="X (Fase E)">X (Fase E)</option>
-              <option value="XI (Fase F)">XI (Fase F)</option>
-              <option value="XII (Fase F)">XII (Fase F)</option>
+            <label class="block font-label text-label-sm text-text-secondary mb-1">Wali Kelas</label>
+            <select v-model="form.homeroom" class="w-full rounded-md border-border text-body-sm">
+              <option value="Ratna Dewi, S.Pd">Ratna Dewi, S.Pd</option>
+              <option value="Ahmad Fauzi, M.Pd">Ahmad Fauzi, M.Pd</option>
+              <option value="Hendra Gunawan, S.E">Hendra Gunawan, S.E</option>
             </select>
           </div>
           <div>
-            <label class="block text-label-sm text-text-primary mb-1">Wali Kelas</label>
-            <input v-model="form.waliKelas" type="text" required class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary" placeholder="Nama wali kelas & gelar">
+            <label class="block font-label text-label-sm text-text-secondary mb-1">Kapasitas Maksimal</label>
+            <input v-model.number="form.capacity" type="number" min="1" class="w-full rounded-md border-border font-mono text-body-sm">
           </div>
-          <div>
-            <label class="block text-label-sm text-text-primary mb-1">Kapasitas (Terisi / Maksimal)</label>
-            <input v-model="form.kapasitas" type="text" required class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary" placeholder="Contoh: 34 / 36">
-          </div>
-          <div class="flex items-center justify-end gap-3 pt-4 border-t border-border">
-            <button type="button" @click="modalOpen = false" class="px-4 py-2 border border-border rounded-md text-label-md font-label text-text-secondary hover:bg-surface-subtle">Batal</button>
-            <button type="submit" class="px-4 py-2 bg-primary text-on-primary rounded-md text-label-md font-label hover:bg-primary/90">Simpan</button>
-          </div>
-        </form>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="showModal = false" class="px-4 py-2 rounded-md border border-border font-label text-label-md cursor-pointer">Batal</button>
+          <button type="button" @click="saveClass" class="px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-md cursor-pointer">Simpan</button>
+        </div>
       </div>
+    </div>
+
+    <!-- Toast -->
+    <div
+      v-if="toast.visible"
+      role="status"
+      class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg bg-secondary text-on-secondary shadow-lg flex items-center gap-2 font-label text-label-md"
+    >
+      <CheckCircle2 aria-hidden="true" class="w-4 h-4 text-accent shrink-0" />
+      <span>{{ toast.message }}</span>
     </div>
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue'
-import { Plus, Search, School, X } from 'lucide-vue-next'
-import { getKelasList } from './../../services/api/kelas'
+<script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { Plus, X, CheckCircle2 } from 'lucide-vue-next'
+import { getKelasList, createKelas, updateKelas, setHomeroom, getClassStudents } from '../../services/api/kelas'
 
-export default {
-  name: 'SekolahKelasRombel',
-  setup() {
-    const loading = ref(true)
-    const errorMessage = ref('')
-    const searchQuery = ref('')
-    const kelasList = ref([])
-    const totalItems = ref(0)
+const classes = ref([])
+const selectedClass = ref(null)
+const classStudents = ref([])
+const loading = ref(false)
+const errorMessage = ref('')
 
-    const modalOpen = ref(false)
-    const modalMode = ref('tambah')
-    const form = ref({ id: null, kelas: '', tingkat: 'XI (Fase F)', waliKelas: '', kapasitas: '32 / 36' })
+const showModal = ref(false)
+const isEditing = ref(false)
+const form = ref({
+  id: null,
+  name: '',
+  capacity: 36,
+})
 
-    const fetchData = async () => {
-      loading.value = true
-      errorMessage.value = ''
-      try {
-        const res = await getKelasList({ search: searchQuery.value })
-        kelasList.value = Array.isArray(res) ? res : (res.data || res.items || [])
-        totalItems.value = res.meta?.total ?? res.total ?? kelasList.value.length
-      } catch (err) {
-        errorMessage.value = 'Gagal memuat data kelas dari server.'
-      } finally {
-        loading.value = false
-      }
+const toast = ref({ visible: false, message: '' })
+let toastTimer = null
+
+const showToast = (message) => {
+  toast.value = { visible: true, message }
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value.visible = false
+  }, 2500)
+}
+
+const loadClasses = async () => {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const res = await getKelasList()
+    const list = Array.isArray(res) ? res : (res?.data || res?.items || [])
+    classes.value = list.map(item => ({
+      id: item.id,
+      name: item.name || item.nama || 'Kelas',
+      homeroom: item.homeroomTeacher?.name || item.homeroom || 'Belum Ditugaskan',
+      homeroomId: item.homeroomTeacherId || null,
+      room: item.room || 'Ruang Kelas',
+      studentsCount: item.studentsCount || item.students?.length || 0,
+      capacity: item.capacity || 36,
+      assignments: item.assignments || [{ subject: 'Kurikulum Merdeka', teacher: 'Tim Pengajar' }],
+      raw: item,
+    }))
+    if (classes.value.length > 0 && !selectedClass.value) {
+      selectedClass.value = classes.value[0]
+      loadClassStudents(selectedClass.value.id)
     }
-
-    onMounted(() => {
-      fetchData()
-    })
-
-    const openModal = (mode, item = null) => {
-      modalMode.value = mode
-      if (mode === 'edit' && item) {
-        form.value = { ...item }
-      } else {
-        form.value = { id: null, kelas: '', tingkat: 'XI (Fase F)', waliKelas: '', kapasitas: '32 / 36' }
-      }
-      modalOpen.value = true
-    }
-
-    const saveKelas = () => {
-      if (modalMode.value === 'tambah') {
-        kelasList.value.unshift({
-          id: Date.now(),
-          ...form.value
-        })
-      } else {
-        const idx = kelasList.value.findIndex(k => k.id === form.value.id)
-        if (idx !== -1) {
-          kelasList.value[idx] = { ...form.value }
-        }
-      }
-      totalItems.value = kelasList.value.length
-      modalOpen.value = false
-    }
-
-    const confirmDelete = (item) => {
-      if (confirm(`Hapus data kelas ${item.kelas}?`)) {
-        kelasList.value = kelasList.value.filter(k => k.id !== item.id)
-        totalItems.value = kelasList.value.length
-      }
-    }
-
-    return {
-      loading,
-      errorMessage,
-      searchQuery,
-      kelasList,
-      totalItems,
-      modalOpen,
-      modalMode,
-      form,
-      fetchData,
-      openModal,
-      saveKelas,
-      confirmDelete
-    }
+  } catch (err) {
+    errorMessage.value = err?.message || 'Gagal memuat daftar kelas.'
+  } finally {
+    loading.value = false
   }
 }
+
+const loadClassStudents = async (classId) => {
+  try {
+    const res = await getClassStudents(classId)
+    classStudents.value = Array.isArray(res) ? res : (res?.data || [])
+  } catch (e) {
+    classStudents.value = []
+  }
+}
+
+onMounted(() => {
+  loadClasses()
+})
+
+const selectClassItem = (item) => {
+  selectedClass.value = item
+  loadClassStudents(item.id)
+}
+
+const openCreateModal = () => {
+  isEditing.value = false
+  form.value = { id: null, name: '', capacity: 36 }
+  showModal.value = true
+}
+
+const openEditModal = (item) => {
+  selectedClass.value = item
+  isEditing.value = true
+  form.value = {
+    id: item.id,
+    name: item.name,
+    capacity: item.capacity,
+  }
+  showModal.value = true
+}
+
+const saveClass = async () => {
+  if (!form.value.name) return
+  try {
+    if (isEditing.value && form.value.id) {
+      await updateKelas(form.value.id, {
+        name: form.value.name,
+        capacity: Number(form.value.capacity),
+      })
+      showToast('Kelas berhasil diperbarui.')
+    } else {
+      await createKelas({
+        name: form.value.name,
+        capacity: Number(form.value.capacity || 36),
+      })
+      showToast('Kelas berhasil ditambahkan.')
+    }
+    showModal.value = false
+    loadClasses()
+  } catch (err) {
+    showToast(err?.message || 'Gagal menyimpan kelas.')
+  }
+}
+
+onBeforeUnmount(() => {
+  if (toastTimer) clearTimeout(toastTimer)
+})
 </script>

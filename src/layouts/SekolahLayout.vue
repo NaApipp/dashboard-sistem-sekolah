@@ -1,19 +1,28 @@
 <template>
-  <div class="min-h-[1024px] flex bg-background">
-    <div v-if="mobileMenuOpen" class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden" @click="mobileMenuOpen = false"></div>
+  <div class="min-h-screen flex bg-background">
+    <div
+      v-if="mobileMenuOpen"
+      class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden"
+      @click="mobileMenuOpen = false"
+    ></div>
 
     <!-- Unified Sidebar: Admin Sekolah / TU -->
-    <aside aria-label="Navigasi Admin Sekolah / TU" class="fixed inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0" :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'">
-      <div class="flex flex-col">
-        <!-- macOS Window Controls & Brand Header -->
-        <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5" aria-hidden="true">
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
-            </div>
-            <button @click="mobileMenuOpen = false" type="button" aria-label="Tutup menu navigasi" class="lg:hidden p-1 rounded-sm text-border-strong hover:text-on-secondary hover:bg-surface/10 cursor-pointer">
+    <aside
+      aria-label="Navigasi Admin Sekolah / TU"
+      class="fixed inset-y-0 left-0 z-50 w-64 h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0 lg:sticky lg:top-0"
+      :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    >
+      <div class="flex flex-col min-h-0 flex-1">
+        <!-- Brand Header -->
+        <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-3 shrink-0">
+          <div class="flex items-center justify-between lg:hidden">
+            <span class="font-label text-label-sm text-border-strong">Menu Navigasi</span>
+            <button
+              type="button"
+              aria-label="Tutup menu navigasi"
+              class="p-1 rounded-sm text-border-strong hover:text-on-secondary hover:bg-surface/10 cursor-pointer"
+              @click="mobileMenuOpen = false"
+            >
               <X class="w-4 h-4" />
             </button>
           </div>
@@ -29,90 +38,268 @@
         </div>
 
         <!-- Unified Role Badge -->
-        <div class="px-4 pt-4 pb-1">
+        <div class="px-4 pt-3 pb-1 shrink-0">
           <div class="px-3 py-1.5 rounded-md bg-surface/5 border border-surface/10 flex items-center justify-between">
             <span class="font-label text-label-sm text-border-strong">Peran</span>
-            <span class="px-2 py-0.5 rounded-full bg-primary/20 text-accent font-label text-label-sm">Admin Sekolah</span>
+            <span class="px-2 py-0.5 rounded-full bg-primary/20 text-accent font-label text-label-sm">Admin Sekolah / TU</span>
           </div>
         </div>
 
-        <!-- Unified Navigation Menu -->
-        <nav class="px-2 py-2 flex flex-col gap-4 overflow-y-auto max-h-[calc(1024px-220px)]">
-          <div class="flex flex-col gap-1">
+        <!-- Unified Navigation Menu (scrollable, scrollbar tersembunyi) -->
+        <nav class="sidebar-nav-scroll px-2 py-2 flex flex-col gap-3 overflow-y-auto flex-1 min-h-0">
+          <div class="flex flex-col gap-0.5">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Utama</span>
-            <router-link :to="tenantPath('/sekolah/dasbor')" @click="mobileMenuOpen = false" class="flex items-center justify-between px-2.5 py-2 rounded-md transition-colors text-left" :class="[currentRoute === tenantPath('/sekolah/dasbor') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
-              <span class="flex items-center gap-2">
-                <LayoutDashboard class="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span class="font-label text-label-md">Dashboard</span>
-              </span>
+            <router-link
+              :to="tenantPath('/sekolah/dasbor')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors text-left"
+              :class="isActive('/sekolah/dasbor') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <LayoutDashboard class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Dashboard</span>
             </router-link>
           </div>
 
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-0.5">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Data Induk</span>
-            <router-link :to="tenantPath('/sekolah/siswa')" @click="mobileMenuOpen = false" class="flex items-center justify-between px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/siswa') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
-              <span class="flex items-center gap-2"><Users class="w-4 h-4 shrink-0" aria-hidden="true" /><span class="font-label text-label-md">Siswa</span></span>
-              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-mono-sm tabular-nums">{{ totalStudents }}</span>
+            <router-link
+              :to="tenantPath('/sekolah/siswa')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/siswa') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <Users class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Siswa</span>
             </router-link>
-            <router-link :to="tenantPath('/sekolah/guru')" @click="mobileMenuOpen = false" class="flex items-center justify-between px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/guru') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
-              <span class="flex items-center gap-2"><GraduationCap class="w-4 h-4 shrink-0" aria-hidden="true" /><span class="font-label text-label-md">Guru & Staf</span></span>
-              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-mono-sm tabular-nums">{{ totalTeachers }}</span>
+            <router-link
+              :to="tenantPath('/sekolah/guru')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/guru') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <GraduationCap class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Guru &amp; Staf</span>
             </router-link>
-            <router-link :to="tenantPath('/sekolah/kelas')" @click="mobileMenuOpen = false" class="flex items-center justify-between px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/kelas') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
-              <span class="flex items-center gap-2"><School class="w-4 h-4 shrink-0" aria-hidden="true" /><span class="font-label text-label-md">Kelas & Rombel</span></span>
-              <span class="px-2 py-0.5 rounded-full bg-surface/10 text-border-strong font-mono text-mono-sm tabular-nums">{{ totalClasses }}</span>
+            <router-link
+              :to="tenantPath('/sekolah/impor-excel')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/impor-excel') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <FileSpreadsheet class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Impor Excel</span>
             </router-link>
-            <router-link :to="tenantPath('/sekolah/mapel')" @click="mobileMenuOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/mapel') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
+            <router-link
+              :to="tenantPath('/sekolah/kelas')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/kelas') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <School class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Kelas &amp; Rombel</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/atur-wali-kelas')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/atur-wali-kelas') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <UserCheck class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Atur Wali Kelas</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/kelola-akun')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/kelola-akun') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <KeyRound class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Kelola Akun</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/mapel')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/mapel') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
               <BookMarked class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span class="font-label text-label-md">Mata Pelajaran</span>
             </router-link>
-            <router-link :to="tenantPath('/sekolah/tahun-ajaran')" @click="mobileMenuOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/tahun-ajaran') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
+            <router-link
+              :to="tenantPath('/sekolah/tahun-ajaran')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/tahun-ajaran') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
               <CalendarRange class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span class="font-label text-label-md">Tahun Ajaran</span>
             </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/kenaikan-kelas')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/kenaikan-kelas') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <TrendingUp class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Kenaikan Kelas &amp; Kelulusan</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/mutasi-siswa')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/mutasi-siswa') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <ArrowLeftRight class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Mutasi Siswa</span>
+            </router-link>
           </div>
 
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-0.5">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Pembelajaran</span>
-            <router-link :to="tenantPath('/sekolah/jadwal')" @click="mobileMenuOpen = false" class="flex items-center gap-2 px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/jadwal') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
+            <router-link
+              :to="tenantPath('/sekolah/jadwal')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/jadwal') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
               <CalendarDays class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span class="font-label text-label-md">Jadwal Pelajaran</span>
             </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/jadwal-konfigurasi')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/jadwal-konfigurasi') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <Clock class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Pengaturan Jam Pelajaran</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/rekap-absensi')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/rekap-absensi') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <CalendarCheck class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Absensi</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/monitoring-penilaian')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/monitoring-penilaian') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <BookOpen class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Penilaian</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/rapor-leger')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/rapor-leger') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <Award class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Rapor &amp; Leger</span>
+            </router-link>
           </div>
 
-          <div class="flex flex-col gap-1">
-            <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Laporan & Komunikasi</span>
-            <router-link :to="tenantPath('/sekolah/pengumuman')" @click="mobileMenuOpen = false" class="flex items-center justify-between px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/pengumuman') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
-              <span class="flex items-center gap-2"><Megaphone class="w-4 h-4 shrink-0" aria-hidden="true" /><span class="font-label text-label-md">Pengumuman</span></span>
+          <div class="flex flex-col gap-0.5">
+            <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Laporan &amp; Komunikasi</span>
+            <router-link
+              :to="tenantPath('/sekolah/pusat-laporan')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/pusat-laporan') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <BarChart3 class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Laporan</span>
             </router-link>
-            <router-link :to="tenantPath('/sekolah/akun')" @click="mobileMenuOpen = false" class="flex items-center justify-between px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/akun') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
-              <span class="flex items-center gap-2"><Users class="w-4 h-4 shrink-0" aria-hidden="true" /><span class="font-label text-label-md">Akun Pengguna</span></span>
+            <router-link
+              :to="tenantPath('/sekolah/pengumuman')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/pengumuman') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <Megaphone class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Pengumuman</span>
             </router-link>
-            <router-link :to="tenantPath('/sekolah/invois')" @click="mobileMenuOpen = false" class="flex items-center justify-between px-2.5 py-2 rounded-md transition-colors" :class="[currentRoute === tenantPath('/sekolah/invois') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary']">
-              <span class="flex items-center gap-2"><BookMarked class="w-4 h-4 shrink-0" aria-hidden="true" /><span class="font-label text-label-md">Invois & Tagihan</span></span>
+            <router-link
+              :to="{ path: tenantPath('/sekolah/pengumuman'), hash: '#riwayat' }"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="route.path === tenantPath('/sekolah/pengumuman') && route.hash === '#riwayat' ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <History class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Riwayat Pengumuman</span>
             </router-link>
           </div>
 
-          <div class="flex flex-col gap-1">
+          <div class="flex flex-col gap-0.5">
             <span class="px-2 font-label text-label-sm text-text-muted uppercase tracking-wider">Sistem</span>
-            <button @click="handleLogout" type="button" class="flex items-center gap-2 px-2.5 py-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary text-left cursor-pointer">
-              <LogOut class="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span class="font-label text-label-md">Keluar Sesi</span>
-            </button>
+            <router-link
+              :to="tenantPath('/sekolah/kelola-akun')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/kelola-akun') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <ShieldCheck class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Pengguna &amp; Akses</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/pengaturan-sekolah')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/pengaturan-sekolah') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <Settings class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Pengaturan Sekolah</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/invois')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/invois') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <Receipt class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Invois &amp; Pengeluaran</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/pusat-bantuan')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/pusat-bantuan') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <HelpCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Bantuan</span>
+            </router-link>
+            <router-link
+              :to="tenantPath('/sekolah/akun')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/akun') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <UserCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Profil Saya</span>
+            </router-link>
           </div>
         </nav>
       </div>
 
       <!-- User Profile Footer -->
-      <div class="p-4 border-t border-surface/10 flex items-center justify-between gap-2">
+      <div class="p-4 border-t border-surface/10 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm shrink-0">{{ authStore.displayInitials }}</span>
           <div class="min-w-0 flex flex-col">
             <span class="font-label text-label-md text-on-secondary truncate">{{ authStore.displayName }}</span>
-            <span class="font-body text-label-sm text-border-strong truncate">Admin Sekolah</span>
+            <span class="font-body text-label-sm text-border-strong truncate">Admin Sekolah / TU</span>
           </div>
         </div>
-        <button @click="handleLogout" type="button" class="p-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary cursor-pointer shrink-0" aria-label="Keluar">
+        <button
+          type="button"
+          aria-label="Keluar"
+          class="p-2 rounded-md text-border-strong hover:bg-surface/10 hover:text-on-secondary cursor-pointer shrink-0"
+          @click="handleLogout"
+        >
           <LogOut class="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
@@ -124,7 +311,12 @@
       <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-4 md:px-6 py-3">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-4 min-w-0">
-            <button @click="mobileMenuOpen = true" type="button" aria-label="Buka menu navigasi" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface text-text-secondary border border-border hover:bg-surface-subtle cursor-pointer shrink-0">
+            <button
+              type="button"
+              aria-label="Buka menu navigasi"
+              class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface text-text-secondary border border-border hover:bg-surface-subtle cursor-pointer shrink-0"
+              @click="mobileMenuOpen = true"
+            >
               <Menu class="w-4 h-4" />
             </button>
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-body text-label-sm text-text-secondary min-w-0">
@@ -138,11 +330,16 @@
             <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-surface-subtle border border-border">
               <Calendar class="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
               <select aria-label="Tahun Ajaran Aktif" class="bg-transparent border-0 p-0 pr-5 font-label text-label-sm text-text-primary focus:ring-0 cursor-pointer">
-                <option selected>TA 2026/2027 • Ganjil</option>
-                <option>TA 2025/2026 • Genap</option>
+                <option v-for="ta in tahunAjaranList" :key="ta.id || ta.year" :selected="ta.isActive">
+                  TA {{ ta.year }} • {{ (ta.activeSemester || ta.semester || 'Ganjil').toUpperCase() }}
+                </option>
+                <option v-if="tahunAjaranList.length === 0" selected>{{ activeTahunAjaran }}</option>
               </select>
             </div>
-            <router-link :to="tenantPath('/sekolah/pengumuman')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-on-primary font-label text-label-sm shadow-sm hover:bg-primary/90 transition-colors">
+            <router-link
+              :to="tenantPath('/sekolah/pengumuman')"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-on-primary font-label text-label-sm shadow-sm hover:bg-primary/90 transition-colors"
+            >
               <Plus class="w-3.5 h-3.5" aria-hidden="true" />
               <span class="hidden sm:inline">Buat Pengumuman</span>
             </router-link>
@@ -162,9 +359,6 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { tenantPath } from '../router/tenant'
-import { getSiswaList } from '../services/api/siswa'
-import { getGuruList } from '../services/api/guru'
-import { getKelasList } from '../services/api/kelas'
 import { getTahunAjaranList } from '../services/api/tahunAjaran'
 import {
   LayoutDashboard,
@@ -174,14 +368,30 @@ import {
   BookMarked,
   CalendarRange,
   CalendarDays,
+  Clock,
+  TrendingUp,
+  ArrowLeftRight,
   Megaphone,
+  History,
   LogOut,
   Menu,
   X,
   ChevronRight,
   Calendar,
   Plus,
-  Layers
+  Layers,
+  FileSpreadsheet,
+  UserCheck,
+  KeyRound,
+  Award,
+  CalendarCheck,
+  BookOpen,
+  BarChart3,
+  ShieldCheck,
+  Settings,
+  Receipt,
+  HelpCircle,
+  UserCircle,
 } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -190,55 +400,72 @@ const authStore = useAuthStore()
 const mobileMenuOpen = ref(false)
 
 const schoolName = computed(() => authStore.schoolName)
-const totalStudents = ref('-')
-const totalTeachers = ref('-')
-const totalClasses = ref('-')
 const tahunAjaranList = ref([])
-const activeTahunAjaran = ref('TA Aktif')
+const activeTahunAjaran = ref('TA 2026/2027 • Ganjil')
 
 onMounted(async () => {
-  try {
-    const sRes = await getSiswaList({ limit: 1 })
-    totalStudents.value = sRes.meta?.total ?? sRes.total ?? (Array.isArray(sRes.data) ? sRes.data.length : '-')
-  } catch (e) { totalStudents.value = '-' }
-
-  try {
-    const gRes = await getGuruList({ limit: 1 })
-    totalTeachers.value = gRes.meta?.total ?? gRes.total ?? (Array.isArray(gRes.data) ? gRes.data.length : '-')
-  } catch (e) { totalTeachers.value = '-' }
-
-  try {
-    const kRes = await getKelasList({ limit: 1 })
-    totalClasses.value = kRes.meta?.total ?? kRes.total ?? (Array.isArray(kRes.data) ? kRes.data.length : '-')
-  } catch (e) { totalClasses.value = '-' }
-
   try {
     const tRes = await getTahunAjaranList({ limit: 10 })
     const items = tRes.data || tRes.items || []
     tahunAjaranList.value = items
-    const active = items.find(i => i.isActive) || items[0]
+    const active = items.find((i) => i.isActive) || items[0]
     if (active) {
       activeTahunAjaran.value = `TA ${active.year} • ${(active.activeSemester || active.semester || '').toUpperCase()}`
     }
-  } catch (e) { tahunAjaranList.value = [] }
+  } catch {
+    tahunAjaranList.value = []
+  }
 })
 
 const navItems = [
-  { name: 'Dashboard', path: '/sekolah/dasbor', icon: LayoutDashboard },
-  { name: 'Siswa', path: '/sekolah/siswa', icon: Users },
-  { name: 'Guru & Staf', path: '/sekolah/guru', icon: GraduationCap },
-  { name: 'Kelas & Rombel', path: '/sekolah/kelas', icon: School },
-  { name: 'Mata Pelajaran', path: '/sekolah/mapel', icon: BookMarked },
-  { name: 'Tahun Ajaran', path: '/sekolah/tahun-ajaran', icon: CalendarRange },
-  { name: 'Jadwal Pelajaran', path: '/sekolah/jadwal', icon: CalendarDays },
-  { name: 'Pengumuman', path: '/sekolah/pengumuman', icon: Megaphone },
+  { name: 'Dashboard', path: '/sekolah/dasbor' },
+  { name: 'Siswa', path: '/sekolah/siswa' },
+  { name: 'Guru & Staf', path: '/sekolah/guru' },
+  { name: 'Impor Excel', path: '/sekolah/impor-excel' },
+  { name: 'Kelas & Rombel', path: '/sekolah/kelas' },
+  { name: 'Atur Wali Kelas', path: '/sekolah/atur-wali-kelas' },
+  { name: 'Kelola Akun', path: '/sekolah/kelola-akun' },
+  { name: 'Mata Pelajaran', path: '/sekolah/mapel' },
+  { name: 'Tahun Ajaran', path: '/sekolah/tahun-ajaran' },
+  { name: 'Kenaikan Kelas & Kelulusan', path: '/sekolah/kenaikan-kelas' },
+  { name: 'Mutasi Siswa', path: '/sekolah/mutasi-siswa' },
+  { name: 'Jadwal Pelajaran', path: '/sekolah/jadwal' },
+  { name: 'Pengaturan Jam Pelajaran', path: '/sekolah/jadwal-konfigurasi' },
+  { name: 'Absensi', path: '/sekolah/rekap-absensi' },
+  { name: 'Penilaian', path: '/sekolah/monitoring-penilaian' },
+  { name: 'Rapor & Leger', path: '/sekolah/rapor-leger' },
+  { name: 'Laporan', path: '/sekolah/pusat-laporan' },
+  { name: 'Pengumuman', path: '/sekolah/pengumuman' },
+  { name: 'Riwayat Pengumuman', path: '/sekolah/pengumuman', hash: '#riwayat' },
+  { name: 'Pengguna & Akses', path: '/sekolah/kelola-akun' },
+  { name: 'Pengaturan Sekolah', path: '/sekolah/pengaturan-sekolah' },
+  { name: 'Invois & Pengeluaran', path: '/sekolah/invois' },
+  { name: 'Bantuan', path: '/sekolah/pusat-bantuan' },
+  { name: 'Profil Saya', path: '/sekolah/akun' },
 ]
 
-const currentRoute = computed(() => route.path)
-const pageTitle = computed(() => navItems.find(i => i.path === route.path)?.name || 'Admin Sekolah')
+const isActive = (subPath) => route.path === tenantPath(subPath)
+
+const pageTitle = computed(() => {
+  const matched = navItems.find(
+    (i) => tenantPath(i.path) === route.path && (!i.hash || i.hash === route.hash)
+  )
+  return matched?.name || 'Admin Sekolah / TU'
+})
 
 function handleLogout() {
   authStore.logout()
-  router.push('/auth/login')
+  router.push(tenantPath('/auth/login'))
 }
 </script>
+
+<style scoped>
+.sidebar-nav-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+</style>

@@ -1,240 +1,260 @@
 <template>
-  <div class="space-y-gutter-lg">
-    <!-- Header & Action Bar -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+  <div class="flex flex-col gap-gutter-lg max-w-7xl mx-auto w-full">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
       <div>
-        <h2 class="text-headline-md font-headline text-text-primary tracking-tight">Daftar Mata Pelajaran</h2>
-        <p class="text-body-sm text-text-secondary mt-1">Kelola kurikulum, standar KKM, alokasi jam pelajaran, dan kelompok mata pelajaran.</p>
+        <h1 class="font-headline text-headline-md text-text-primary">Daftar Mata Pelajaran</h1>
+        <p class="font-body text-body-md text-text-secondary">
+          Kelola kurikulum, standar KKM, alokasi jam pelajaran, dan kelompok mata pelajaran.
+        </p>
       </div>
-      <div class="flex items-center gap-gutter-sm">
-        <button @click="openModal('tambah')" class="inline-flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-md font-label text-label-md hover:bg-primary/90 transition-colors shadow-sm">
-          <Plus class="w-4 h-4" /> Tambah Mata Pelajaran
-        </button>
-      </div>
+      <button
+        type="button"
+        @click="openCreateModal"
+        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-on-primary hover:bg-on-primary-soft font-label text-label-md cursor-pointer shrink-0 transition-colors"
+      >
+        <Plus aria-hidden="true" class="w-4 h-4" />
+        <span>Tambah Mata Pelajaran</span>
+      </button>
     </div>
 
-    <!-- Filter & Search Bar -->
-    <div class="bg-surface border border-border rounded-lg p-gutter-md flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md shadow-sm">
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm flex-1">
-        <div class="relative flex-1 max-w-md">
-          <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Cari mata pelajaran atau kode..."
-            class="w-full pl-9 pr-3 py-2 bg-background border border-border rounded-md text-body-md text-text-primary focus:outline-none focus:border-primary"
-            @input="fetchData"
-          >
-        </div>
-        <select v-model="kelompokFilter" class="bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary" @change="fetchData">
-          <option value="Semua">Semua Kelompok</option>
-          <option value="Wajib Nasional">Wajib Nasional</option>
-          <option value="Peminatan MIPA">Peminatan MIPA</option>
-          <option value="Peminatan IPS">Peminatan IPS</option>
-          <option value="Muatan Lokal">Muatan Lokal</option>
-        </select>
-      </div>
-      <div class="text-body-sm text-text-secondary">
-        Total Mapel: <span class="font-mono font-medium text-text-primary">{{ totalItems }}</span>
-      </div>
-    </div>
-
-    <!-- State 1: Memuat (Loading) -->
-    <div v-if="loading" class="bg-surface border border-border rounded-lg p-12 text-center text-text-secondary">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-      Memuat mata pelajaran...
-    </div>
-
-    <!-- State 3: Galat (Error) -->
-    <div v-else-if="errorMessage" class="bg-error/10 border border-error/20 rounded-lg p-6 text-center text-error space-y-3">
-      <p>{{ errorMessage }}</p>
-      <button @click="fetchData" class="px-4 py-2 bg-error text-on-error rounded-md text-label-md font-label">Coba Lagi</button>
-    </div>
-
-    <!-- State 2: Kosong (Empty) -->
-    <div v-else-if="mapelList.length === 0" class="bg-surface border border-border rounded-lg p-12 text-center text-text-secondary space-y-3">
-      <BookMarked class="w-12 h-12 text-text-muted mx-auto" />
-      <p class="text-title-md text-text-primary">Tidak ada mata pelajaran ditemukan</p>
-      <p class="text-body-sm">Coba ubah kata kunci pencarian atau filter kelompok.</p>
-    </div>
-
-    <!-- State 4: Terisi (Filled) & Tabel Utama -->
-    <div v-else class="bg-surface border border-border rounded-lg shadow-sm overflow-hidden">
+    <article class="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-border">
-          <thead class="bg-surface-subtle">
-            <tr>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Kode</th>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Nama Mata Pelajaran</th>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Kelompok</th>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">KKM</th>
-              <th scope="col" class="px-6 py-3 text-left font-label text-label-sm text-text-secondary uppercase tracking-wider">Alokasi</th>
-              <th scope="col" class="px-6 py-3 text-right font-label text-label-sm text-text-secondary uppercase tracking-wider">Aksi</th>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-surface-subtle border-b border-border">
+              <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Kode</th>
+              <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Nama Mata Pelajaran</th>
+              <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Kelompok</th>
+              <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">KKM</th>
+              <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle">Alokasi</th>
+              <th class="px-4 py-3 font-label text-label-sm text-on-surface-subtle text-right">Aksi</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border bg-surface">
-            <tr v-for="mapel in mapelList" :key="mapel.id" class="hover:bg-surface-subtle/50 transition-colors">
-              <td class="px-6 py-4 whitespace-nowrap font-mono font-medium text-text-primary text-mono-sm">{{ mapel.kode }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-primary font-medium">{{ mapel.nama }}</td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm bg-primary-soft text-on-primary-soft">
-                  {{ mapel.kelompok }}
+          <tbody class="divide-y divide-border font-body text-body-sm">
+            <tr v-for="subject in subjects" :key="subject.id" class="hover:bg-surface-subtle/50 transition-colors">
+              <td class="px-4 py-3 font-mono text-mono-sm text-text-primary">{{ subject.code }}</td>
+              <td class="px-4 py-3 font-medium text-text-primary">{{ subject.name }}</td>
+              <td class="px-4 py-3">
+                <span :class="groupBadgeClass(subject.groupType)" class="px-2 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap">
+                  {{ subject.groupLabel }}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap font-mono text-body-md text-text-secondary">{{ mapel.kkm }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-body-md text-text-secondary">{{ mapel.alokasi }} JP/mgg</td>
-              <td class="px-6 py-4 whitespace-nowrap text-right text-body-sm font-medium">
-                <button @click="openModal('edit', mapel)" class="text-primary hover:underline mr-3">Edit</button>
-                <button @click="confirmDelete(mapel)" class="text-error hover:underline">Hapus</button>
+              <td class="px-4 py-3 font-mono tabular-nums">{{ subject.kkm }}</td>
+              <td class="px-4 py-3 tabular-nums">{{ subject.hoursPerWeek }} JP/mgg</td>
+              <td class="px-4 py-3 text-right">
+                <button
+                  type="button"
+                  @click="openEditModal(subject)"
+                  class="font-label text-label-sm text-primary hover:underline cursor-pointer"
+                >
+                  Edit
+                </button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+    </article>
 
-      <!-- Pagination Footer -->
-      <div class="px-6 py-4 bg-surface border-t border-border flex items-center justify-between">
-        <div class="text-body-sm text-text-secondary">
-          Menampilkan <span class="font-medium text-text-primary">{{ mapelList.length }}</span> dari <span class="font-medium text-text-primary">{{ totalItems }}</span> data mapel
+    <!-- Modal Add / Edit Subject -->
+    <div
+      v-if="showModal"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/60 backdrop-blur-sm"
+    >
+      <div class="bg-surface border border-border rounded-2xl shadow-xl max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-border pb-3">
+          <h2 class="font-headline text-title-lg text-text-primary">
+            {{ isEditing ? 'Edit Mata Pelajaran' : 'Tambah Mata Pelajaran' }}
+          </h2>
+          <button
+            type="button"
+            @click="showModal = false"
+            aria-label="Tutup modal"
+            class="p-1 rounded-md text-text-secondary hover:bg-surface-subtle cursor-pointer"
+          >
+            <X aria-hidden="true" class="w-5 h-5" />
+          </button>
         </div>
-        <div class="flex items-center gap-2">
-          <button class="px-3 py-1.5 border border-border rounded-md text-body-sm font-medium disabled:opacity-50" disabled>Sebelumnya</button>
-          <button class="px-3 py-1.5 bg-primary text-on-primary rounded-md text-body-sm font-medium">1</button>
-          <button class="px-3 py-1.5 border border-border rounded-md text-body-sm font-medium disabled:opacity-50" disabled>Berikutnya</button>
+
+        <div class="flex flex-col gap-3">
+          <div>
+            <label class="block font-label text-label-sm text-text-secondary mb-1">Kode Mapel</label>
+            <input v-model.trim="form.code" type="text" class="w-full rounded-md border-border font-mono text-body-sm">
+          </div>
+          <div>
+            <label class="block font-label text-label-sm text-text-secondary mb-1">Nama Mata Pelajaran</label>
+            <input v-model.trim="form.name" type="text" class="w-full rounded-md border-border text-body-sm">
+          </div>
+          <div>
+            <label class="block font-label text-label-sm text-text-secondary mb-1">Kelompok</label>
+            <select v-model="form.groupType" class="w-full rounded-md border-border text-body-sm">
+              <option value="wajib">Wajib Nasional</option>
+              <option value="mipa">Peminatan MIPA</option>
+              <option value="ips">Peminatan IPS</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-label text-label-sm text-text-secondary mb-1">Nilai KKM</label>
+              <input v-model.number="form.kkm" type="number" min="0" max="100" class="w-full rounded-md border-border font-mono text-body-sm">
+            </div>
+            <div>
+              <label class="block font-label text-label-sm text-text-secondary mb-1">JP / Minggu</label>
+              <input v-model.number="form.hoursPerWeek" type="number" min="1" max="20" class="w-full rounded-md border-border font-mono text-body-sm">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button
+            type="button"
+            @click="showModal = false"
+            class="px-4 py-2 rounded-md border border-border font-label text-label-md cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            @click="saveSubject"
+            class="px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-md cursor-pointer"
+          >
+            Simpan
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Modal Tambah / Edit Mata Pelajaran -->
-    <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/50 backdrop-blur-sm">
-      <div class="bg-surface border border-border rounded-xl shadow-xl max-w-md w-full overflow-hidden">
-        <div class="px-6 py-4 border-b border-border flex items-center justify-between">
-          <h3 class="text-title-lg font-headline text-text-primary">{{ modalMode === 'tambah' ? 'Tambah Mata Pelajaran Baru' : 'Edit Mata Pelajaran' }}</h3>
-          <button @click="modalOpen = false" class="p-1 rounded-md text-text-secondary hover:bg-surface-subtle"><X class="w-5 h-5" /></button>
-        </div>
-        <form @submit.prevent="saveMapel" class="p-6 space-y-4">
-          <div>
-            <label class="block text-label-sm text-text-primary mb-1">Kode Mapel</label>
-            <input v-model="form.kode" type="text" required class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary font-mono focus:outline-none focus:border-primary" placeholder="Contoh: MTK-W">
-          </div>
-          <div>
-            <label class="block text-label-sm text-text-primary mb-1">Nama Mata Pelajaran</label>
-            <input v-model="form.nama" type="text" required class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary" placeholder="Nama mata pelajaran">
-          </div>
-          <div>
-            <label class="block text-label-sm text-text-primary mb-1">Kelompok</label>
-            <select v-model="form.kelompok" class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary focus:outline-none focus:border-primary">
-              <option value="Wajib Nasional">Wajib Nasional</option>
-              <option value="Peminatan MIPA">Peminatan MIPA</option>
-              <option value="Peminatan IPS">Peminatan IPS</option>
-              <option value="Muatan Lokal">Muatan Lokal</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="block text-label-sm text-text-primary mb-1">Nilai KKM</label>
-              <input v-model.number="form.kkm" type="number" required class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary font-mono focus:outline-none focus:border-primary" placeholder="75">
-            </div>
-            <div>
-              <label class="block text-label-sm text-text-primary mb-1">Alokasi JP / Minggu</label>
-              <input v-model.number="form.alokasi" type="number" required class="w-full bg-background border border-border rounded-md px-3 py-2 text-body-md text-text-primary font-mono focus:outline-none focus:border-primary" placeholder="4">
-            </div>
-          </div>
-          <div class="flex items-center justify-end gap-3 pt-4 border-t border-border">
-            <button type="button" @click="modalOpen = false" class="px-4 py-2 border border-border rounded-md text-label-md font-label text-text-secondary hover:bg-surface-subtle">Batal</button>
-            <button type="submit" class="px-4 py-2 bg-primary text-on-primary rounded-md text-label-md font-label hover:bg-primary/90">Simpan</button>
-          </div>
-        </form>
-      </div>
+    <!-- Toast -->
+    <div
+      v-if="toast.visible"
+      role="status"
+      class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg bg-secondary text-on-secondary shadow-lg flex items-center gap-2 font-label text-label-md"
+    >
+      <CheckCircle2 aria-hidden="true" class="w-4 h-4 text-accent shrink-0" />
+      <span>{{ toast.message }}</span>
     </div>
   </div>
 </template>
 
-<script>
-import { ref, onMounted } from 'vue'
-import { Plus, Search, BookMarked, X } from 'lucide-vue-next'
-import { getMapelList } from './../../services/api/mapel'
+<script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { Plus, X, CheckCircle2 } from 'lucide-vue-next'
+import { getMapelList, createMapel, updateMapel } from '../../services/api/mapel'
 
-export default {
-  name: 'SekolahMataPelajaran',
-  setup() {
-    const loading = ref(true)
-    const errorMessage = ref('')
-    const searchQuery = ref('')
-    const kelompokFilter = ref('Semua')
-    const mapelList = ref([])
-    const totalItems = ref(0)
+const groupLabelMap = {
+  wajib: 'Wajib Nasional',
+  mipa: 'Peminatan MIPA',
+  ips: 'Peminatan IPS',
+}
 
-    const modalOpen = ref(false)
-    const modalMode = ref('tambah')
-    const form = ref({ id: null, kode: '', nama: '', kelompok: 'Wajib Nasional', kkm: 75, alokasi: 4 })
+const subjects = ref([])
+const loading = ref(false)
+const errorMessage = ref('')
 
-    const fetchData = async () => {
-      loading.value = true
-      errorMessage.value = ''
-      try {
-        const res = await getMapelList({ search: searchQuery.value })
-        mapelList.value = res.items || res.data || res || []
-        totalItems.value = res.meta?.total ?? res.total ?? mapelList.value.length
-      } catch (err) {
-        errorMessage.value = 'Gagal memuat data mata pelajaran dari server.'
-      } finally {
-        loading.value = false
-      }
-    }
+const showModal = ref(false)
+const isEditing = ref(false)
+const form = ref({
+  id: null,
+  code: '',
+  name: '',
+  groupType: 'wajib',
+  kkm: 75,
+  hoursPerWeek: 4,
+})
 
-    onMounted(() => {
-      fetchData()
-    })
+const toast = ref({ visible: false, message: '' })
+let toastTimer = null
 
-    const openModal = (mode, item = null) => {
-      modalMode.value = mode
-      if (mode === 'edit' && item) {
-        form.value = { ...item }
-      } else {
-        form.value = { id: null, kode: '', nama: '', kelompok: 'Wajib Nasional', kkm: 75, alokasi: 4 }
-      }
-      modalOpen.value = true
-    }
+const showToast = (message) => {
+  toast.value = { visible: true, message }
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value.visible = false
+  }, 2500)
+}
 
-    const saveMapel = () => {
-      if (modalMode.value === 'tambah') {
-        mapelList.value.unshift({
-          id: Date.now(),
-          ...form.value
-        })
-      } else {
-        const idx = mapelList.value.findIndex(m => m.id === form.value.id)
-        if (idx !== -1) {
-          mapelList.value[idx] = { ...form.value }
-        }
-      }
-      totalItems.value = mapelList.value.length
-      modalOpen.value = false
-    }
-
-    const confirmDelete = (item) => {
-      if (confirm(`Hapus mata pelajaran ${item.nama}?`)) {
-        mapelList.value = mapelList.value.filter(m => m.id !== item.id)
-        totalItems.value = mapelList.value.length
-      }
-    }
-
-    return {
-      loading,
-      errorMessage,
-      searchQuery,
-      kelompokFilter,
-      mapelList,
-      totalItems,
-      modalOpen,
-      modalMode,
-      form,
-      fetchData,
-      openModal,
-      saveMapel,
-      confirmDelete
-    }
+const loadSubjects = async () => {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const res = await getMapelList()
+    const list = Array.isArray(res) ? res : (res?.data || res?.items || [])
+    subjects.value = list.map(s => ({
+      id: s.id,
+      code: s.code || s.kode || 'MAPEL',
+      name: s.name || s.nama || 'Mata Pelajaran',
+      groupType: s.groupType || s.kelompok || 'wajib',
+      groupLabel: groupLabelMap[s.groupType || s.kelompok] || 'Wajib Nasional',
+      kkm: s.kkm || 75,
+      hoursPerWeek: s.hoursPerWeek || s.jam || 4,
+    }))
+  } catch (err) {
+    errorMessage.value = err?.message || 'Gagal memuat mata pelajaran.'
+  } finally {
+    loading.value = false
   }
 }
+
+onMounted(() => {
+  loadSubjects()
+})
+
+const groupBadgeClass = (groupType) => {
+  if (groupType === 'mipa' || groupType === 'ips') {
+    return 'bg-accent-soft text-on-accent-soft'
+  }
+  return 'bg-primary-soft text-on-primary-soft'
+}
+
+const openCreateModal = () => {
+  isEditing.value = false
+  form.value = { id: null, code: '', name: '', groupType: 'wajib', kkm: 75, hoursPerWeek: 4 }
+  showModal.value = true
+}
+
+const openEditModal = (subject) => {
+  isEditing.value = true
+  form.value = {
+    id: subject.id,
+    code: subject.code,
+    name: subject.name,
+    groupType: subject.groupType,
+    kkm: subject.kkm,
+    hoursPerWeek: subject.hoursPerWeek,
+  }
+  showModal.value = true
+}
+
+const saveSubject = async () => {
+  if (!form.value.code || !form.value.name) return
+  try {
+    if (isEditing.value && form.value.id) {
+      await updateMapel(form.value.id, {
+        code: form.value.code,
+        name: form.value.name,
+        groupType: form.value.groupType,
+        kkm: Number(form.value.kkm),
+        hoursPerWeek: Number(form.value.hoursPerWeek),
+      })
+      showToast('Mata pelajaran berhasil diperbarui.')
+    } else {
+      await createMapel({
+        code: form.value.code,
+        name: form.value.name,
+        groupType: form.value.groupType,
+        kkm: Number(form.value.kkm || 75),
+        hoursPerWeek: Number(form.value.hoursPerWeek || 4),
+      })
+      showToast('Mata pelajaran berhasil ditambahkan.')
+    }
+    showModal.value = false
+    loadSubjects()
+  } catch (err) {
+    showToast(err?.message || 'Gagal menyimpan mata pelajaran.')
+  }
+}
+
+onBeforeUnmount(() => {
+  if (toastTimer) clearTimeout(toastTimer)
+})
 </script>

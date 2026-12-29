@@ -1,5 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { defineComponent, h } from 'vue'
 import { useAuthStore } from '../stores/auth'
 
 const routes = [
@@ -8,7 +7,7 @@ const routes = [
     redirect: () => {
       const defaultSlug = localStorage.getItem('sims_current_slug') || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
       return `/${defaultSlug}/auth/login`
-    }
+    },
   },
   {
     path: '/:schoolSlug/tenant-not-found',
@@ -52,16 +51,28 @@ const routes = [
     children: [
       { path: 'dasbor', name: 'AdminSekolahDashboard', component: () => import('../views/sekolah/SekolahDashboardHome.vue') },
       { path: 'siswa', name: 'SekolahSiswa', component: () => import('../views/sekolah/SekolahDataSiswa.vue') },
+      { path: 'siswa/tambah', name: 'SekolahTambahSiswa', component: () => import('../views/sekolah/SekolahTambahSiswa.vue') },
       { path: 'guru', name: 'SekolahGuru', component: () => import('../views/sekolah/SekolahGuruStaf.vue') },
+      { path: 'guru/tambah', name: 'SekolahTambahGuru', component: () => import('../views/sekolah/SekolahTambahGuru.vue') },
       { path: 'kelas', name: 'SekolahKelas', component: () => import('../views/sekolah/SekolahKelasRombel.vue') },
       { path: 'mapel', name: 'SekolahMapel', component: () => import('../views/sekolah/SekolahMataPelajaran.vue') },
       { path: 'tahun-ajaran', name: 'SekolahTahunAjaran', component: () => import('../views/sekolah/SekolahTahunAjaran.vue') },
       { path: 'jadwal', name: 'SekolahJadwal', component: () => import('../views/sekolah/SekolahPenjadwalan.vue') },
+      { path: 'jadwal-konfigurasi', name: 'SekolahJadwalKonfigurasi', component: () => import('../views/sekolah/SekolahJadwalKonfigurasi.vue') },
       { path: 'pengumuman', name: 'SekolahPengumuman', component: () => import('../views/sekolah/SekolahPengumuman.vue') },
-      { path: 'akun', name: 'SekolahAkun', component: () => import('../views/sekolah/SekolahAkun.vue') },
+      { path: 'akun', name: 'SekolahAkun', component: () => import('../views/sekolah/SekolahKelolaAkun.vue') },
       { path: 'invois', name: 'SekolahInvois', component: () => import('../views/sekolah/SekolahInvois.vue') },
       { path: 'atur-wali-kelas', name: 'SekolahAturWaliKelas', component: () => import('../views/admin/AturWaliKelas.vue') },
       { path: 'kelola-akun', name: 'SekolahKelolaAkun', component: () => import('../views/admin/KelolaAkun.vue') },
+      { path: 'impor-excel', name: 'SekolahImporExcel', component: () => import('../views/sekolah/SekolahImporExcel.vue') },
+      { path: 'kenaikan-kelas', name: 'SekolahKenaikanKelas', component: () => import('../views/sekolah/SekolahKenaikanKelas.vue') },
+      { path: 'mutasi-siswa', name: 'SekolahMutasiSiswa', component: () => import('../views/sekolah/SekolahMutasiSiswa.vue') },
+      { path: 'rekap-absensi', name: 'SekolahRekapAbsensi', component: () => import('../views/sekolah/SekolahRekapAbsensi.vue') },
+      { path: 'monitoring-penilaian', name: 'SekolahMonitoringPenilaian', component: () => import('../views/sekolah/SekolahMonitoringPenilaian.vue') },
+      { path: 'rapor-leger', name: 'SekolahRaporLeger', component: () => import('../views/sekolah/SekolahRaporLeger.vue') },
+      { path: 'pusat-laporan', name: 'SekolahPusatLaporan', component: () => import('../views/sekolah/SekolahPusatLaporan.vue') },
+      { path: 'pengaturan-sekolah', name: 'SekolahPengaturanSekolah', component: () => import('../views/sekolah/SekolahPengaturanSekolah.vue') },
+      { path: 'pusat-bantuan', name: 'SekolahPusatBantuan', component: () => import('../views/sekolah/SekolahPusatBantuan.vue') },
     ],
   },
   {
@@ -73,7 +84,7 @@ const routes = [
       { path: 'pengumuman', name: 'KepsekPengumuman', component: () => import('../views/kepsek/KepsekMonitoringPengumuman.vue') },
     ],
   },
-    {
+  {
     path: '/:schoolSlug/guru',
     component: () => import('../layouts/GuruLayout.vue'),
     meta: { requiresAuth: true, allowedRoles: ['teacher', 'guru', 'wali_kelas'] },
@@ -117,41 +128,61 @@ const router = createRouter({
 })
 
 const validatedSlugs = new Set()
+const pendingTenantChecks = new Map()
 
-router.beforeEach(async (to, from, next) => {
-  const auth = useAuthStore()
-  let schoolSlug = to.params.schoolSlug
+async function validateSchoolSlug(schoolSlug) {
+  if (validatedSlugs.has(schoolSlug)) return 'valid'
+  if (pendingTenantChecks.has(schoolSlug)) return pendingTenantChecks.get(schoolSlug)
 
-  if (!schoolSlug) {
-    const savedSlug = localStorage.getItem('sims_current_slug')
-    const knownPrefixes = ['/auth', '/sekolah', '/kepsek', '/guru', '/siswa', '/jadwal']
-    const isKnownPath = knownPrefixes.some(p => to.path.startsWith(p))
-
-    if (savedSlug && isKnownPath) {
-      return next({ path: `/${savedSlug}${to.path}`, query: to.query, replace: true })
-    }
-    if (to.path === '/' || to.path === '') {
-      const defaultSlug = savedSlug || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
-      return next({ path: `/${defaultSlug}/auth/login`, replace: true })
-    }
-  }
-
-  if (schoolSlug && to.name !== 'TenantNotFound' && !validatedSlugs.has(schoolSlug)) {
-    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-ternant-v2.vercel.app'
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-tenant-v2.vercel.app'
+  const checkPromise = (async () => {
     try {
       const response = await fetch(`${baseUrl}/api/v1/${schoolSlug}/public/schedule?limit=1`)
       if (response.status === 404) {
         const errData = await response.json().catch(() => ({}))
         if (errData?.error?.code === 'TENANT_NOT_FOUND' || response.status === 404) {
-          return next({ name: 'TenantNotFound', params: { schoolSlug } })
+          return 'not_found'
         }
       }
-      if (!response.ok) {
-        throw new Error('Server error')
+      if (response.ok) {
+        validatedSlugs.add(schoolSlug)
+        return 'valid'
       }
-      validatedSlugs.add(schoolSlug)
-    } catch (err) {
-      return next(new Error('Gagal terhubung ke server'))
+      return 'error'
+    } catch {
+      return 'error'
+    } finally {
+      pendingTenantChecks.delete(schoolSlug)
+    }
+  })()
+
+  pendingTenantChecks.set(schoolSlug, checkPromise)
+  return checkPromise
+}
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  const rawSlug = to.params.schoolSlug
+  const schoolSlug = Array.isArray(rawSlug) ? rawSlug[0] : rawSlug
+
+  if (!schoolSlug) {
+    const savedSlug = localStorage.getItem('sims_current_slug')
+    const knownPrefixes = ['/auth', '/sekolah', '/kepsek', '/guru', '/siswa', '/jadwal']
+    const isKnownPath = knownPrefixes.some((p) => to.path.startsWith(p))
+
+    if (savedSlug && isKnownPath) {
+      return { path: `/${savedSlug}${to.path}`, query: to.query, replace: true }
+    }
+    if (to.path === '/' || to.path === '') {
+      const defaultSlug = savedSlug || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
+      return { path: `/${defaultSlug}/auth/login`, replace: true }
+    }
+  }
+
+  if (schoolSlug && to.name !== 'TenantNotFound' && !validatedSlugs.has(schoolSlug)) {
+    const status = await validateSchoolSlug(schoolSlug)
+    if (status === 'not_found') {
+      return { name: 'TenantNotFound', params: { schoolSlug } }
     }
   }
 
@@ -159,26 +190,25 @@ router.beforeEach(async (to, from, next) => {
     await auth.fetchMe()
   }
 
-  if (to.meta.requiresAuth) {
+  const requiresAuth = to.matched.some((record) => record.meta?.requiresAuth)
+  if (requiresAuth) {
     if (!auth.isAuthenticated) {
       const slug = schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
-      return next({ path: `/${slug}/auth/login`, query: { redirect: to.fullPath } })
+      return { path: `/${slug}/auth/login`, query: { redirect: to.fullPath } }
     }
 
-    if (to.meta.allowedRoles && to.meta.allowedRoles.length > 0) {
-      const currentRole = auth.userRole
-      if (!to.meta.allowedRoles.includes(currentRole)) {
-        return next({ name: 'Unauthorized' })
-      }
+    const allowedRoles = to.matched.flatMap((record) => record.meta?.allowedRoles || [])
+    if (allowedRoles.length > 0 && !allowedRoles.includes(auth.userRole)) {
+      return { name: 'Unauthorized' }
     }
   }
 
   if (to.name === 'Login' && auth.isAuthenticated) {
     const slug = schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
-    return next(auth.getDashboardRouteForRole(auth.userRole, slug))
+    return auth.getDashboardRouteForRole(auth.userRole, slug)
   }
 
-  next()
+  return true
 })
 
 export default router
