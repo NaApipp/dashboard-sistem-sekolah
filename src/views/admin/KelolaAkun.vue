@@ -132,14 +132,14 @@ const roleMatrixRows = [
 const formatCount = (val) => new Intl.NumberFormat('id-ID').format(Number(val) || 0)
 
 const extractTotal = (res) => {
-  const candidates = [
+  const totalCandidates = [
     res?.meta?.total,
     res?.data?.meta?.total,
     res?.total,
     res?.data?.total,
   ]
 
-  for (const raw of candidates) {
+  for (const raw of totalCandidates) {
     if (raw !== undefined && raw !== null && raw !== '') {
       const num = Number(raw)
       if (!Number.isNaN(num)) return num
@@ -153,16 +153,6 @@ const extractTotal = (res) => {
   return Array.isArray(rows) ? rows.length : 0
 }
 
-const fetchRoleTotal = async (role, slug) => {
-  const params = { role, page: 1, limit: 1 }
-  const res =
-    getAccounts.length >= 2
-      ? await getAccounts(params, { schoolSlug: slug })
-      : await getAccounts(params)
-
-  return extractTotal(res)
-}
-
 const loadRoleCounts = async () => {
   const requestId = ++activeRequestId
   const slug = schoolSlug.value
@@ -172,10 +162,10 @@ const loadRoleCounts = async () => {
 
   try {
     const settled = await Promise.allSettled(
-      ROLES.map((role) => fetchRoleTotal(role, slug))
+      ROLES.map((role) => getAccounts({ role, page: 1, limit: 1 }))
     )
 
-    if (requestId !== activeRequestId) return
+    if (requestId !== activeRequestId || slug !== schoolSlug.value) return
 
     const nextCounts = { ...roleCounts.value }
     const nextErrors = createErrorMap()
@@ -185,12 +175,11 @@ const loadRoleCounts = async () => {
     settled.forEach((item, idx) => {
       const role = ROLES[idx]
       if (item.status === 'fulfilled') {
-        nextCounts[role] = item.value
+        nextCounts[role] = extractTotal(item.value)
       } else {
         failedRoles.push(role)
         const err = item.reason
-        const status = err?.status || err?.response?.status
-        if (status === 401) {
+        if ((err?.status || err?.response?.status) === 401) {
           hasUnauthorized = true
         }
         nextErrors[role] = err?.message || 'Gagal memuat'
