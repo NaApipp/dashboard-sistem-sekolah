@@ -134,7 +134,7 @@ async function validateSchoolSlug(schoolSlug) {
   if (validatedSlugs.has(schoolSlug)) return 'valid'
   if (pendingTenantChecks.has(schoolSlug)) return pendingTenantChecks.get(schoolSlug)
 
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-tenant-v2.vercel.app'
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-ternant-v2.vercel.app'
   const checkPromise = (async () => {
     try {
       const response = await fetch(`${baseUrl}/api/v1/${schoolSlug}/public/schedule?limit=1`)

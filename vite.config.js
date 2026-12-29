@@ -7,7 +7,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'https://api-tenant-v2.vercel.app',
+        target: 'https://api-ternant-v2.vercel.app',
         changeOrigin: true,
         secure: false,
       }
