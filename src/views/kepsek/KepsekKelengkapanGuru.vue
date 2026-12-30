@@ -1,74 +1,101 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import {
+  getPrincipalSchedules,
+  getPrincipalJournals,
+  getPrincipalGrades,
+} from '../../services/api/kepsek'
 
 const activeFilter = ref('all')
 const searchQuery = ref('')
-const toastMessage = ref('')
+const loading = ref(true)
+const error = ref('')
 const detailTeacher = ref(null)
-let toastTimer = null
 
-const teachers = ref([
-  {
-    id: 1,
-    name: 'Ratna Dewi, S.Pd',
-    subject: 'Matematika • 6 Kelas',
-    attendance: 100,
-    grades: 100,
-    journal: 100,
-    lastActive: 'Hari ini, 08:42',
-    status: 'complete',
-    statusLabel: 'Lengkap',
-    reminded: false,
-  },
-  {
-    id: 2,
-    name: 'Ahmad Fauzi, M.Pd',
-    subject: 'Bahasa Indonesia • 5 Kelas',
-    attendance: 100,
-    grades: 100,
-    journal: 96,
-    lastActive: 'Hari ini, 09:15',
-    status: 'complete',
-    statusLabel: 'Lengkap',
-    reminded: false,
-  },
-  {
-    id: 3,
-    name: 'Budi Santoso, S.Si',
-    subject: 'Informatika • 6 Kelas',
-    attendance: 94,
-    grades: 82,
-    journal: 90,
-    lastActive: 'Hari ini, 07:55',
-    status: 'progress',
-    statusLabel: 'Dalam Proses',
-    reminded: false,
-  },
-  {
-    id: 4,
-    name: 'Hendra Gunawan, S.E',
-    subject: 'Ekonomi • 4 Kelas',
-    attendance: 72,
-    grades: 50,
-    journal: 65,
-    lastActive: '2 hari lalu',
-    status: 'pending',
-    statusLabel: 'Perlu Tindak Lanjut',
-    reminded: false,
-  },
-  {
-    id: 5,
-    name: 'Siti Aminah, S.Pd',
-    subject: 'Ekonomi & Akuntansi • 4 Kelas',
-    attendance: 78,
-    grades: 58,
-    journal: 70,
-    lastActive: 'Kemarin, 15:20',
-    status: 'pending',
-    statusLabel: 'Perlu Tindak Lanjut',
-    reminded: false,
-  },
-])
+const schedules = ref([])
+const journals = ref([])
+const grades = ref([])
+
+function updateLastActive(existing, candidate) {
+  if (!candidate) return existing
+  if (!existing) return candidate
+  return new Date(candidate) > new Date(existing) ? candidate : existing
+}
+
+const teachers = computed(() => {
+  const map = new Map()
+
+  function ensureTeacher(teacherObj, teacherId) {
+    const id = teacherId || teacherObj?.id || teacherObj?.name
+    if (!id) return null
+    if (!map.has(id)) {
+      map.set(id, {
+        id,
+        name: teacherObj?.name || 'Guru',
+        nip: teacherObj?.nip || '-',
+        subjects: new Set(),
+        classes: new Set(),
+        scheduleCount: 0,
+        journalCount: 0,
+        gradeCount: 0,
+        lastActive: null,
+      })
+    }
+    return map.get(id)
+  }
+
+  for (const s of schedules.value) {
+    const t = ensureTeacher(s.teacher, s.teacherId)
+    if (!t) continue
+    t.scheduleCount += 1
+    if (s.subject?.name) t.subjects.add(s.subject.name)
+    if (s.class?.name) t.classes.add(s.class.name)
+  }
+
+  for (const j of journals.value) {
+    const t = ensureTeacher(j.teacher, j.teacherId)
+    if (!t) continue
+    t.journalCount += 1
+    if (j.subject?.name) t.subjects.add(j.subject.name)
+    if (j.class?.name) t.classes.add(j.class.name)
+    t.lastActive = updateLastActive(t.lastActive, j.updatedAt || j.createdAt || j.date)
+  }
+
+  for (const g of grades.value) {
+    const t = ensureTeacher(g.teacher, g.teacherId)
+    if (!t) continue
+    t.gradeCount += 1
+    if (g.subject?.name) t.subjects.add(g.subject.name)
+    if (g.class?.name) t.classes.add(g.class.name)
+    t.lastActive = updateLastActive(t.lastActive, g.updatedAt || g.createdAt)
+  }
+
+  return [...map.values()].map((t) => {
+    let status = 'pending'
+    let statusLabel = 'Belum Input'
+    if (t.journalCount > 0 && t.gradeCount > 0) {
+      status = 'complete'
+      statusLabel = 'Lengkap'
+    } else if (t.journalCount > 0 || t.gradeCount > 0) {
+      status = 'progress'
+      statusLabel = 'Sebagian'
+    }
+    return {
+      id: t.id,
+      name: t.name,
+      nip: t.nip,
+      subjectSummary: [...t.subjects].join(', ') || '-',
+      classCount: t.classes.size,
+      classList: [...t.classes],
+      scheduleCount: t.scheduleCount,
+      journalCount: t.journalCount,
+      gradeCount: t.gradeCount,
+      lastActive: t.lastActive,
+      status,
+      statusLabel,
+    }
+  })
+})
 
 const counts = computed(() => ({
   all: teachers.value.length,
@@ -81,31 +108,38 @@ const filteredTeachers = computed(() => {
   const q = searchQuery.value.trim().toLowerCase()
   return teachers.value.filter((t) => {
     const matchStatus = activeFilter.value === 'all' || t.status === activeFilter.value
-    const matchText = !q || `${t.name} ${t.subject}`.toLowerCase().includes(q)
+    const matchText = !q || `${t.name} ${t.nip} ${t.subjectSummary}`.toLowerCase().includes(q)
     return matchStatus && matchText
   })
 })
 
-function showToast(msg) {
-  toastMessage.value = msg
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toastMessage.value = ''
-  }, 2600)
+function formatDate(val) {
+  if (!val) return '-'
+  const d = new Date(val)
+  if (Number.isNaN(d.getTime())) return String(val)
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-function remindAll() {
-  const pendingCount = counts.value.pending
-  teachers.value.forEach((t) => {
-    if (t.status === 'pending') t.reminded = true
-  })
-  showToast(`Pengingat massal dikirim ke ${pendingCount} guru yang belum lengkap.`)
+async function fetchAll() {
+  loading.value = true
+  error.value = ''
+  try {
+    const [sRes, jRes, gRes] = await Promise.all([
+      getPrincipalSchedules({ limit: 100 }),
+      getPrincipalJournals({ limit: 100 }),
+      getPrincipalGrades({ limit: 100 }),
+    ])
+    schedules.value = Array.isArray(sRes) ? sRes : sRes?.data || []
+    journals.value = Array.isArray(jRes) ? jRes : jRes?.data || []
+    grades.value = Array.isArray(gRes) ? gRes : gRes?.data || []
+  } catch (err) {
+    error.value = err.message || 'Gagal memuat data kelengkapan guru.'
+  } finally {
+    loading.value = false
+  }
 }
 
-function remindTeacher(teacher) {
-  teacher.reminded = true
-  showToast(`Pengingat input nilai dikirim ke ${teacher.name}`)
-}
+onMounted(fetchAll)
 </script>
 
 <template>
@@ -113,37 +147,37 @@ function remindTeacher(teacher) {
     <header class="flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 class="font-headline text-xl font-semibold text-slate-900">Monitoring Kelengkapan Input Guru</h1>
-        <p class="text-xs text-slate-500">Kepatuhan Input Absensi, Nilai Akademik &amp; Jurnal • Semester Ganjil TA 2026/2027</p>
+        <p class="text-xs text-slate-500">Agregasi real-time dari jadwal mengajar, jurnal KBM, dan input nilai</p>
       </div>
       <button
         type="button"
-        class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium shadow-sm hover:bg-blue-700 cursor-pointer"
-        @click="remindAll"
+        class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 cursor-pointer"
+        @click="fetchAll"
       >
-        Ingatkan Semua
+        Muat Ulang
       </button>
     </header>
 
     <section aria-label="Ringkasan KPI Kelengkapan Guru" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <article class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col gap-1">
-        <span class="text-xs font-medium text-slate-500">Total Guru Aktif</span>
-        <span class="text-3xl font-bold text-slate-900 tabular-nums">78 Guru</span>
-        <span class="text-xs text-slate-500">42 Wali Kelas &amp; Mapel</span>
+        <span class="text-xs font-medium text-slate-500">Total Guru Tercatat</span>
+        <span class="text-3xl font-bold text-slate-900 tabular-nums">{{ counts.all }} Guru</span>
+        <span class="text-xs text-slate-500">Dari jadwal, jurnal &amp; nilai</span>
       </article>
       <article class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col gap-1">
-        <span class="text-xs font-medium text-slate-500">Input Lengkap (100%)</span>
-        <span class="text-3xl font-bold text-green-700 tabular-nums">62 Guru</span>
-        <span class="text-xs text-green-800">79,5% siap cetak rapor</span>
+        <span class="text-xs font-medium text-slate-500">Jurnal &amp; Nilai Ada</span>
+        <span class="text-3xl font-bold text-green-700 tabular-nums">{{ counts.complete }} Guru</span>
+        <span class="text-xs text-green-800">Aktif di kedua modul</span>
       </article>
       <article class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col gap-1">
-        <span class="text-xs font-medium text-slate-500">Dalam Proses</span>
-        <span class="text-3xl font-bold text-blue-600 tabular-nums">11 Guru</span>
-        <span class="text-xs text-blue-800">Progres 75% – 99%</span>
+        <span class="text-xs font-medium text-slate-500">Input Sebagian</span>
+        <span class="text-3xl font-bold text-blue-600 tabular-nums">{{ counts.progress }} Guru</span>
+        <span class="text-xs text-blue-800">Baru jurnal atau nilai</span>
       </article>
       <article class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col gap-1">
-        <span class="text-xs font-medium text-slate-500">Perlu Tindak Lanjut</span>
-        <span class="text-3xl font-bold text-amber-700 tabular-nums">5 Guru</span>
-        <span class="text-xs text-amber-800">Progres &lt; 75%</span>
+        <span class="text-xs font-medium text-slate-500">Belum Ada Input</span>
+        <span class="text-3xl font-bold text-amber-700 tabular-nums">{{ counts.pending }} Guru</span>
+        <span class="text-xs text-amber-800">Perlu pemantauan</span>
       </article>
     </section>
 
@@ -153,8 +187,8 @@ function remindTeacher(teacher) {
           v-for="tab in [
             { key: 'all', label: `Semua (${counts.all})` },
             { key: 'complete', label: `Lengkap (${counts.complete})` },
-            { key: 'progress', label: `Dalam Proses (${counts.progress})` },
-            { key: 'pending', label: `Perlu Tindak Lanjut (${counts.pending})` },
+            { key: 'progress', label: `Sebagian (${counts.progress})` },
+            { key: 'pending', label: `Belum Input (${counts.pending})` },
           ]"
           :key="tab.key"
           type="button"
@@ -170,18 +204,27 @@ function remindTeacher(teacher) {
         type="search"
         placeholder="Cari nama guru atau mapel..."
         class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-sm"
-      >
+      />
     </section>
 
     <article class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-      <div class="overflow-x-auto">
+      <div v-if="loading" class="p-12 text-center text-sm text-slate-500">Memuat data kelengkapan guru...</div>
+
+      <div v-else-if="error" class="p-6 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-red-700">{{ error }}</p>
+        <button type="button" class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white text-xs cursor-pointer" @click="fetchAll">
+          Coba Lagi
+        </button>
+      </div>
+
+      <div v-else-if="filteredTeachers.length > 0" class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-100 border-b border-slate-200 text-xs font-medium text-slate-600">
               <th class="px-4 py-3">Nama Guru &amp; Mapel</th>
-              <th class="px-4 py-3 text-center">Input Absensi</th>
+              <th class="px-4 py-3 text-center">Jadwal</th>
+              <th class="px-4 py-3 text-center">Jurnal Masuk</th>
               <th class="px-4 py-3 text-center">Input Nilai</th>
-              <th class="px-4 py-3 text-center">Jurnal KBM</th>
               <th class="px-4 py-3">Aktif Terakhir</th>
               <th class="px-4 py-3">Status</th>
               <th class="px-4 py-3 text-right">Aksi</th>
@@ -191,12 +234,16 @@ function remindTeacher(teacher) {
             <tr v-for="t in filteredTeachers" :key="t.id" class="hover:bg-slate-50">
               <td class="px-4 py-3.5">
                 <p class="font-medium text-slate-900">{{ t.name }}</p>
-                <p class="text-xs text-slate-500">{{ t.subject }}</p>
+                <p class="text-xs text-slate-500">{{ t.subjectSummary }} • {{ t.classCount }} kelas</p>
               </td>
-              <td class="px-4 py-3.5 text-center font-mono text-xs tabular-nums" :class="t.attendance === 100 ? 'text-green-700 font-semibold' : 'text-slate-700'">{{ t.attendance }}%</td>
-              <td class="px-4 py-3.5 text-center font-mono text-xs tabular-nums" :class="t.grades === 100 ? 'text-green-700 font-semibold' : t.grades < 75 ? 'text-amber-700 font-semibold' : 'text-slate-700'">{{ t.grades }}%</td>
-              <td class="px-4 py-3.5 text-center font-mono text-xs tabular-nums" :class="t.journal === 100 ? 'text-green-700 font-semibold' : 'text-slate-700'">{{ t.journal }}%</td>
-              <td class="px-4 py-3.5 text-xs text-slate-500 tabular-nums">{{ t.lastActive }}</td>
+              <td class="px-4 py-3.5 text-center font-mono text-xs tabular-nums">{{ t.scheduleCount }}</td>
+              <td class="px-4 py-3.5 text-center font-mono text-xs tabular-nums" :class="t.journalCount > 0 ? 'text-green-700 font-semibold' : 'text-amber-700'">
+                {{ t.journalCount }}
+              </td>
+              <td class="px-4 py-3.5 text-center font-mono text-xs tabular-nums" :class="t.gradeCount > 0 ? 'text-green-700 font-semibold' : 'text-amber-700'">
+                {{ t.gradeCount }}
+              </td>
+              <td class="px-4 py-3.5 text-xs text-slate-500 tabular-nums">{{ formatDate(t.lastActive) }}</td>
               <td class="px-4 py-3.5">
                 <span
                   class="px-2.5 py-0.5 rounded-full text-xs font-medium"
@@ -207,16 +254,6 @@ function remindTeacher(teacher) {
               </td>
               <td class="px-4 py-3.5 text-right">
                 <button
-                  v-if="t.status === 'pending'"
-                  type="button"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
-                  :class="t.reminded ? 'bg-green-100 text-green-800' : 'bg-blue-600 text-white hover:bg-blue-700'"
-                  @click="remindTeacher(t)"
-                >
-                  {{ t.reminded ? 'Terkirim ✓' : 'Ingatkan' }}
-                </button>
-                <button
-                  v-else
                   type="button"
                   class="text-xs font-medium text-blue-600 hover:underline cursor-pointer"
                   @click="detailTeacher = t"
@@ -228,6 +265,10 @@ function remindTeacher(teacher) {
           </tbody>
         </table>
       </div>
+
+      <div v-else class="p-12 text-center text-sm text-slate-500">
+        Belum ada data aktivitas guru yang tercatat.
+      </div>
     </article>
 
     <div
@@ -238,23 +279,20 @@ function remindTeacher(teacher) {
       <div class="bg-white rounded-xl border border-slate-200 max-w-md w-full p-5 shadow-xl flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <h2 class="font-semibold text-slate-900">{{ detailTeacher.name }}</h2>
-          <button type="button" class="text-xs text-slate-500 hover:text-slate-900 cursor-pointer" @click="detailTeacher = null">Tutup</button>
+          <button type="button" class="text-xs text-slate-500 hover:text-slate-900 cursor-pointer" @click="detailTeacher = null">
+            Tutup
+          </button>
         </div>
-        <p class="text-xs text-slate-500">{{ detailTeacher.subject }} • Aktif {{ detailTeacher.lastActive }}</p>
+        <p class="text-xs text-slate-500">NIP: {{ detailTeacher.nip }} • {{ detailTeacher.subjectSummary }}</p>
         <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-3 rounded-lg border border-slate-200">
-          <div><p class="text-xs text-slate-500">Absensi</p><p class="font-mono font-semibold text-slate-900">{{ detailTeacher.attendance }}%</p></div>
-          <div><p class="text-xs text-slate-500">Nilai</p><p class="font-mono font-semibold text-slate-900">{{ detailTeacher.grades }}%</p></div>
-          <div><p class="text-xs text-slate-500">Jurnal</p><p class="font-mono font-semibold text-slate-900">{{ detailTeacher.journal }}%</p></div>
+          <div><p class="text-xs text-slate-500">Jadwal</p><p class="font-mono font-semibold text-slate-900">{{ detailTeacher.scheduleCount }}</p></div>
+          <div><p class="text-xs text-slate-500">Jurnal</p><p class="font-mono font-semibold text-slate-900">{{ detailTeacher.journalCount }}</p></div>
+          <div><p class="text-xs text-slate-500">Nilai</p><p class="font-mono font-semibold text-slate-900">{{ detailTeacher.gradeCount }}</p></div>
+        </div>
+        <div v-if="detailTeacher.classList.length" class="text-xs text-slate-600">
+          <span class="font-medium text-slate-800">Kelas diampu:</span> {{ detailTeacher.classList.join(', ') }}
         </div>
       </div>
-    </div>
-
-    <div
-      v-if="toastMessage"
-      role="status"
-      class="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-lg bg-slate-900 text-white shadow-lg text-sm font-medium"
-    >
-      {{ toastMessage }}
     </div>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-[1024px] flex bg-background">
+  <div class="min-h-screen flex bg-background">
     <div
       v-if="mobileMenuOpen"
       class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden"
@@ -8,7 +8,7 @@
 
     <aside
       aria-label="Navigasi Kepala Sekolah"
-      class="fixed inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0"
+      class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0 print:hidden"
       :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'"
     >
       <div class="flex flex-col">
@@ -68,7 +68,7 @@
                 <span class="font-label text-label-md truncate">{{ item.label }}</span>
               </span>
               <span
-                v-if="item.badge"
+                v-if="item.badge !== null && item.badge !== undefined"
                 class="px-1.5 py-0.5 rounded-full font-mono text-[11px] shrink-0"
                 :class="isActive(item.to) ? 'bg-surface/20 text-on-primary' : 'bg-surface/10 text-accent'"
               >
@@ -101,7 +101,7 @@
     </aside>
 
     <div class="flex-1 min-w-0 flex flex-col">
-      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-4 md:px-6 py-3">
+      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-4 md:px-6 py-3 print:hidden">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-4 min-w-0">
             <button
@@ -115,29 +115,26 @@
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-body text-label-sm text-text-secondary">
               <span>SIMS</span>
               <ChevronRight class="w-3.5 h-3.5 text-text-muted" aria-hidden="true" />
-              <span class="text-text-primary font-medium">{{ pageTitle }}</span>
+              <span class="text-text-primary font-medium truncate">{{ pageTitle }}</span>
             </nav>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-surface-subtle border border-border">
+            <span
+              v-if="academicYearLabel"
+              class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-surface-subtle border border-border font-label text-label-sm text-text-primary"
+            >
               <Calendar class="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
-              <select
-                aria-label="Tahun Ajaran"
-                class="bg-transparent border-0 p-0 pr-5 font-label text-label-sm text-text-primary focus:ring-0 cursor-pointer"
-              >
-                <option selected>TA 2026/2027 • Ganjil</option>
-                <option>TA 2025/2026 • Genap</option>
-              </select>
-            </div>
+              <span>{{ academicYearLabel }}</span>
+            </span>
             <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle text-on-surface-subtle border border-border font-label text-label-sm">
-              <Lock class="w-3 h-3" aria-hidden="true" /> Mode Baca Saja
+              <Eye class="w-3 h-3" aria-hidden="true" /> Monitoring
             </span>
           </div>
         </div>
       </header>
 
-      <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto flex flex-col gap-6 print:p-0 print:max-w-none">
         <router-view />
       </main>
     </div>
@@ -145,10 +142,11 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, provide, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { tenantPath } from '../router/tenant'
+import { getPrincipalDashboardSummary } from '../services/api/kepsek'
 import {
   LayoutDashboard,
   FileCheck2,
@@ -162,7 +160,7 @@ import {
   X,
   ChevronRight,
   Calendar,
-  Lock,
+  Eye,
   Layers
 } from 'lucide-vue-next'
 
@@ -171,43 +169,90 @@ const router = useRouter()
 const authStore = useAuthStore()
 const mobileMenuOpen = ref(false)
 
+const summary = ref(null)
+const summaryLoading = ref(true)
+const summaryError = ref('')
+
 const schoolName = computed(() => authStore.schoolName)
 const currentRoute = computed(() => route.path)
 
-const navGroups = [
+const academicYearLabel = computed(() => {
+  const ay = summary.value?.activeAcademicYear
+  if (!ay?.year) return ''
+  const sem = ay.activeSemester ? ` • ${ay.activeSemester === 'ganjil' ? 'Ganjil' : 'Genap'}` : ''
+  return `TA ${ay.year}${sem}`
+})
+
+const navGroups = computed(() => [
   {
     section: 'Utama',
     items: [
-      { label: 'Dashboard', to: '/kepsek/dasbor', title: 'Dashboard Kepala Sekolah', icon: LayoutDashboard },
+      { label: 'Dashboard', to: '/kepsek/dasbor', title: 'Dashboard Kepala Sekolah', icon: LayoutDashboard, badge: null },
     ],
   },
   {
     section: 'Akademik & Validasi',
     items: [
-      { label: 'Validasi E-Rapor', to: '/kepsek/e-rapor', title: 'Validasi & Pengesahan E-Rapor', icon: FileCheck2, badge: '4' },
-      { label: 'Capaian Nilai', to: '/kepsek/nilai', title: 'Ringkasan Capaian Nilai Akademik', icon: BarChart3 },
+      { label: 'Validasi E-Rapor', to: '/kepsek/e-rapor', title: 'Validasi & Pengaturan E-Rapor', icon: FileCheck2, badge: null },
+      { label: 'Capaian Nilai', to: '/kepsek/nilai', title: 'Ringkasan Capaian Nilai Akademik', icon: BarChart3, badge: null },
     ],
   },
   {
     section: 'Monitoring',
     items: [
-      { label: 'Jurnal Mengajar', to: '/kepsek/jurnal-mengajar', title: 'Monitoring Jurnal Mengajar', icon: BookOpenCheck, badge: '14' },
-      { label: 'Kelengkapan Guru', to: '/kepsek/kelengkapan', title: 'Monitoring Kelengkapan Guru', icon: ClipboardCheck, badge: '5' },
-      { label: 'Kehadiran', to: '/kepsek/kehadiran', title: 'Ringkasan Kehadiran Sekolah', icon: CalendarCheck2 },
-      { label: 'Monitoring Pengumuman', to: '/kepsek/pengumuman', title: 'Monitoring Pengumuman', icon: Megaphone, badge: '1' },
+      {
+        label: 'Jurnal Mengajar',
+        to: '/kepsek/jurnal-mengajar',
+        title: 'Monitoring Jurnal Mengajar',
+        icon: BookOpenCheck,
+        badge: typeof summary.value?.journalsToday === 'number' ? summary.value.journalsToday : null,
+      },
+      { label: 'Kelengkapan Guru', to: '/kepsek/kelengkapan', title: 'Monitoring Kelengkapan Guru', icon: ClipboardCheck, badge: null },
+      { label: 'Kehadiran', to: '/kepsek/kehadiran', title: 'Ringkasan Kehadiran Sekolah', icon: CalendarCheck2, badge: null },
+      {
+        label: 'Monitoring Pengumuman',
+        to: '/kepsek/pengumuman',
+        title: 'Monitoring & Kelola Pengumuman',
+        icon: Megaphone,
+        badge: typeof summary.value?.counts?.totalAnnouncements === 'number' ? summary.value.counts.totalAnnouncements : null,
+      },
     ],
   },
-]
+])
 
-const allNavItems = navGroups.flatMap((group) => group.items)
+const allNavItems = computed(() => navGroups.value.flatMap((group) => group.items))
 
 function isActive(subPath) {
   return currentRoute.value === tenantPath(subPath)
 }
 
 const pageTitle = computed(() => {
-  const matched = allNavItems.find((item) => isActive(item.to))
+  const matched = allNavItems.value.find((item) => isActive(item.to))
   return matched ? matched.title : 'Dashboard Kepala Sekolah'
+})
+
+async function fetchSummary(params = {}) {
+  summaryLoading.value = true
+  summaryError.value = ''
+  try {
+    const res = await getPrincipalDashboardSummary(params)
+    summary.value = res?.data || res
+  } catch (err) {
+    summaryError.value = err.message || 'Gagal memuat ringkasan dashboard kepala sekolah.'
+  } finally {
+    summaryLoading.value = false
+  }
+}
+
+provide('kepsekContext', {
+  summary,
+  summaryLoading,
+  summaryError,
+  refreshSummary: fetchSummary,
+})
+
+onMounted(() => {
+  fetchSummary()
 })
 
 function logout() {
