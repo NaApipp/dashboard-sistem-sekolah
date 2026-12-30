@@ -7,3 +7,7 @@ export async function setSecurityPin(data) {
 export async function forgotPassword(data) {
   return await http('/auth/forgot-password', { method: 'POST', body: JSON.stringify(data) })
 }
+
+export async function firstLoginChange(data) {
+  return await http('/auth/first-login-change', { method: 'POST', body: JSON.stringify(data) })
+}

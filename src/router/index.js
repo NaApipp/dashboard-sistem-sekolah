@@ -111,8 +111,19 @@ const routes = [
     path: '/:schoolSlug/siswa',
     component: () => import('../layouts/SiswaLayout.vue'),
     meta: { requiresAuth: true, allowedRoles: ['student', 'siswa'] },
+    redirect: (to) => {
+      const slug = to.params.schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
+      return { path: `/${slug}/siswa/portal`, replace: true }
+    },
     children: [
+      { path: '', redirect: { name: 'SiswaPortal' } },
       { path: 'portal', name: 'SiswaPortal', component: () => import('../views/siswa/SiswaPortalHome.vue') },
+      { path: 'jadwal', name: 'SiswaJadwal', component: () => import('../views/siswa/SiswaJadwal.vue') },
+      { path: 'absensi', name: 'SiswaAbsensi', component: () => import('../views/siswa/SiswaAbsensi.vue') },
+      { path: 'nilai', name: 'SiswaNilai', component: () => import('../views/siswa/SiswaNilai.vue') },
+      { path: 'e-rapor', name: 'SiswaERapor', component: () => import('../views/siswa/SiswaERapor.vue') },
+      { path: 'pengumuman', name: 'SiswaPengumuman', component: () => import('../views/siswa/SiswaPengumuman.vue') },
+      { path: 'profil', name: 'SiswaProfil', component: () => import('../views/siswa/SiswaProfil.vue') },
     ],
   },
   {

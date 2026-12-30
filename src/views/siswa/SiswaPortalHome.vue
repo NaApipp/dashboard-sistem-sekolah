@@ -1,141 +1,329 @@
 <template>
-  <div class="space-y-6">
-    <div v-if="loading" class="text-center py-12 text-text-secondary">Memuat portal akademik siswa...</div>
-    <div v-else-if="error" class="p-4 rounded-lg bg-red-50 text-error">{{ error }}</div>
+  <div class="flex flex-col gap-gutter-lg">
+    <!-- Loading State -->
+    <div v-if="loading" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+      <div v-for="i in 3" :key="i" class="bg-surface border border-border rounded-xl p-gutter-lg animate-pulse h-36"></div>
+    </div>
+
+    <!-- Error State -->
+    <div
+      v-else-if="error"
+      class="bg-surface border border-error/30 rounded-xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    >
+      <div>
+        <p class="font-headline text-title-md text-error">Gagal Memuat Portal Siswa</p>
+        <p class="font-body text-body-sm text-text-secondary mt-1">{{ error }}</p>
+      </div>
+      <button
+        type="button"
+        @click="reload"
+        class="px-4 py-2 rounded-md bg-primary hover:bg-blue-700 text-on-primary font-label text-label-sm cursor-pointer self-start sm:self-center shrink-0"
+      >
+        Coba Lagi
+      </button>
+    </div>
+
     <template v-else>
-      <!-- Welcome Banner -->
-      <div class="bg-gradient-to-r from-primary to-blue-700 text-on-primary rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-2">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-on-primary font-label text-label-sm">
-            Portal Akademik Siswa
-          </span>
-          <h2 class="text-headline-lg font-headline text-on-primary">Selamat Pagi, {{ portalData?.profile?.name || auth.displayName }}</h2>
-          <p class="text-body-md text-blue-100">NISN: <span class="font-mono">{{ portalData?.profile?.nisn || portalData?.nisn || '-' }}</span> • Kelas: <span class="font-semibold">{{ portalData?.activeClass?.name || portalData?.className || '-' }}</span></p>
-        </div>
-        <div class="bg-white/10 backdrop-blur-md rounded-xl p-4 border border-white/20 flex flex-col gap-1 text-sm">
-          <span class="text-blue-100 font-label">Wali Kelas</span>
-          <span class="font-bold text-on-primary">{{ portalData?.activeClass?.homeroomTeacher?.name || portalData?.homeroomTeacher || '-' }}</span>
-        </div>
-      </div>
-
-      <!-- Stats Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-surface p-6 rounded-xl border border-border shadow-sm flex items-center justify-between">
-          <div class="space-y-1">
-            <span class="text-body-sm text-text-secondary">Kehadiran (Hadir)</span>
-            <div class="text-headline-lg font-bold text-success">{{ portalData?.attendance?.summary?.hadir || portalData?.attendanceSummary?.hadir || 0 }} hari</div>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-success-soft text-success flex items-center justify-center font-bold text-xl">✓</div>
-        </div>
-        <div class="bg-surface p-6 rounded-xl border border-border shadow-sm flex items-center justify-between">
-          <div class="space-y-1">
-            <span class="text-body-sm text-text-secondary">Total Mata Pelajaran</span>
-            <div class="text-headline-lg font-bold text-primary">{{ portalData?.grades?.length || portalData?.totalSubjects || 0 }} Mapel</div>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-primary-soft text-primary flex items-center justify-center font-bold text-xl">📚</div>
-        </div>
-        <div class="bg-surface p-6 rounded-xl border border-border shadow-sm flex items-center justify-between">
-          <div class="space-y-1">
-            <span class="text-body-sm text-text-secondary">Tahun Ajaran Aktif</span>
-            <div class="text-title-lg font-bold text-text-primary">{{ portalData?.activeAcademicYear || portalData?.academicYear || '-' }}</div>
-          </div>
-          <div class="w-12 h-12 rounded-xl bg-surface-subtle text-text-secondary flex items-center justify-center font-bold text-xl">📅</div>
-        </div>
-      </div>
-
-      <!-- Two Column Details -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <!-- Jadwal / Schedules -->
-        <div class="bg-surface border border-border rounded-xl p-6 shadow-sm space-y-4">
+      <!-- Summary Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <!-- Kehadiran -->
+        <article class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-title-lg font-headline text-text-primary">Jadwal Pelajaran</h3>
-            <span class="text-body-sm text-text-secondary">Hari Ini</span>
+            <span class="font-label text-label-md text-text-secondary">Ringkasan Kehadiran</span>
+            <span class="w-9 h-9 rounded-md bg-success-soft text-on-success-soft flex items-center justify-center">
+              <CalendarCheck class="w-4 h-4" />
+            </span>
           </div>
-          <div class="divide-y divide-border">
-            <div v-for="(sch, idx) in (portalData?.schedules || portalData?.jadwal || [])" :key="idx" class="py-3 flex items-center justify-between">
-              <div>
-                <p class="font-bold text-text-primary">{{ sch.subject?.name || sch.subjectName || sch.mapel || 'Mata Pelajaran' }}</p>
-                <p class="text-body-sm text-text-secondary">Guru: {{ sch.teacher?.name || sch.teacherName || sch.guru || '-' }}</p>
-              </div>
-              <span class="font-mono text-sm bg-surface-subtle px-2.5 py-1 rounded text-primary">{{ sch.startTime || sch.jam || '07:00' }}</span>
-            </div>
-            <div v-if="(!portalData?.schedules && !portalData?.jadwal) || (portalData?.schedules || portalData?.jadwal || []).length === 0" class="py-6 text-center text-text-secondary">
-              Belum ada data jadwal
-            </div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-headline text-headline-lg text-text-primary tabular-nums">{{ attendanceRateText }}</span>
+            <span
+              class="px-2 py-0.5 rounded-full font-label text-label-sm"
+              :class="attendanceBadge.className"
+            >
+              {{ attendanceBadge.label }}
+            </span>
           </div>
-        </div>
+          <p class="font-body text-body-sm text-text-secondary">
+            {{ attendanceSummary.hadir }} Hadir • {{ attendanceSummary.izin }} Izin • {{ attendanceSummary.sakit }} Sakit • {{ attendanceSummary.alpa }} Alpa
+          </p>
+        </article>
 
-        <!-- Nilai / Grades -->
-        <div class="bg-surface border border-border rounded-xl p-6 shadow-sm space-y-4">
+        <!-- Ringkasan Nilai Terbaru -->
+        <article class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-title-lg font-headline text-text-primary">Nilai Akademik</h3>
-            <span class="text-body-sm text-text-secondary">Semester Aktif</span>
+            <span class="font-label text-label-md text-text-secondary">Rata-Rata Nilai</span>
+            <span class="w-9 h-9 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+              <Award class="w-4 h-4" />
+            </span>
           </div>
-          <div class="divide-y divide-border">
-            <div v-for="(g, idx) in (portalData?.grades || portalData?.nilai || [])" :key="idx" class="py-3 flex items-center justify-between">
-              <div>
-                <p class="font-bold text-text-primary">{{ g.subject?.name || g.subjectName || g.mapel || 'Mapel' }}</p>
-                <p class="text-body-sm text-text-secondary">Kategori: {{ g.category || g.kategori || 'Tugas / UTS' }}</p>
+          <div class="flex items-baseline gap-2">
+            <span class="font-headline text-headline-lg text-text-primary tabular-nums">{{ averageScoreText }}</span>
+            <span
+              class="px-2 py-0.5 rounded-full font-label text-label-sm"
+              :class="grades.length === 0 ? 'bg-surface-subtle text-on-surface-subtle' : numericAverage >= 75 ? 'bg-primary-soft text-on-primary-soft' : 'bg-warning-soft text-on-warning-soft'"
+            >
+              {{ grades.length === 0 ? 'Belum Ada' : numericAverage >= 75 ? 'Di Atas KKM' : 'Perlu Perbaikan' }}
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-text-secondary truncate">{{ topGradesSummary }}</p>
+        </article>
+
+        <!-- Kartu Pengumuman Terbaru -->
+        <article class="bg-surface border border-primary/40 rounded-xl p-gutter-lg shadow-sm flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-md text-primary">Pengumuman Terbaru</span>
+            <span
+              v-if="unreadCount > 0"
+              class="px-2 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm shrink-0"
+            >
+              {{ unreadCount }} Belum Dibaca
+            </span>
+            <span
+              v-else
+              class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm shrink-0"
+            >
+              Terbaca
+            </span>
+          </div>
+          <div v-if="latestAnnouncement">
+            <h2 class="font-headline text-title-md text-text-primary line-clamp-2">{{ latestAnnouncement.title }}</h2>
+            <p class="font-body text-body-sm text-text-secondary mt-1">{{ formatDate(latestAnnouncement.publishedAt || latestAnnouncement.createdAt) }}</p>
+          </div>
+          <div v-else>
+            <h2 class="font-headline text-title-md text-text-secondary">Belum ada pengumuman</h2>
+            <p class="font-body text-body-sm text-text-muted mt-1">Pengumuman sekolah akan tampil di sini.</p>
+          </div>
+          <router-link
+            :to="tenantPath('/siswa/pengumuman')"
+            class="self-start font-label text-label-sm text-primary hover:underline cursor-pointer"
+          >
+            Buka Semua Pengumuman →
+          </router-link>
+        </article>
+      </section>
+
+      <!-- Jadwal Hari Ini + Riwayat Presensi Terbaru -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-start">
+        <section class="lg:col-span-2 bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-headline text-title-lg text-text-primary">Jadwal Pelajaran Hari Ini</h2>
+              <p class="font-body text-body-sm text-text-secondary">{{ todayLabel }} • Kelas {{ className }}</p>
+            </div>
+            <router-link
+              :to="tenantPath('/siswa/jadwal')"
+              class="font-label text-label-sm text-primary hover:underline cursor-pointer shrink-0"
+            >
+              Jadwal Mingguan
+            </router-link>
+          </div>
+
+          <div v-if="todaySchedules.length > 0" class="divide-y divide-border">
+            <div
+              v-for="item in todaySchedules"
+              :key="item.id"
+              class="py-3 flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <span
+                  class="px-2.5 py-1 rounded-md font-mono text-mono-sm shrink-0"
+                  :class="item.isOngoing ? 'bg-primary-soft text-on-primary-soft' : 'bg-surface-subtle text-on-surface-subtle'"
+                >
+                  {{ item.timeLabel }}
+                </span>
+                <div class="min-w-0">
+                  <p class="font-label text-label-md text-text-primary truncate">{{ item.subjectName }}</p>
+                  <p class="font-body text-body-sm text-text-secondary truncate">{{ item.teacherName }}</p>
+                </div>
               </div>
-              <span class="font-mono font-bold text-lg text-primary">{{ g.score || g.nilai || '-' }}</span>
-            </div>
-            <div v-if="(!portalData?.grades && !portalData?.nilai) || (portalData?.grades || portalData?.nilai || []).length === 0" class="py-6 text-center text-text-secondary">
-              Belum ada data nilai
+              <span class="px-2.5 py-0.5 rounded-full font-label text-label-sm shrink-0" :class="item.statusClass">
+                {{ item.statusLabel }}
+              </span>
             </div>
           </div>
-        </div>
-      </div>
+          <div v-else class="py-8 text-center bg-surface-subtle rounded-lg border border-dashed border-border">
+            <p class="font-body text-body-sm text-text-secondary">
+              Tidak ada jadwal pelajaran untuk hari {{ todayDayName }}.
+            </p>
+            <router-link
+              :to="tenantPath('/siswa/jadwal')"
+              class="inline-block mt-2 font-label text-label-sm text-primary hover:underline"
+            >
+              Lihat jadwal seluruh minggu →
+            </router-link>
+          </div>
+        </section>
 
-      <!-- Pengumuman & Absensi History -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-surface border border-border rounded-xl p-6 shadow-sm space-y-4">
-          <h3 class="text-title-lg font-headline text-text-primary">Pengumuman Sekolah</h3>
-          <div class="space-y-3">
-            <div v-for="(ann, idx) in (portalData?.announcements || portalData?.pengumuman || [])" :key="idx" class="p-4 rounded-lg bg-surface-subtle border border-border space-y-1">
-              <h4 class="font-bold text-text-primary">{{ ann.title || ann.judul || 'Pengumuman' }}</h4>
-              <p class="text-body-sm text-text-secondary">{{ ann.content || ann.isi || '-' }}</p>
-            </div>
-            <div v-if="(!portalData?.announcements && !portalData?.pengumuman) || (portalData?.announcements || portalData?.pengumuman || []).length === 0" class="py-6 text-center text-text-secondary">
-              Belum ada data pengumuman
+        <section class="bg-surface border border-border rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-headline text-title-lg text-text-primary">Presensi Terbaru</h2>
+            <router-link
+              :to="tenantPath('/siswa/absensi')"
+              class="font-label text-label-sm text-primary hover:underline shrink-0"
+            >
+              Semua
+            </router-link>
+          </div>
+          <div v-if="recentAttendances.length > 0" class="flex flex-col gap-2.5">
+            <div
+              v-for="att in recentAttendances.slice(0, 5)"
+              :key="att.id"
+              class="p-3 rounded-lg bg-surface-subtle border border-border flex items-center justify-between gap-2"
+            >
+              <div class="min-w-0">
+                <p class="font-mono text-mono-sm text-text-primary">{{ formatDate(att.date) }}</p>
+                <p class="font-body text-label-sm text-text-secondary truncate">
+                  {{ att.recordedByUser?.name || att.recordedByUser?.identifier || 'Wali Kelas' }}
+                </p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full font-label text-label-sm capitalize shrink-0" :class="attendanceStatusClass(att.status)">
+                {{ att.status }}
+              </span>
             </div>
           </div>
-        </div>
-
-        <div class="bg-surface border border-border rounded-xl p-6 shadow-sm space-y-4">
-          <h3 class="text-title-lg font-headline text-text-primary">Riwayat Kehadiran</h3>
-          <div class="divide-y divide-border">
-            <div v-for="(att, idx) in (portalData?.attendance?.history || portalData?.attendanceHistory || [])" :key="idx" class="py-3 flex items-center justify-between">
-              <span class="font-mono text-sm">{{ att.date || att.tanggal || 'Hari ini' }}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-soft text-on-success-soft">{{ att.status || 'Hadir' }}</span>
-            </div>
-            <div v-if="(!portalData?.attendance?.history && !portalData?.attendanceHistory) || (portalData?.attendance?.history || portalData?.attendanceHistory || []).length === 0" class="py-6 text-center text-text-secondary">
-              Belum ada data
-            </div>
+          <div v-else class="py-6 text-center bg-surface-subtle rounded-lg border border-dashed border-border font-body text-body-sm text-text-secondary">
+            Belum ada riwayat presensi tercatat.
           </div>
-        </div>
+        </section>
       </div>
     </template>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useAuthStore } from '../../stores/auth'
-import { getStudentPortal } from '../../services/api/siswaPortal'
+import { computed, inject } from 'vue'
+import { CalendarCheck, Award } from 'lucide-vue-next'
+import { tenantPath } from '../../router/tenant'
 
-const auth = useAuthStore()
-const portalData = ref(null)
-const loading = ref(true)
-const error = ref('')
+const ctx = inject('siswaContext')
 
-onMounted(async () => {
-  try {
-    const res = await getStudentPortal()
-    portalData.value = res.data || res
-  } catch (err) {
-    error.value = err.message || 'Gagal memuat portal siswa.'
-  } finally {
-    loading.value = false
+const loading = computed(() => ctx.portalLoading.value)
+const error = computed(() => ctx.portalError.value)
+const portalData = computed(() => ctx.portalData.value)
+const reload = () => ctx.refreshPortal()
+
+const className = computed(() => portalData.value?.class?.name || 'Belum ada kelas')
+
+const attendanceSummary = computed(() => {
+  const s = portalData.value?.attendanceSummary
+  return {
+    hadir: s?.hadir ?? 0,
+    izin: s?.izin ?? 0,
+    sakit: s?.sakit ?? 0,
+    alpa: s?.alpa ?? 0,
+    total: s?.total ?? 0,
   }
 })
+
+const attendanceRate = computed(() => {
+  const s = attendanceSummary.value
+  const total = s.total || s.hadir + s.izin + s.sakit + s.alpa
+  if (!total) return null
+  return (s.hadir / total) * 100
+})
+
+const attendanceRateText = computed(() => {
+  if (attendanceRate.value === null) return '0%'
+  return `${attendanceRate.value.toFixed(1).replace('.', ',')}%`
+})
+
+const attendanceBadge = computed(() => {
+  if (attendanceRate.value === null) return { label: 'Belum Ada Data', className: 'bg-surface-subtle text-on-surface-subtle' }
+  if (attendanceRate.value >= 90) return { label: 'Sangat Baik', className: 'bg-success-soft text-on-success-soft' }
+  if (attendanceRate.value >= 75) return { label: 'Baik', className: 'bg-primary-soft text-on-primary-soft' }
+  return { label: 'Perhatian', className: 'bg-warning-soft text-on-warning-soft' }
+})
+
+const grades = computed(() => (Array.isArray(portalData.value?.grades) ? portalData.value.grades : []))
+
+const numericAverage = computed(() => {
+  const scores = grades.value.map((g) => Number(g.score)).filter((n) => !Number.isNaN(n))
+  if (scores.length === 0) return 0
+  return scores.reduce((a, b) => a + b, 0) / scores.length
+})
+
+const averageScoreText = computed(() => {
+  if (grades.value.length === 0) return '-'
+  return numericAverage.value.toFixed(1).replace('.', ',')
+})
+
+const topGradesSummary = computed(() => {
+  if (grades.value.length === 0) return 'Belum ada nilai yang diinput oleh guru.'
+  return grades.value
+    .slice(0, 3)
+    .map((g) => `${g.subject?.name || 'Mapel'} ${g.score ?? '-'}`)
+    .join(' • ')
+})
+
+const announcementList = computed(() => {
+  if (ctx.announcements.value.length > 0) return ctx.announcements.value
+  return Array.isArray(portalData.value?.announcements) ? portalData.value.announcements : []
+})
+
+const latestAnnouncement = computed(() => announcementList.value[0] || null)
+const unreadCount = computed(() => announcementList.value.filter((a) => ctx.isUnread(a.id)).length)
+
+const recentAttendances = computed(() =>
+  Array.isArray(portalData.value?.recentAttendances) ? portalData.value.recentAttendances : []
+)
+
+const dayKeys = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu']
+const now = new Date()
+const todayKey = dayKeys[now.getDay()]
+const todayDayName = todayKey.charAt(0).toUpperCase() + todayKey.slice(1)
+const todayLabel = now.toLocaleDateString('id-ID', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
+
+function timeToMinutes(t) {
+  if (!t) return -1
+  const [h, m] = String(t).split(':').map(Number)
+  if (Number.isNaN(h) || Number.isNaN(m)) return -1
+  return h * 60 + m
+}
+
+const todaySchedules = computed(() => {
+  const list = Array.isArray(portalData.value?.schedules) ? portalData.value.schedules : []
+  const currentMin = now.getHours() * 60 + now.getMinutes()
+  return list
+    .filter((s) => String(s.day || '').toLowerCase() === todayKey)
+    .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
+    .map((s) => {
+      const start = timeToMinutes(s.startTime)
+      const end = timeToMinutes(s.endTime)
+      const isOngoing = start !== -1 && end !== -1 && currentMin >= start && currentMin <= end
+      const isDone = end !== -1 && currentMin > end
+      return {
+        id: s.id || `${s.startTime}-${s.subjectId}`,
+        timeLabel: `${s.startTime || '--:--'}–${s.endTime || '--:--'}`,
+        subjectName: s.subject?.name || 'Mata Pelajaran',
+        teacherName: s.teacher?.name || '-',
+        isOngoing,
+        statusLabel: isDone ? 'Selesai' : isOngoing ? 'Berlangsung' : 'Berikutnya',
+        statusClass: isDone
+          ? 'bg-success-soft text-on-success-soft'
+          : isOngoing
+            ? 'bg-warning-soft text-on-warning-soft'
+            : 'bg-surface-subtle text-on-surface-subtle',
+      }
+    })
+})
+
+function attendanceStatusClass(status) {
+  const s = String(status || '').toLowerCase()
+  if (s === 'hadir') return 'bg-success-soft text-on-success-soft'
+  if (s === 'izin') return 'bg-primary-soft text-on-primary-soft'
+  if (s === 'sakit') return 'bg-warning-soft text-on-warning-soft'
+  return 'bg-surface-subtle text-on-surface-subtle'
+}
+
+function formatDate(val) {
+  if (!val) return '-'
+  const d = new Date(val)
+  if (Number.isNaN(d.getTime())) return String(val)
+  return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+}
 </script>
