@@ -14,27 +14,27 @@
     </div>
 
     <!-- Ringkasan Kehadiran -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md">
-      <article class="bg-success-soft border border-border rounded-xl p-gutter-md">
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4">
+      <article class="bg-success-soft/80 border border-emerald-200 rounded-2xl p-4">
         <span class="font-label text-label-sm text-on-success-soft">Hadir</span>
-        <p class="font-headline text-headline-md text-text-primary tabular-nums">{{ summary.hadir }} Hari</p>
+        <p class="font-headline text-headline-md text-text-primary tabular-nums mt-0.5">{{ summary.hadir }} Hari</p>
       </article>
-      <article class="bg-primary-soft border border-border rounded-xl p-gutter-md">
+      <article class="bg-primary-soft/80 border border-primary/20 rounded-2xl p-4">
         <span class="font-label text-label-sm text-on-primary-soft">Izin</span>
-        <p class="font-headline text-headline-md text-text-primary tabular-nums">{{ summary.izin }} Hari</p>
+        <p class="font-headline text-headline-md text-text-primary tabular-nums mt-0.5">{{ summary.izin }} Hari</p>
       </article>
-      <article class="bg-warning-soft border border-border rounded-xl p-gutter-md">
+      <article class="bg-warning-soft/80 border border-amber-200 rounded-2xl p-4">
         <span class="font-label text-label-sm text-on-warning-soft">Sakit</span>
-        <p class="font-headline text-headline-md text-text-primary tabular-nums">{{ summary.sakit }} Hari</p>
+        <p class="font-headline text-headline-md text-text-primary tabular-nums mt-0.5">{{ summary.sakit }} Hari</p>
       </article>
-      <article class="bg-surface-subtle border border-border rounded-xl p-gutter-md">
+      <article class="bg-surface-subtle border border-border rounded-2xl p-4">
         <span class="font-label text-label-sm text-on-surface-subtle">Alpa</span>
-        <p class="font-headline text-headline-md text-text-primary tabular-nums">{{ summary.alpa }} Hari</p>
+        <p class="font-headline text-headline-md text-text-primary tabular-nums mt-0.5">{{ summary.alpa }} Hari</p>
       </article>
     </section>
 
     <!-- Catatan Pengajuan Izin (Read-Only API Info) -->
-    <section class="bg-surface border border-border rounded-xl p-gutter-md md:p-gutter-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section class="bg-surface border border-border rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="flex items-start gap-3">
         <Info class="w-5 h-5 text-primary shrink-0 mt-0.5" />
         <div>
@@ -50,7 +50,7 @@
     </section>
 
     <!-- Filter Riwayat -->
-    <section class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-wrap items-end gap-3">
+    <section class="bg-surface border border-border rounded-2xl p-4 shadow-sm flex flex-wrap items-end gap-3">
       <label class="flex flex-col gap-1">
         <span class="font-label text-label-sm text-text-secondary">Status</span>
         <select
@@ -94,7 +94,7 @@
     </section>
 
     <!-- Riwayat Kehadiran -->
-    <section class="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
+    <section class="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
       <div class="p-gutter-md md:px-gutter-lg border-b border-border flex items-center justify-between">
         <h2 class="font-headline text-title-lg text-text-primary">Riwayat Presensi</h2>
         <span class="font-mono text-mono-sm text-text-secondary">{{ records.length }} catatan</span>

@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-col gap-5">
     <!-- Action Header -->
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md print:hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="font-headline text-headline-md text-text-primary">E-Rapor Digital</h1>
         <p class="font-body text-body-sm text-text-secondary">
@@ -13,7 +13,7 @@
           v-model="selectedSemesterFilter"
           @change="fetchReportCards"
           aria-label="Filter Semester"
-          class="rounded-md border border-border bg-surface px-3 py-1.5 font-label text-label-sm text-text-primary focus:border-primary focus:ring-primary"
+          class="rounded-full border border-border bg-surface px-3.5 py-1.5 font-label text-label-sm text-text-primary focus:border-primary focus:ring-primary"
         >
           <option value="">Semua Semester</option>
           <option value="ganjil">Semester Ganjil</option>
@@ -25,34 +25,24 @@
           v-model="selectedId"
           @change="loadDetail(selectedId)"
           aria-label="Pilih E-Rapor"
-          class="rounded-md border border-border bg-surface px-3 py-1.5 font-label text-label-sm text-text-primary focus:border-primary focus:ring-primary"
+          class="rounded-full border border-border bg-surface px-3.5 py-1.5 font-label text-label-sm text-text-primary focus:border-primary focus:ring-primary"
         >
           <option v-for="rc in reportCards" :key="rc.id" :value="rc.id">
             {{ formatReportOption(rc) }}
           </option>
         </select>
-
-        <button
-          v-if="activeReport"
-          type="button"
-          @click="printReport"
-          class="px-3.5 py-1.5 rounded-md bg-primary hover:bg-blue-700 text-on-primary font-label text-label-sm cursor-pointer flex items-center gap-1.5 shrink-0"
-        >
-          <Printer class="w-4 h-4" />
-          <span>Cetak / Simpan PDF</span>
-        </button>
       </div>
     </div>
 
     <!-- Loading -->
-    <div v-if="loading" class="bg-surface border border-border rounded-xl p-12 text-center font-body text-body-sm text-text-secondary">
+    <div v-if="loading" class="bg-surface border border-border rounded-2xl p-12 text-center font-body text-body-sm text-text-secondary">
       Memuat E-Rapor...
     </div>
 
     <!-- Error -->
     <div
       v-else-if="error"
-      class="bg-surface border border-error/30 rounded-xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      class="bg-surface border border-error/30 rounded-2xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
     >
       <div>
         <p class="font-headline text-title-md text-error">Gagal Memuat E-Rapor</p>
@@ -61,7 +51,7 @@
       <button
         type="button"
         @click="fetchReportCards"
-        class="px-4 py-2 rounded-md bg-primary hover:bg-blue-700 text-on-primary font-label text-label-sm cursor-pointer"
+        class="px-4 py-2 rounded-xl bg-primary hover:bg-blue-700 text-on-primary font-label text-label-sm cursor-pointer"
       >
         Coba Lagi
       </button>
@@ -70,7 +60,7 @@
     <!-- Empty State -->
     <div
       v-else-if="!activeReport"
-      class="bg-surface border border-dashed border-border rounded-xl p-12 text-center flex flex-col items-center gap-3"
+      class="bg-surface border border-dashed border-border rounded-2xl p-12 text-center flex flex-col items-center gap-3"
     >
       <Award class="w-10 h-10 text-text-muted" />
       <h2 class="font-headline text-title-lg text-text-primary">Belum Ada E-Rapor Diterbitkan</h2>
@@ -81,197 +71,274 @@
 
     <!-- Active Report Card -->
     <template v-else>
-      <!-- Identitas & Status Pengesahan -->
-      <section class="bg-surface border border-border rounded-xl p-gutter-md md:p-gutter-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md flex-1">
-          <div>
-            <span class="font-label text-label-sm text-text-secondary block">Nama Peserta Didik</span>
-            <span class="font-headline text-title-md text-text-primary">{{ activeReport.student?.name || '-' }}</span>
-          </div>
-          <div>
-            <span class="font-label text-label-sm text-text-secondary block">NISN</span>
-            <span class="font-mono text-mono-sm text-text-primary">{{ activeReport.student?.nisn || '-' }}</span>
-          </div>
-          <div>
-            <span class="font-label text-label-sm text-text-secondary block">Kelas / TA</span>
-            <span class="font-label text-label-md text-text-primary">
-              {{ activeReport.class?.name || '-' }} • {{ activeReport.academicYear?.year || '-' }}
-            </span>
-          </div>
-          <div>
-            <span class="font-label text-label-sm text-text-secondary block">Wali Kelas</span>
-            <span class="font-label text-label-md text-text-primary">{{ activeReport.homeroomTeacher?.name || '-' }}</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-success-soft border border-border shrink-0">
-          <ShieldCheck class="w-4 h-4 text-success shrink-0" />
-          <div class="flex flex-col">
-            <span class="font-label text-label-sm text-on-success-soft capitalize">
-              Status: {{ formatStatus(activeReport.status) }}
-            </span>
-            <span class="font-body text-label-sm text-on-success-soft">
-              {{ formatDate(activeReport.workflow?.publishedAt || activeReport.workflow?.validatedAt) }}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4 KPI Rapor -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-        <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-1">
-          <span class="font-label text-label-sm text-text-secondary">Rata-rata Nilai Akhir</span>
-          <span class="font-headline text-headline-md text-primary tabular-nums">
+      <!-- Status & KPI Ringkasan -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <article class="bg-secondary text-on-secondary rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col justify-between gap-0.5 sm:gap-1 min-w-0">
+          <span class="font-label text-[11px] sm:text-label-sm text-slate-300 truncate">Rata-rata Nilai</span>
+          <span class="font-headline text-xl sm:text-headline-md text-on-secondary tabular-nums leading-tight">
             {{ formatScore(activeReport.averageScore) }}
           </span>
-          <span class="font-body text-label-sm text-text-secondary capitalize">
+          <span class="font-body text-[11px] sm:text-label-sm text-accent capitalize truncate">
             Semester {{ activeReport.semester || '-' }}
           </span>
         </article>
-        <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-1">
-          <span class="font-label text-label-sm text-text-secondary">Total Mata Pelajaran</span>
-          <span class="font-headline text-headline-md text-text-primary tabular-nums">
+        <article class="bg-surface border border-border rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col justify-between gap-0.5 sm:gap-1 min-w-0">
+          <span class="font-label text-[11px] sm:text-label-sm text-text-secondary truncate">Total Mapel</span>
+          <span class="font-headline text-xl sm:text-headline-md text-text-primary tabular-nums leading-tight">
             {{ activeReport.totalSubjects ?? activeReport.subjects?.length ?? 0 }} Mapel
           </span>
-          <span class="font-body text-label-sm text-text-secondary">
+          <span class="font-body text-[11px] sm:text-label-sm text-text-secondary truncate">
             {{ activeReport.school?.name || 'Sekolah' }}
           </span>
         </article>
-        <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-1">
-          <span class="font-label text-label-sm text-text-secondary">Keputusan</span>
-          <span class="font-headline text-title-lg text-text-primary">
+        <article class="bg-surface border border-border rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col justify-between gap-0.5 sm:gap-1 min-w-0">
+          <span class="font-label text-[11px] sm:text-label-sm text-text-secondary truncate">Keputusan</span>
+          <span class="font-headline text-[15px] sm:text-title-lg text-text-primary leading-tight truncate">
             {{ formatPromotion(activeReport.promotionDecision) }}
           </span>
-          <span class="font-body text-label-sm text-text-secondary">
-            Dicetak {{ activeReport.printCount ?? 0 }}x
+          <span class="font-body text-[11px] sm:text-label-sm text-text-secondary truncate">
+            {{ activeReport.class?.name || '-' }} • {{ activeReport.academicYear?.year || '-' }}
           </span>
         </article>
-        <article class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-1">
-          <span class="font-label text-label-sm text-text-secondary">Kehadiran Semester</span>
-          <span class="font-headline text-headline-md text-text-primary tabular-nums">{{ attendancePercentText }}</span>
-          <span class="font-body text-label-sm text-text-secondary">
-            Sakit: {{ attSummary.sakit }} • Izin: {{ attSummary.izin }} • Alpa: {{ attSummary.alpa }}
+        <article class="bg-success-soft/70 border border-emerald-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-0.5 sm:gap-1 min-w-0">
+          <div class="flex items-center gap-1 text-on-success-soft min-w-0">
+            <ShieldCheck class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span class="font-label text-[11px] sm:text-label-sm truncate">{{ formatStatus(activeReport.status) }}</span>
+          </div>
+          <span class="font-headline text-xl sm:text-headline-md text-text-primary tabular-nums leading-tight">
+            {{ attendancePercentText }}
+          </span>
+          <span class="font-body text-[11px] sm:text-label-sm text-on-success-soft truncate">
+            {{ formatDate(activeReport.workflow?.publishedAt || activeReport.workflow?.validatedAt) }}
           </span>
         </article>
       </section>
 
-      <!-- Tabel Nilai Akademik & Deskripsi Capaian -->
-      <section class="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
-        <div class="p-gutter-md md:px-gutter-lg border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 class="font-headline text-title-lg text-text-primary">A. Nilai Akademik &amp; Capaian Kompetensi</h2>
-            <p class="font-body text-body-sm text-text-secondary">Rekap nilai Tugas, UTS, UAS, nilai akhir, dan predikat.</p>
-          </div>
-        </div>
-        <div v-if="activeReport.subjects?.length" class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-surface-subtle border-b border-border font-label text-label-sm text-on-surface-subtle">
-                <th class="py-3 px-4 w-12">No</th>
-                <th class="py-3 px-4">Mata Pelajaran</th>
-                <th class="py-3 px-4 text-center">Tugas</th>
-                <th class="py-3 px-4 text-center">UTS</th>
-                <th class="py-3 px-4 text-center">UAS</th>
-                <th class="py-3 px-4 text-center">Nilai Akhir</th>
-                <th class="py-3 px-4 text-center">Predikat</th>
-                <th class="py-3 px-4">Deskripsi</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border font-body text-body-sm">
-              <tr v-for="(subj, idx) in activeReport.subjects" :key="subj.subjectId || idx">
-                <td class="py-3.5 px-4 font-mono text-mono-sm text-text-secondary align-top">
-                  {{ String(idx + 1).padStart(2, '0') }}
-                </td>
-                <td class="py-3.5 px-4 align-top">
-                  <p class="font-label text-label-md text-text-primary">{{ subj.subjectName || '-' }}</p>
-                  <p class="text-label-sm text-text-secondary">{{ subj.teacherName || subj.subjectCode || '-' }}</p>
-                </td>
-                <td class="py-3.5 px-4 text-center tabular-nums align-top">{{ formatScore(subj.tugasScore) }}</td>
-                <td class="py-3.5 px-4 text-center tabular-nums align-top">{{ formatScore(subj.utsScore) }}</td>
-                <td class="py-3.5 px-4 text-center tabular-nums align-top">{{ formatScore(subj.uasScore) }}</td>
-                <td class="py-3.5 px-4 text-center font-mono text-mono-sm font-semibold text-text-primary tabular-nums align-top">
-                  {{ formatScore(subj.finalScore) }}
-                </td>
-                <td class="py-3.5 px-4 text-center align-top">
-                  <span
-                    class="px-2 py-0.5 rounded-full font-label text-label-sm"
-                    :class="subj.predicate === 'A' ? 'bg-success-soft text-on-success-soft' : 'bg-primary-soft text-on-primary-soft'"
-                  >
-                    {{ subj.predicate || '-' }}
+      <!-- Lembar Laporan Hasil Belajar A4 (Skala proporsional di mobile, struktur sama dengan desktop) -->
+      <section ref="paperContainerRef" class="w-full overflow-hidden flex justify-center">
+        <div :style="scalerBoxStyle" class="shrink-0">
+          <div
+            ref="paperSheetRef"
+            :style="paperSheetStyle"
+            class="bg-white text-black border border-neutral-300 rounded-xl shadow-sm p-7 flex flex-col gap-4 text-[12px] leading-snug text-neutral-900"
+          >
+            <div class="grid grid-cols-2 gap-x-8 gap-y-1 text-[12px]">
+              <div class="grid grid-cols-[122px_10px_1fr]">
+                <span>Nama Peserta Didik</span>
+                <span>:</span>
+                <span class="font-medium">{{ activeReport.student?.name || '-' }}</span>
+              </div>
+              <div class="grid grid-cols-[110px_10px_1fr]">
+                <span>Kelas</span>
+                <span>:</span>
+                <span>{{ activeReport.class?.name || '-' }}</span>
+              </div>
+
+              <div class="grid grid-cols-[122px_10px_1fr]">
+                <span>NISN</span>
+                <span>:</span>
+                <span class="font-mono">{{ activeReport.student?.nisn || '-' }}</span>
+              </div>
+              <div class="grid grid-cols-[110px_10px_1fr]">
+                <span>Fase</span>
+                <span>:</span>
+                <span>{{ resolvePhase(activeReport.class?.grade) }}</span>
+              </div>
+
+              <div class="grid grid-cols-[122px_10px_1fr]">
+                <span>Sekolah</span>
+                <span>:</span>
+                <span>{{ activeReport.school?.name || '-' }}</span>
+              </div>
+              <div class="grid grid-cols-[110px_10px_1fr]">
+                <span>Semester</span>
+                <span>:</span>
+                <span class="capitalize">{{ activeReport.semester || '-' }}</span>
+              </div>
+
+              <div class="grid grid-cols-[122px_10px_1fr]">
+                <span>Alamat</span>
+                <span>:</span>
+                <span>{{ activeReport.student?.address || '-' }}</span>
+              </div>
+              <div class="grid grid-cols-[110px_10px_1fr]">
+                <span>Tahun Pelajaran</span>
+                <span>:</span>
+                <span>{{ activeReport.academicYear?.year || '-' }}</span>
+              </div>
+            </div>
+
+            <table class="w-full border-collapse border border-neutral-800 text-[12px]">
+              <thead>
+                <tr class="bg-neutral-300 text-neutral-900">
+                  <th class="border border-neutral-800 px-2 py-1.5 w-11 text-center font-semibold">No</th>
+                  <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Mata Pelajaran</th>
+                  <th class="border border-neutral-800 px-2 py-1.5 w-20 text-center font-semibold">Nilai Akhir</th>
+                  <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Capaian Kompetensi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(subj, idx) in activeReport.subjects || []" :key="subj.subjectId || idx">
+                  <td class="border border-neutral-800 px-2 py-1.5 text-center tabular-nums">{{ idx + 1 }}</td>
+                  <td class="border border-neutral-800 px-3 py-1.5">{{ subj.subjectName || subj.subjectCode || '-' }}</td>
+                  <td class="border border-neutral-800 px-2 py-1.5 text-center tabular-nums">{{ formatScore(subj.finalScore) }}</td>
+                  <td class="border border-neutral-800 px-3 py-1.5">{{ subj.description || '-' }}</td>
+                </tr>
+                <tr v-if="!activeReport.subjects || activeReport.subjects.length === 0">
+                  <td colspan="4" class="border border-neutral-800 px-3 py-3 text-center text-neutral-600">
+                    Belum ada rincian nilai mapel.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="w-full border-collapse border border-neutral-800 text-[12px]">
+              <thead>
+                <tr class="bg-neutral-300 text-neutral-900">
+                  <th class="border border-neutral-800 px-2 py-1.5 w-11 text-center font-semibold">No</th>
+                  <th class="border border-neutral-800 px-3 py-1.5 text-left w-1/3 font-semibold">Ekstrakurikuler</th>
+                  <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(ext, idx) in extracurricularRows" :key="idx">
+                  <td class="border border-neutral-800 px-2 py-1 text-center">{{ ext.no }}</td>
+                  <td class="border border-neutral-800 px-3 py-1">{{ ext.name }}</td>
+                  <td class="border border-neutral-800 px-3 py-1">{{ ext.note }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="grid grid-cols-2 gap-4 items-start">
+              <table class="w-full max-w-sm border-collapse border border-neutral-800 text-[12px]">
+                <thead>
+                  <tr class="bg-neutral-300 text-neutral-900">
+                    <th colspan="2" class="border border-neutral-800 px-3 py-1 text-center font-semibold">
+                      Ketidakhadiran
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="border border-neutral-800 px-3 py-1">Sakit</td>
+                    <td class="border border-neutral-800 px-3 py-1 text-center tabular-nums">
+                      {{ attSummary.sakit }} hari
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="border border-neutral-800 px-3 py-1">Izin</td>
+                    <td class="border border-neutral-800 px-3 py-1 text-center tabular-nums">
+                      {{ attSummary.izin }} hari
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="border border-neutral-800 px-3 py-1">Tanpa Keterangan</td>
+                    <td class="border border-neutral-800 px-3 py-1 text-center tabular-nums">
+                      {{ attSummary.alpa }} hari
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="flex flex-col gap-1.5 text-[12px] pl-4">
+                <div>
+                  <span class="font-semibold">Tempat, Tanggal rapor: </span>
+                  <span>
+                    {{ activeReport.administration?.endorsementPlace || '-' }},
+                    {{ activeReport.administration?.endorsementDate || '-' }}
                   </span>
-                </td>
-                <td class="py-3.5 px-4 text-text-secondary align-top">{{ subj.description || '-' }}</td>
-              </tr>
-            </tbody>
-          </table>
+                </div>
+                <div class="border border-neutral-300 rounded p-2 bg-neutral-50">
+                  <span class="font-semibold block mb-0.5">Catatan Wali Kelas:</span>
+                  <span>{{ activeReport.homeroomNotes || '-' }}</span>
+                </div>
+                <div
+                  v-if="activeReport.promotionDecision"
+                  class="border border-neutral-800 rounded p-2 bg-neutral-100"
+                >
+                  <span class="font-semibold block mb-0.5">Keputusan:</span>
+                  <span>{{ promotionDecisionText }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 text-[12px] flex flex-col gap-5">
+              <div class="grid grid-cols-2 gap-6 text-center">
+                <div class="flex flex-col items-center">
+                  <p class="mb-10">TTD Orang Tua Peserta Didik</p>
+                  <p class="font-medium underline">
+                    {{ activeReport.student?.parents?.fatherName || activeReport.student?.parents?.motherName || '..........................' }}
+                  </p>
+                </div>
+                <div class="flex flex-col items-center">
+                  <p class="mb-10">TTD Wali Kelas</p>
+                  <p class="font-medium underline">{{ activeReport.homeroomTeacher?.name || '-' }}</p>
+                  <p class="text-[11px] text-neutral-600 font-mono">
+                    NIP. {{ activeReport.homeroomTeacher?.nip || '-' }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-center text-center">
+                <p class="mb-1">TTD Kepala Sekolah</p>
+                <img
+                  v-if="activeReport.administration?.principalSignature"
+                  :src="activeReport.administration.principalSignature"
+                  alt="Tanda tangan Kepala Sekolah"
+                  class="h-10 object-contain mb-0.5"
+                />
+                <div v-else class="h-8" />
+                <p class="font-medium underline">{{ activeReport.administration?.principalName || '-' }}</p>
+                <p class="text-[11px] text-neutral-600 font-mono">
+                  NIP. {{ activeReport.administration?.principalNip || '-' }}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
-        <div v-else class="p-8 text-center font-body text-body-sm text-text-secondary">
-          Belum ada rincian mata pelajaran pada E-Rapor ini.
-        </div>
-      </section>
-
-      <!-- Ketidakhadiran, Catatan Wali Kelas & Pengesahan -->
-      <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
-        <article class="bg-surface border border-border rounded-xl p-gutter-md md:p-gutter-lg shadow-sm flex flex-col gap-3">
-          <h2 class="font-headline text-title-md text-text-primary">B. Rekapitulasi Ketidakhadiran</h2>
-          <div class="grid grid-cols-4 gap-gutter-sm text-center">
-            <div class="p-3 rounded-lg bg-success-soft border border-border">
-              <span class="font-headline text-title-lg text-on-success-soft tabular-nums block">{{ attSummary.hadir }}</span>
-              <span class="font-label text-label-sm text-on-success-soft">Hadir</span>
-            </div>
-            <div class="p-3 rounded-lg bg-surface-subtle border border-border">
-              <span class="font-headline text-title-lg text-text-primary tabular-nums block">{{ attSummary.sakit }}</span>
-              <span class="font-label text-label-sm text-on-surface-subtle">Sakit</span>
-            </div>
-            <div class="p-3 rounded-lg bg-surface-subtle border border-border">
-              <span class="font-headline text-title-lg text-text-primary tabular-nums block">{{ attSummary.izin }}</span>
-              <span class="font-label text-label-sm text-on-surface-subtle">Izin</span>
-            </div>
-            <div class="p-3 rounded-lg bg-surface-subtle border border-border">
-              <span class="font-headline text-title-lg text-text-primary tabular-nums block">{{ attSummary.alpa }}</span>
-              <span class="font-label text-label-sm text-on-surface-subtle">Alpa</span>
-            </div>
-          </div>
-
-          <div v-if="activeReport.administration" class="mt-2 pt-3 border-t border-border text-body-sm text-text-secondary space-y-1">
-            <p class="font-label text-label-sm text-text-primary">Pengesahan Sekolah</p>
-            <p>
-              {{ activeReport.administration.endorsementPlace || '-' }},
-              {{ activeReport.administration.endorsementDate || '-' }}
-            </p>
-            <p>
-              {{ activeReport.administration.principalTitle || 'Kepala Sekolah' }}:
-              <span class="font-medium text-text-primary">{{ activeReport.administration.principalName || '-' }}</span>
-              <span v-if="activeReport.administration.principalNip" class="font-mono text-mono-sm">
-                (NIP. {{ activeReport.administration.principalNip }})
-              </span>
-            </p>
-          </div>
-        </article>
-
-        <article class="bg-primary-soft border border-border rounded-xl p-gutter-md md:p-gutter-lg flex flex-col gap-2 justify-between">
-          <div class="flex flex-col gap-2">
-            <div class="flex items-center gap-2">
-              <MessageSquareQuote class="w-4 h-4 text-primary" />
-              <h2 class="font-headline text-title-md text-text-primary">C. Catatan Wali Kelas</h2>
-            </div>
-            <p class="font-body text-body-sm text-text-primary leading-relaxed">
-              {{ activeReport.homeroomNotes || 'Tidak ada catatan khusus dari wali kelas.' }}
-            </p>
-          </div>
-          <div class="pt-3 border-t border-primary/15 flex flex-wrap items-center justify-between gap-2 text-label-sm text-on-primary-soft">
-            <span>Wali Kelas: {{ activeReport.homeroomTeacher?.name || '-' }}</span>
-            <span v-if="activeReport.homeroomTeacher?.nip">NIP. {{ activeReport.homeroomTeacher.nip }}</span>
-          </div>
-        </article>
       </section>
     </template>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { Printer, ShieldCheck, MessageSquareQuote, Award } from 'lucide-vue-next'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ShieldCheck, Award } from 'lucide-vue-next'
 import { getStudentReportCards, getStudentReportCardDetail } from '../../services/api/siswaPortal'
+
+const A4_WIDTH = 794
+
+const paperContainerRef = ref(null)
+const paperSheetRef = ref(null)
+const paperScale = ref(1)
+const paperHeight = ref(0)
+let resizeObserver = null
+
+function updatePaperScale() {
+  const container = paperContainerRef.value
+  const sheet = paperSheetRef.value
+  if (!container || !sheet) return
+  const availableWidth = container.clientWidth
+  if (availableWidth > 0) {
+    paperScale.value = Math.min(1, availableWidth / A4_WIDTH)
+  }
+  const h = sheet.offsetHeight
+  if (h > 0) {
+    paperHeight.value = h
+  }
+}
+
+const scalerBoxStyle = computed(() => ({
+  width: `${Math.round(A4_WIDTH * paperScale.value)}px`,
+  height: paperHeight.value ? `${Math.ceil(paperHeight.value * paperScale.value)}px` : 'auto',
+  position: 'relative',
+}))
+
+const paperSheetStyle = computed(() => ({
+  width: `${A4_WIDTH}px`,
+  transform: `scale(${paperScale.value})`,
+  transformOrigin: 'top left',
+}))
 
 const reportCards = ref([])
 const activeReport = ref(null)
@@ -279,6 +346,12 @@ const selectedId = ref('')
 const selectedSemesterFilter = ref('')
 const loading = ref(true)
 const error = ref('')
+
+const extracurricularRows = [
+  { no: '1', name: 'Pramuka', note: '-' },
+  { no: '2', name: 'Jurnalistik', note: '-' },
+  { no: 'dst.', name: '', note: '' },
+]
 
 const attSummary = computed(() => {
   const s = activeReport.value?.attendanceSummary
@@ -297,6 +370,13 @@ const attendancePercentText = computed(() => {
   if (!total) return '0%'
   return `${((s.hadir / total) * 100).toFixed(1).replace('.', ',')}%`
 })
+
+function resolvePhase(grade) {
+  const g = String(grade || '').trim()
+  if (g === '10' || g.toUpperCase() === 'X') return 'E'
+  if (g === '11' || g === '12' || ['XI', 'XII'].includes(g.toUpperCase())) return 'F'
+  return '-'
+}
 
 function formatScore(val) {
   if (val === null || val === undefined || Number.isNaN(Number(val))) return '-'
@@ -327,6 +407,13 @@ function formatPromotion(decision) {
   }
   return map[decision] || 'Semester Berjalan'
 }
+
+const promotionDecisionText = computed(() => {
+  const decision = activeReport.value?.promotionDecision
+  if (!decision) return '-'
+  const label = formatPromotion(decision)
+  return `Berdasarkan pencapaian seluruh kompetensi, peserta didik ditetapkan: ${label.toUpperCase()}.`
+})
 
 function formatReportOption(rc) {
   const sem = rc.semester === 'ganjil' ? 'Ganjil' : rc.semester === 'genap' ? 'Genap' : rc.semester || ''
@@ -366,9 +453,29 @@ async function fetchReportCards() {
   }
 }
 
-function printReport() {
-  window.print()
-}
+watch(
+  [activeReport, paperContainerRef, paperSheetRef],
+  async () => {
+    await nextTick()
+    updatePaperScale()
+    if (resizeObserver) {
+      resizeObserver.disconnect()
+      if (paperContainerRef.value) resizeObserver.observe(paperContainerRef.value)
+      if (paperSheetRef.value) resizeObserver.observe(paperSheetRef.value)
+    }
+  }
+)
 
-onMounted(fetchReportCards)
+onMounted(() => {
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => updatePaperScale())
+  }
+  window.addEventListener('resize', updatePaperScale)
+  fetchReportCards()
+})
+
+onBeforeUnmount(() => {
+  if (resizeObserver) resizeObserver.disconnect()
+  window.removeEventListener('resize', updatePaperScale)
+})
 </script>

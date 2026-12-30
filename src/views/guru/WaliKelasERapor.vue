@@ -259,10 +259,6 @@
         </div>
 
         <div v-else class="flex flex-col gap-3.5 text-[12px] leading-snug text-neutral-900 print:gap-3 print:text-[11px] print:leading-snug">
-          <h3 class="text-center font-bold text-[15px] tracking-tight uppercase pb-1 print:text-[14px] print:pb-0.5">
-            {{ activeReportMode === 'promotion' ? 'Laporan Hasil Belajar (Rapor) & Keputusan Kenaikan Kelas' : 'Laporan Hasil Belajar (Rapor) Jenjang SMA' }}
-          </h3>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-[12px] print:grid-cols-2 print:gap-x-8 print:gap-y-0.5 print:text-[11px]">
             <div class="grid grid-cols-[118px_10px_1fr]">
               <span>Nama Peserta Didik</span>
