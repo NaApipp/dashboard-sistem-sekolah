@@ -8,8 +8,8 @@
 
     <aside
       aria-label="Navigasi Kepala Sekolah"
-      class="fixed inset-y-0 left-0 z-50 w-64 min-h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0 print:hidden"
-      :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'"
+      class="fixed inset-y-0 left-0 z-50 w-64 h-[100dvh] lg:sticky lg:top-0 lg:h-screen overflow-y-auto bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0 print:hidden"
+      :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
     >
       <div class="flex flex-col">
         <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-4">

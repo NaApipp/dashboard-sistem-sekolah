@@ -32,3 +32,29 @@ export async function importTeachers(formData) {
 export async function bulkCreateTeachers(data) {
   return await http('/teachers/bulk', { method: 'POST', body: JSON.stringify(data) })
 }
+
+// --- Portal Guru & Wali Kelas helpers (role: teacher) ---
+export async function getTeacherAcademicYears(params = {}) {
+  const query = buildQuery({ isActive: 'true', ...params })
+  return await http(`/academic-years${query}`)
+}
+
+export async function getTeacherSubjects(params = {}) {
+  const query = buildQuery({ limit: 100, ...params })
+  return await http(`/subjects${query}`)
+}
+
+export async function getTeacherClasses(params = {}) {
+  const query = buildQuery({ limit: 100, ...params })
+  return await http(`/classes${query}`)
+}
+
+export async function getTeacherClassStudents(classId, params = {}) {
+  const query = buildQuery({ limit: 100, ...params })
+  return await http(`/classes/${classId}/students${query}`)
+}
+
+export async function getTeacherSchedules(params = {}) {
+  const query = buildQuery({ limit: 100, ...params })
+  return await http(`/schedules${query}`)
+}

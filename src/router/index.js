@@ -98,13 +98,24 @@ const routes = [
     path: '/:schoolSlug/guru',
     component: () => import('../layouts/GuruLayout.vue'),
     meta: { requiresAuth: true, allowedRoles: ['teacher', 'guru', 'wali_kelas'] },
+    redirect: (to) => {
+      const slug = to.params.schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
+      return { path: `/${slug}/guru/dasbor`, replace: true }
+    },
     children: [
+      { path: '', redirect: { name: 'GuruDashboard' } },
       { path: 'dasbor', name: 'GuruDashboard', component: () => import('../views/guru/GuruDashboardHome.vue') },
       { path: 'jadwal', name: 'GuruJadwalMingguan', component: () => import('../views/guru/GuruJadwalMingguan.vue') },
       { path: 'absensi', name: 'GuruAbsensi', component: () => import('../views/guru/GuruAbsensiKelas.vue') },
       { path: 'nilai', name: 'GuruNilai', component: () => import('../views/guru/GuruInputNilaiMapel.vue') },
       { path: 'jurnal', name: 'GuruJurnal', component: () => import('../views/guru/GuruJurnal.vue') },
       { path: 'pengumuman', name: 'GuruPengumuman', component: () => import('../views/guru/GuruPengumuman.vue') },
+      { path: 'walikelas', name: 'WaliKelasRingkasan', component: () => import('../views/guru/WaliKelasRingkasan.vue') },
+      { path: 'walikelas/absensi', name: 'WaliKelasAbsensi', component: () => import('../views/guru/WaliKelasAbsensi.vue') },
+      { path: 'walikelas/leger', name: 'WaliKelasLeger', component: () => import('../views/guru/WaliKelasLeger.vue') },
+      { path: 'walikelas/catatan', name: 'WaliKelasCatatan', component: () => import('../views/guru/WaliKelasCatatan.vue') },
+      { path: 'walikelas/pengumuman', name: 'WaliKelasPengumuman', component: () => import('../views/guru/WaliKelasPengumuman.vue') },
+      { path: 'walikelas/e-rapor', name: 'WaliKelasERapor', component: () => import('../views/guru/WaliKelasERapor.vue') },
     ],
   },
   {
