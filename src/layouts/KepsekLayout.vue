@@ -14,11 +14,6 @@
       <div class="flex flex-col">
         <div class="px-4 pt-4 pb-3 border-b border-surface/10 flex flex-col gap-4">
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5" aria-hidden="true">
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
-            </div>
             <button
               @click="mobileMenuOpen = false"
               type="button"

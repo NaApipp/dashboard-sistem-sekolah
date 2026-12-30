@@ -25,6 +25,15 @@ export async function updatePrincipalReportCardSettings(payload) {
   })
 }
 
+export async function getPrincipalTeachers(params = {}) {
+  const query = buildQuery({ limit: 100, ...params })
+  return await http(`/teachers${query}`)
+}
+
+export async function getPrincipalTeacherById(id) {
+  return await http(`/teachers/${id}`)
+}
+
 export async function getPrincipalJournals(params = {}) {
   const query = buildQuery({ limit: 100, ...params })
   return await http(`/journals${query}`)
