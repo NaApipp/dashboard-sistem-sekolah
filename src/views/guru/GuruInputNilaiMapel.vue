@@ -302,7 +302,11 @@ async function submitToHomeroom() {
     })
     ui.showToast('Nilai mata pelajaran berhasil dikirim ke Wali Kelas.')
   } catch (err) {
-    ui.showToast(err.message || 'Gagal mengirim nilai ke Wali Kelas.')
+    if (err?.status === 409 || err?.status === 422) {
+      ui.showToast(err.message || 'Konflik mode rapor aktif. Silakan muat ulang halaman dan coba lagi.')
+    } else {
+      ui.showToast(err.message || 'Gagal mengirim nilai ke Wali Kelas.')
+    }
   } finally {
     submitting.value = false
   }

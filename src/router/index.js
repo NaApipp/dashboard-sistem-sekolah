@@ -116,6 +116,7 @@ const routes = [
       { path: 'walikelas/catatan', name: 'WaliKelasCatatan', component: () => import('../views/guru/WaliKelasCatatan.vue') },
       { path: 'walikelas/pengumuman', name: 'WaliKelasPengumuman', component: () => import('../views/guru/WaliKelasPengumuman.vue') },
       { path: 'walikelas/e-rapor', name: 'WaliKelasERapor', component: () => import('../views/guru/WaliKelasERapor.vue') },
+      { path: 'walikelas/e-rapor/profil', name: 'WaliKelasProfilRapor', component: () => import('../views/guru/WaliKelasProfilRapor.vue') },
     ],
   },
   {

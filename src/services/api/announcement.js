@@ -5,6 +5,10 @@ export async function getAnnouncements(params = {}) {
   return await http(`/announcements${query}`)
 }
 
+export async function getAnnouncementTargets() {
+  return await http('/announcements/targets')
+}
+
 export async function createAnnouncement(data) {
   return await http('/announcements', { method: 'POST', body: JSON.stringify(data) })
 }

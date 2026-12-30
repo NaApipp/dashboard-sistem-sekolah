@@ -1,5 +1,32 @@
 import { http } from '../http'
 
+export const REPORT_MODE_STORAGE_KEY = 'tu_rapor_mode_v1'
+
+export function normalizeReportMode(raw) {
+  const value = String(raw || '').trim().toLowerCase()
+  if (value === 'promotion' || value === 'kenaikan') return 'promotion'
+  if (value === 'semester' || value === 'semesteran') return 'semester'
+  return ''
+}
+
+export function readCachedReportMode() {
+  try {
+    return normalizeReportMode(localStorage.getItem(REPORT_MODE_STORAGE_KEY))
+  } catch {
+    return ''
+  }
+}
+
+export function writeCachedReportMode(mode) {
+  const normalized = normalizeReportMode(mode)
+  if (!normalized) return
+  try {
+    localStorage.setItem(REPORT_MODE_STORAGE_KEY, normalized)
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 function toQueryString(params = {}) {
   const query = new URLSearchParams()
   Object.entries(params).forEach(([key, value]) => {
@@ -9,6 +36,17 @@ function toQueryString(params = {}) {
   })
   const qs = query.toString()
   return qs ? `?${qs}` : ''
+}
+
+export function getReportCardMode() {
+  return http('/report-cards/mode')
+}
+
+export function sendReportCardModeNotification(payload) {
+  return http('/report-cards/mode-notification', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
 }
 
 export function submitSubjectReportCard(payload) {

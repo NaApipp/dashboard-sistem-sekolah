@@ -1,8 +1,8 @@
 <template>
-  <div class="min-h-screen flex bg-background">
+  <div class="min-h-screen flex bg-background print:block print:min-h-0">
     <div
       v-if="mobileMenuOpen"
-      class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden"
+      class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden print:hidden"
       @click="mobileMenuOpen = false"
     ></div>
 
@@ -101,7 +101,7 @@
     </aside>
 
     <!-- Main Column -->
-    <div class="flex-1 min-w-0 flex flex-col">
+    <div class="flex-1 min-w-0 flex flex-col print:block">
       <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-gutter-md md:px-gutter-lg py-3 print:hidden">
         <div class="flex items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-gutter-md min-w-0">
@@ -214,7 +214,7 @@
         </div>
       </header>
 
-      <main class="flex-1 p-gutter-md md:p-gutter-lg max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg print:p-0 print:max-w-none">
+      <main class="flex-1 p-gutter-md md:p-gutter-lg max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg print:block print:p-0 print:max-w-none">
         <router-view />
       </main>
     </div>
@@ -456,8 +456,8 @@ const navGroups = computed(() => {
       {
         name: 'Pengumuman Kelas',
         path: '/guru/walikelas/pengumuman',
-        title: 'Pengumuman Kelas',
-        subtitle: 'Lihat informasi resmi yang relevan untuk kelas Anda',
+        title: 'Pengumuman Kelas & Mengajar',
+        subtitle: 'Kirim informasi ke kelas perwalian atau kelas yang diajar',
         icon: Megaphone,
       },
       {
@@ -476,10 +476,20 @@ const navGroups = computed(() => {
 const allNavItems = computed(() => navGroups.value.flatMap((g) => g.items))
 
 function isActive(subPath) {
-  return route.path === tenantPath(subPath)
+  const target = tenantPath(subPath)
+  if (subPath === '/guru/walikelas/e-rapor') {
+    return route.path === target || route.path.startsWith(`${target}/`)
+  }
+  return route.path === target
 }
 
 const pageMeta = computed(() => {
+  if (route.path === tenantPath('/guru/walikelas/e-rapor/profil')) {
+    return {
+      title: `Profil Rapor Siswa${homeroomClass.value?.name ? ` — ${homeroomClass.value.name}` : ''}`,
+      subtitle: 'Identitas peserta didik standar nasional (Kemendikbud / Dapodik)',
+    }
+  }
   const matched = allNavItems.value.find((item) => isActive(item.path))
   return matched
     ? { title: matched.title, subtitle: matched.subtitle }

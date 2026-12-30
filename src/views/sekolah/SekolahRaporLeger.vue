@@ -651,6 +651,11 @@ import {
   getReportCardById,
   getReportCardSettings,
   updateReportCardSettings,
+  getReportCardMode,
+  sendReportCardModeNotification,
+  readCachedReportMode,
+  writeCachedReportMode,
+  normalizeReportMode,
 } from '../../services/api/eRapor'
 
 const props = defineProps({
@@ -663,30 +668,13 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 
-const MODE_STORAGE_KEY = 'tu_rapor_mode_v1'
 const NOTIFY_STORAGE_KEY = 'tu_rapor_last_notify_v1'
 
-const readCachedMode = () => {
-  try {
-    const raw = localStorage.getItem(MODE_STORAGE_KEY)
-    return raw === 'promotion' ? 'promotion' : raw === 'semester' ? 'semester' : ''
-  } catch {
-    return ''
-  }
-}
-
-const writeCachedMode = (mode) => {
-  try {
-    localStorage.setItem(MODE_STORAGE_KEY, mode)
-  } catch {
-  }
-}
-
 const resolveInitialReportMode = () => {
-  const source = String(
-    route.query?.mode || readCachedMode() || props.reportMode || route.meta?.reportMode || ''
-  ).toLowerCase()
-  return source === 'promotion' || source === 'kenaikan' ? 'promotion' : 'semester'
+  const fromQuery = normalizeReportMode(route.query?.mode)
+  const fromCache = readCachedReportMode()
+  const fromProps = normalizeReportMode(props.reportMode || route.meta?.reportMode)
+  return fromQuery || fromCache || fromProps || 'semester'
 }
 
 const reportType = ref(resolveInitialReportMode())
@@ -704,14 +692,38 @@ const applyReportModeToUrl = (nextMode) => {
 const setReportMode = (mode) => {
   const nextMode = mode === 'promotion' ? 'promotion' : 'semester'
   reportType.value = nextMode
-  writeCachedMode(nextMode)
+  writeCachedReportMode(nextMode)
   applyReportModeToUrl(nextMode)
 }
 
+const syncActiveModeFromServer = async () => {
+  try {
+    const res = await getReportCardMode().catch(() => null)
+    const data = res?.data || res
+    const serverMode = normalizeReportMode(data?.reportMode || data?.activeReportMode)
+    if (serverMode) {
+      reportType.value = serverMode
+      writeCachedReportMode(serverMode)
+      applyReportModeToUrl(serverMode)
+    }
+    if (data?.notifiedAt) {
+      const label = serverMode === 'promotion' ? 'Kenaikan Kelas' : 'Semesteran'
+      const d = new Date(data.notifiedAt)
+      const timeText = Number.isNaN(d.getTime())
+        ? String(data.notifiedAt)
+        : d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+      lastNotifiedInfo.value = `Notifikasi mode ${label} terakhir: ${timeText}`
+    }
+  } catch {
+    // fallback silently to cached mode
+  }
+}
+
 watch(
-  () => [route.query?.mode, route.meta?.reportMode, props.reportMode],
-  () => {
-    reportType.value = resolveInitialReportMode()
+  () => route.query?.mode,
+  (val) => {
+    const normalized = normalizeReportMode(val)
+    if (normalized) reportType.value = normalized
   }
 )
 
@@ -784,11 +796,11 @@ const getRawDecision = (card) => {
 const formatDecisionLabel = (card) => {
   const raw = String(getRawDecision(card) || '').trim().toLowerCase()
   if (!raw) return '-'
-  if (raw === 'promoted' || raw === 'naik') {
+  if (raw === 'promoted' || raw === 'naik' || raw === 'naik_kelas') {
     const target = card?.promotionTargetClass || card?.promotion?.targetClassName || ''
     return target ? `Naik ke ${target}` : 'Naik Kelas'
   }
-  if (raw === 'retained' || raw === 'tinggal') return 'Tinggal Kelas'
+  if (raw === 'retained' || raw === 'tinggal' || raw === 'tinggal_kelas') return 'Tinggal Kelas'
   if (raw === 'graduated' || raw === 'lulus') return 'Lulus'
   if (raw === 'not_graduated' || raw === 'tidak_lulus') return 'Tidak Lulus'
   return getRawDecision(card)
@@ -812,28 +824,41 @@ const sendModeNotificationToHomeroom = async () => {
   sendingNotify.value = true
   try {
     const label = reportType.value === 'promotion' ? 'Kenaikan Kelas' : 'Semesteran'
-    const info = `Mode ${label} aktif untuk ${rows.value.length} rombel.`
-
-    try {
-      await http('/report-cards/mode-notification', {
-        method: 'POST',
-        body: JSON.stringify({
-          reportMode: reportType.value,
-          classIds: rows.value.map((r) => r.id).filter(Boolean),
-          message: notifyMessage.value || null,
-        }),
-      })
-    } catch {
+    const defaultMsg =
+      reportType.value === 'promotion'
+        ? 'Mode kenaikan kelas aktif, mohon lengkapi keputusan sebelum validasi.'
+        : 'Mode rapor semesteran aktif, mohon lengkapi nilai dan catatan wali kelas.'
+    const payload = {
+      reportMode: reportType.value,
+      lockHomeroomSubmission: true,
+      classIds: rows.value.map((r) => r.id).filter(Boolean),
+      message: notifyMessage.value || defaultMsg,
     }
 
-    writeCachedMode(reportType.value)
+    let syncedToServer = false
+    try {
+      await sendReportCardModeNotification(payload)
+      syncedToServer = true
+    } catch {
+      syncedToServer = false
+    }
+
+    const info = syncedToServer
+      ? `Mode ${label} aktif & terkirim ke ${rows.value.length} rombel.`
+      : `Mode ${label} disimpan lokal untuk ${rows.value.length} rombel (menunggu endpoint BE).`
+
+    writeCachedReportMode(reportType.value)
     try {
       localStorage.setItem(NOTIFY_STORAGE_KEY, info)
     } catch {
     }
     lastNotifiedInfo.value = info
     notifyModalOpen.value = false
-    showToast(`Mode ${label} tersimpan & notifikasi disiapkan.`)
+    showToast(
+      syncedToServer
+        ? `Mode ${label} berhasil diaktifkan & notifikasi dikirim ke wali kelas.`
+        : `Mode ${label} disimpan lokal & notifikasi disiapkan.`
+    )
   } finally {
     sendingNotify.value = false
   }
@@ -975,6 +1000,7 @@ onMounted(() => {
     lastNotifiedInfo.value = localStorage.getItem(NOTIFY_STORAGE_KEY) || ''
   } catch {
   }
+  syncActiveModeFromServer()
   loadRaporData()
 })
 
