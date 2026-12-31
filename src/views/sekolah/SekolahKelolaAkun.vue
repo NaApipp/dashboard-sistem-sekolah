@@ -28,36 +28,6 @@
       </div>
     </div>
 
-    <!-- Credential Formula Info Banner -->
-    <section
-      aria-label="Aturan Pembuatan Akun Otomatis"
-      class="bg-primary-soft border border-primary/20 rounded-xl p-gutter-md flex flex-col md:flex-row md:items-center justify-between gap-gutter-md"
-    >
-      <div class="flex items-start gap-3">
-        <div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 mt-0.5">
-          <ShieldCheck aria-hidden="true" class="w-5 h-5" />
-        </div>
-        <div class="flex flex-col gap-1">
-          <h2 class="font-headline text-title-md text-on-primary-soft">Aturan Format Username &amp; Password Default</h2>
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-5 font-body text-body-sm text-on-primary-soft">
-            <span>
-              <strong>Akun Siswa:</strong> Username
-              <code class="font-mono text-mono-sm bg-surface px-1.5 py-0.5 rounded border border-primary/20">NISN</code> • Password
-              <code class="font-mono text-mono-sm bg-surface px-1.5 py-0.5 rounded border border-primary/20">ddmmyy</code> (tanggal lahir)
-            </span>
-            <span>
-              <strong>Akun Guru:</strong> Username
-              <code class="font-mono text-mono-sm bg-surface px-1.5 py-0.5 rounded border border-primary/20">NIP</code> • Password
-              <code class="font-mono text-mono-sm bg-surface px-1.5 py-0.5 rounded border border-primary/20">ddmmyy</code> (tanggal lahir)
-            </span>
-          </div>
-        </div>
-      </div>
-      <span class="px-2.5 py-1 rounded-full bg-surface text-on-primary-soft font-label text-label-sm border border-primary/20 shrink-0 self-start md:self-center">
-        Reset: POST /accounts/:id/reset-password
-      </span>
-    </section>
-
     <div
       v-if="errorMessage"
       role="alert"

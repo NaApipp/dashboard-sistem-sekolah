@@ -10,7 +10,6 @@
           Pusat kendali data induk, operasional tata usaha, pembelajaran, dan komunikasi sekolah.
         </p>
       </div>
-
     </div>
 
     <!-- State: Loading -->
@@ -50,7 +49,6 @@
         Muat Ulang Data
       </button>
     </div>
-
 
     <!-- State: Normal -->
     <div v-else class="flex flex-col gap-gutter-lg">
