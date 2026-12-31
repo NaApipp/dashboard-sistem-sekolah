@@ -195,7 +195,7 @@ const operasiNavItems = computed(() => [
   { name: 'Ringkasan', path: '/super-service', icon: LayoutGrid },
   { name: 'Sekolah', path: '/super-service/sekolah', icon: Building2, badge: servisStore.totalSchoolsCount },
   { name: 'Monitoring Akun', path: '/super-service/monitoring-akun', icon: MonitorCheck, badge: servisStore.lockedAlertCount },
-  { name: 'Buat Admin & Kop', path: '/super-service/buat-admin-kop', icon: FilePlus2 },
+  { name: 'Buat Admin & Visi-Misi', path: '/super-service/buat-admin-kop', icon: FilePlus2 },
   { name: 'Fitur & Paket', path: '/super-service/paket', icon: SlidersHorizontal },
   { name: 'Akun Superadmin', path: '/super-service/superadmin', icon: ShieldCheck },
 ])
@@ -208,7 +208,7 @@ const routeTitles = {
   '/super-service': 'Ringkasan Layanan',
   '/super-service/sekolah': 'Manajemen Sekolah',
   '/super-service/monitoring-akun': 'Monitoring Akun Sekolah',
-  '/super-service/buat-admin-kop': 'Buat Admin & Kop Sekolah',
+  '/super-service/buat-admin-kop': 'Buat Admin & Visi-Misi Sekolah',
   '/super-service/paket': 'Fitur & Paket',
   '/super-service/superadmin': 'Akun Superadmin',
   '/super-service/keamanan': 'Profil Saya',

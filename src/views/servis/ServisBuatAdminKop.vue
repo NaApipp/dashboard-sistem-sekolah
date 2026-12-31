@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="font-display text-headline-md text-text-primary">Profil, Logo &amp; Kop Sekolah</h1>
+        <h1 class="font-display text-headline-md text-text-primary">Profil, Logo &amp; Visi Misi Sekolah</h1>
         <p class="font-body text-body-md text-text-secondary mt-1">
           Pilih sekolah target untuk mengambil dan memperbarui profil, logo sekolah, foto profil, visi, dan misi melalui API.
         </p>
