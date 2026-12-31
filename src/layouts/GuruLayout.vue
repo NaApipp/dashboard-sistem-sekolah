@@ -15,9 +15,9 @@
       <div class="flex flex-col">
         <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex items-center justify-between gap-gutter-sm">
           <div class="flex items-center gap-gutter-sm min-w-0">
-            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <SchoolLogoBadge :school-name="schoolName">
               <GraduationCap class="w-5 h-5" />
-            </div>
+            </SchoolLogoBadge>
             <div class="min-w-0 flex flex-col">
               <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS Guru</span>
               <span class="font-body text-label-sm text-accent truncate">{{ schoolName }}</span>
@@ -127,80 +127,12 @@
               {{ academicYearLabel }}
             </span>
 
-            <!-- Notification Bell Dropdown -->
-            <div ref="bellContainerRef" class="relative">
-              <button
-                @click="bellOpen = !bellOpen"
-                type="button"
-                aria-label="Notifikasi pengumuman"
-                :aria-expanded="bellOpen"
-                class="relative inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface text-text-primary border border-border hover:bg-surface-subtle cursor-pointer"
-              >
-                <Bell class="w-5 h-5" />
-                <span
-                  v-if="unreadCount > 0"
-                  class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-error text-on-error font-mono text-mono-sm flex items-center justify-center tabular-nums"
-                >
-                  {{ unreadCount }}
-                </span>
-              </button>
-
-              <div
-                v-if="bellOpen"
-                class="absolute right-0 top-12 w-80 sm:w-96 bg-surface border border-border rounded-xl shadow-xl overflow-hidden z-50"
-              >
-                <div class="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-subtle">
-                  <span class="font-headline text-title-md text-text-primary">Notifikasi Guru ({{ unreadCount }})</span>
-                  <button
-                    v-if="unreadCount > 0"
-                    @click="markAllRead"
-                    type="button"
-                    class="font-label text-label-sm text-primary hover:underline cursor-pointer"
-                  >
-                    Tandai Dibaca
-                  </button>
-                </div>
-                <div v-if="announcements.length > 0" class="divide-y divide-border max-h-80 overflow-y-auto">
-                  <button
-                    v-for="ann in announcements.slice(0, 5)"
-                    :key="ann.id"
-                    type="button"
-                    @click="openNotif(ann)"
-                    class="w-full text-left p-3.5 flex flex-col gap-1 cursor-pointer transition-colors"
-                    :class="isUnread(ann.id) ? 'bg-primary-soft/50 hover:bg-primary-soft' : 'hover:bg-surface-subtle'"
-                  >
-                    <div class="flex items-center justify-between gap-2">
-                      <span
-                        class="px-2 py-0.5 rounded-full font-label text-label-sm"
-                        :class="isUnread(ann.id) ? 'bg-primary text-on-primary' : 'bg-surface-subtle text-on-surface-subtle'"
-                      >
-                        {{ formatTargetRoles(ann.targetRoles) }}
-                      </span>
-                      <span class="flex items-center gap-1.5 font-mono text-mono-sm text-text-secondary">
-                        <span v-if="isUnread(ann.id)" class="w-2 h-2 rounded-full bg-primary"></span>
-                        {{ formatShortDate(ann.publishedAt || ann.createdAt) }}
-                      </span>
-                    </div>
-                    <p class="font-label text-label-md" :class="isUnread(ann.id) ? 'text-text-primary' : 'text-text-secondary'">
-                      {{ ann.title }}
-                    </p>
-                    <p class="font-body text-body-sm text-text-secondary line-clamp-2">{{ ann.content }}</p>
-                  </button>
-                </div>
-                <div v-else class="p-6 text-center font-body text-body-sm text-text-secondary">
-                  Belum ada pengumuman terbaru.
-                </div>
-                <div class="p-2.5 border-t border-border bg-surface-subtle text-center">
-                  <button
-                    type="button"
-                    @click="bellOpen = false; router.push(tenantPath('/guru/pengumuman'))"
-                    class="font-label text-label-sm text-primary hover:underline cursor-pointer"
-                  >
-                    Buka Halaman Pengumuman
-                  </button>
-                </div>
-              </div>
-            </div>
+            <!-- In-App Notifications Bell (GET /notifications) -->
+            <NotificationBell
+              title="Notifikasi Guru"
+              fallback-path="/guru/pengumuman"
+              @toast="showToast"
+            />
 
             <button
               @click="logout"
@@ -244,6 +176,8 @@ import {
   getTeacherSchedules,
 } from '../services/api/guru'
 import { getAnnouncements } from '../services/api/announcement'
+import NotificationBell from '../components/NotificationBell.vue'
+import SchoolLogoBadge from '../components/SchoolLogoBadge.vue'
 import {
   GraduationCap,
   LayoutDashboard,
@@ -252,12 +186,12 @@ import {
   BookOpen,
   NotebookPen,
   Megaphone,
+  UserCircle2,
   Users,
   ClipboardCheck,
   Table2,
   MessageSquareText,
   FileCheck2,
-  Bell,
   Menu,
   X,
   LogOut,
@@ -269,8 +203,6 @@ const router = useRouter()
 const route = useRoute()
 
 const mobileMenuOpen = ref(false)
-const bellOpen = ref(false)
-const bellContainerRef = ref(null)
 const toastMessage = ref('')
 let toastTimer = null
 
@@ -467,6 +399,13 @@ const navGroups = computed(() => {
         subtitle: 'Validasi, teruskan ke TU, dan cetak/terbitkan E-Rapor',
         icon: FileCheck2,
       },
+      {
+        name: 'Profil & Akun',
+        path: '/guru/profil',
+        title: 'Profil & Pengaturan Akun Guru',
+        subtitle: academicYearLabel.value || 'Identitas kepegawaian & keamanan akun',
+        icon: UserCircle2,
+      },
     ],
   })
 
@@ -515,18 +454,6 @@ function showToast(msg) {
   toastTimer = setTimeout(() => {
     toastMessage.value = ''
   }, 3000)
-}
-
-function openNotif(ann) {
-  markRead(ann.id)
-  bellOpen.value = false
-  router.push({ path: tenantPath('/guru/pengumuman'), query: { id: ann.id } })
-}
-
-function handleClickOutside(e) {
-  if (bellOpen.value && bellContainerRef.value && !bellContainerRef.value.contains(e.target)) {
-    bellOpen.value = false
-  }
 }
 
 function normalizeList(res) {
@@ -581,12 +508,10 @@ provide('guruContext', {
 
 onMounted(() => {
   loadReadIds()
-  document.addEventListener('click', handleClickOutside)
   fetchTeacherContext()
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
   clearTimeout(toastTimer)
 })
 

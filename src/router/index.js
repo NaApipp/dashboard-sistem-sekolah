@@ -134,6 +134,7 @@ const routes = [
       { path: 'nilai', name: 'GuruNilai', component: () => import('../views/guru/GuruInputNilaiMapel.vue') },
       { path: 'jurnal', name: 'GuruJurnal', component: () => import('../views/guru/GuruJurnal.vue') },
       { path: 'pengumuman', name: 'GuruPengumuman', component: () => import('../views/guru/GuruPengumuman.vue') },
+      { path: 'profil', name: 'GuruProfil', component: () => import('../views/guru/GuruProfil.vue') },
       { path: 'walikelas', name: 'WaliKelasRingkasan', component: () => import('../views/guru/WaliKelasRingkasan.vue') },
       { path: 'walikelas/absensi', name: 'WaliKelasAbsensi', component: () => import('../views/guru/WaliKelasAbsensi.vue') },
       { path: 'walikelas/leger', name: 'WaliKelasLeger', component: () => import('../views/guru/WaliKelasLeger.vue') },

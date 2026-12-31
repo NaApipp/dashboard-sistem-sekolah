@@ -45,7 +45,7 @@
             <h2 class="font-headline text-title-lg text-text-primary">Simpan Catatan E-Rapor Siswa</h2>
             <p class="font-body text-body-sm text-text-secondary">
               <template v-if="activeReportMode === 'promotion'">
-                Mode kenaikan kelas aktif — keputusan kenaikan/kelulusan (dan kelas tujuan bila naik) wajib diisi.
+                Mode kenaikan kelas aktif — silakan simpan catatan wali kelas terlebih dahulu (keputusan kenaikan diatur di menu E-Rapor).
               </template>
               <template v-else>
                 Mode semesteran aktif — fokus pada catatan wali kelas; opsi keputusan kenaikan/kelulusan disembunyikan.
@@ -57,12 +57,23 @@
           </span>
         </div>
 
+        <!-- Lock Notice for Selected Student -->
+        <div
+          v-if="selectedStudentLocked"
+          role="status"
+          class="px-3.5 py-2.5 rounded-lg border border-warning/40 bg-warning-soft/60 text-on-warning-soft font-body text-body-sm"
+        >
+          E-Rapor siswa ini berstatus <strong>{{ formatStatus(selectedReportCard?.status) }}</strong> (sudah terkunci), sehingga catatan tidak dapat diubah lagi. Pilih siswa berstatus <strong>Divalidasi</strong>.
+        </div>
+
         <form @submit.prevent="saveNote" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <label class="flex flex-col gap-1.5">
+          <label class="md:col-span-2 flex flex-col gap-1.5">
             <span class="font-label text-label-sm text-text-primary">Siswa</span>
             <select v-model="form.studentId" required class="rounded-lg border border-border bg-background font-body text-body-sm py-2 px-3">
               <option value="">Pilih siswa...</option>
-              <option v-for="s in students" :key="s.id" :value="s.id">{{ s.name }} ({{ s.nisn }})</option>
+              <option v-for="s in students" :key="s.id" :value="s.id">
+                {{ s.name }} ({{ s.nisn }}){{ studentStatusSuffix(s.id) }}
+              </option>
             </select>
           </label>
           <label class="flex flex-col gap-1.5">
@@ -73,8 +84,8 @@
             </select>
           </label>
 
-          <!-- Promotion fields ONLY rendered in promotion mode -->
-          <label v-if="activeReportMode === 'promotion'" class="flex flex-col gap-1.5">
+          <!-- Promotion fields temporarily hidden -->
+          <!-- <label v-if="activeReportMode === 'promotion'" class="flex flex-col gap-1.5">
             <span class="font-label text-label-sm text-text-primary">
               Keputusan Kenaikan / Kelulusan <span class="text-error">*</span>
             </span>
@@ -89,25 +100,24 @@
               <option value="lulus">Lulus</option>
               <option value="tidak_lulus">Tidak Lulus</option>
             </select>
-          </label>
-
-          <label v-if="activeReportMode === 'promotion' && form.promotionDecision === 'naik_kelas'" class="md:col-span-3 flex flex-col gap-1.5">
-            <span class="font-label text-label-sm text-text-primary">
-              Kelas Tujuan <span class="text-error">*</span>
-            </span>
-            <input
-              v-model.trim="form.targetClass"
-              type="text"
-              required
-              placeholder="Contoh: XII IPA 2"
-              class="rounded-lg border border-border bg-background font-body text-body-sm py-2 px-3"
-            />
-          </label>
+          </label> -->
 
           <label class="md:col-span-3 flex flex-col gap-1.5">
             <span class="font-label text-label-sm text-text-primary">Catatan Wali Kelas</span>
-            <textarea v-model="form.homeroomNotes" rows="3" maxlength="1000" required placeholder="Tuliskan catatan perkembangan, apresiasi, atau pembinaan siswa..." class="rounded-lg border border-border bg-background font-body text-body-sm py-2 px-3"></textarea>
+            <textarea
+              v-model="form.homeroomNotes"
+              :disabled="selectedStudentLocked"
+              rows="3"
+              maxlength="1000"
+              required
+              placeholder="Tuliskan catatan perkembangan, apresiasi, atau pembinaan siswa..."
+              class="rounded-lg border border-border bg-background font-body text-body-sm py-2 px-3 disabled:opacity-60 disabled:cursor-not-allowed"
+            ></textarea>
           </label>
+
+          <div v-if="saveError" class="md:col-span-3 px-3.5 py-2.5 rounded-lg border border-error/30 bg-red-50 text-error font-body text-body-sm">
+            {{ saveError }}
+          </div>
 
           <div class="md:col-span-3 flex justify-end">
             <button
@@ -132,17 +142,30 @@
           Memuat catatan...
         </div>
         <div v-else-if="savedNotes.length > 0" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-          <article v-for="rc in savedNotes" :key="rc.id" class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm capitalize">
-                {{ rc.semester || '-' }}
-              </span>
+          <article
+            v-for="rc in savedNotes"
+            :key="rc.id"
+            class="bg-surface border border-border rounded-xl p-gutter-md shadow-sm flex flex-col gap-2"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm capitalize">
+                  {{ rc.semester || '-' }}
+                </span>
+                <span
+                  v-if="rc.status"
+                  class="px-2 py-0.5 rounded-full font-label text-label-sm"
+                  :class="statusBadge(rc.status)"
+                >
+                  {{ formatStatus(rc.status) }}
+                </span>
+              </div>
               <span v-if="activeReportMode === 'promotion' && rc.promotionDecision" class="font-mono text-mono-sm text-success">
                 {{ formatPromotion(rc.promotionDecision) }}
               </span>
             </div>
             <h3 class="font-headline text-title-md text-text-primary">{{ rc.student?.name || '-' }}</h3>
-            <p class="font-body text-body-sm text-text-secondary">{{ rc.homeroomNotes }}</p>
+            <p class="font-body text-body-sm text-text-secondary whitespace-pre-line">{{ rc.homeroomNotes }}</p>
           </article>
         </div>
         <div v-else class="p-10 text-center bg-surface rounded-xl border border-dashed border-border text-body-sm text-text-secondary">
@@ -180,6 +203,7 @@ const students = ref([])
 const reportCards = ref([])
 const loading = ref(true)
 const saving = ref(false)
+const saveError = ref('')
 
 const form = reactive({
   studentId: '',
@@ -188,23 +212,71 @@ const form = reactive({
   targetClass: '',
 })
 
+function findReportCardFor(studentId, sem = semester.value) {
+  if (!studentId) return null
+  return (
+    reportCards.value.find(
+      (rc) =>
+        String(rc.student?.id || rc.studentId) === String(studentId) &&
+        (!rc.semester || String(rc.semester).toLowerCase() === String(sem).toLowerCase())
+    ) || null
+  )
+}
+
+const selectedReportCard = computed(() => findReportCardFor(form.studentId, semester.value))
+
+const selectedStudentLocked = computed(() => {
+  const st = selectedReportCard.value?.status
+  return st === 'forwarded_to_tu' || st === 'published'
+})
+
+function studentStatusSuffix(studentId) {
+  const rc = findReportCardFor(studentId, semester.value)
+  if (!rc?.status) return ''
+  if (rc.status === 'published') return ' — Terkunci (Diterbitkan)'
+  if (rc.status === 'forwarded_to_tu') return ' — Terkunci (Diteruskan ke TU)'
+  return ' — Divalidasi'
+}
+
 const canSubmit = computed(() => {
-  if (saving.value || !form.studentId || !form.homeroomNotes.trim()) return false
-  if (activeReportMode.value === 'promotion') {
-    if (!form.promotionDecision) return false
-    if (form.promotionDecision === 'naik_kelas' && !form.targetClass.trim()) return false
-  }
-  return true
+  return (
+    !saving.value &&
+    !selectedStudentLocked.value &&
+    Boolean(form.studentId) &&
+    Boolean(form.homeroomNotes.trim())
+  )
 })
 
 const savedNotes = computed(() =>
   reportCards.value.filter((r) => !!(r.homeroomNotes && r.homeroomNotes.trim()))
 )
 
+function formatStatus(st) {
+  if (st === 'published') return 'Diterbitkan'
+  if (st === 'forwarded_to_tu') return 'Diteruskan ke TU'
+  if (st === 'validated') return 'Divalidasi'
+  return st || '-'
+}
+
+function statusBadge(st) {
+  if (st === 'published') return 'bg-success-soft text-on-success-soft'
+  if (st === 'forwarded_to_tu') return 'bg-warning-soft text-on-warning-soft'
+  return 'bg-surface-subtle text-on-surface-subtle'
+}
+
 function formatPromotion(d) {
   const map = { naik_kelas: 'Naik Kelas', tinggal_kelas: 'Tinggal Kelas', lulus: 'Lulus', tidak_lulus: 'Tidak Lulus' }
   return map[d] || d
 }
+
+watch(
+  [() => form.studentId, semester],
+  () => {
+    saveError.value = ''
+    const rc = selectedReportCard.value
+    form.homeroomNotes = rc?.homeroomNotes || ''
+  }
+)
 
 async function syncActiveMode() {
   conflictMessage.value = ''
@@ -218,7 +290,6 @@ async function syncActiveMode() {
     }
     modeMessage.value = data?.message || ''
   } catch {
-    // Fallback to settings.raporMode or local cache when /mode is unavailable/offline
     try {
       const setRes = await getReportCardSettings()
       const setData = setRes?.data || setRes
@@ -249,6 +320,9 @@ async function loadData(classId) {
       getTeacherClassStudents(classId),
       getReportCards({ classId, limit: 100 }),
     ])
+    if (rcRes.status === 'fulfilled') {
+      reportCards.value = Array.isArray(rcRes.value) ? rcRes.value : rcRes.value?.data || []
+    }
     if (stRes.status === 'fulfilled') {
       const list = Array.isArray(stRes.value) ? stRes.value : stRes.value?.data || []
       students.value = list.map((s) => ({
@@ -256,10 +330,13 @@ async function loadData(classId) {
         nisn: s.nisn || s.student?.nisn || '-',
         name: s.name || s.student?.name || '-',
       }))
-      if (students.value.length > 0 && !form.studentId) form.studentId = students.value[0].id
-    }
-    if (rcRes.status === 'fulfilled') {
-      reportCards.value = Array.isArray(rcRes.value) ? rcRes.value : rcRes.value?.data || []
+      if (students.value.length > 0 && !form.studentId) {
+        const firstUnlocked = students.value.find((s) => {
+          const rc = findReportCardFor(s.id, semester.value)
+          return rc?.status !== 'forwarded_to_tu' && rc?.status !== 'published'
+        })
+        form.studentId = (firstUnlocked || students.value[0]).id
+      }
     }
   } finally {
     loading.value = false
@@ -270,6 +347,7 @@ async function saveNote() {
   if (!canSubmit.value || !homeroomClass.value?.id) return
   saving.value = true
   conflictMessage.value = ''
+  saveError.value = ''
   try {
     const noteItem = {
       studentId: form.studentId,
@@ -277,9 +355,6 @@ async function saveNote() {
     }
     if (activeReportMode.value === 'promotion' && form.promotionDecision) {
       noteItem.promotionDecision = form.promotionDecision
-      if (form.promotionDecision === 'naik_kelas' && form.targetClass.trim()) {
-        noteItem.promotionTargetClass = form.targetClass.trim()
-      }
     }
 
     await validateHomeroomReportCards({
@@ -288,17 +363,17 @@ async function saveNote() {
       semester: semester.value,
       studentNotes: [noteItem],
     })
-    form.homeroomNotes = ''
-    form.targetClass = ''
     ui.showToast('Catatan wali kelas berhasil disimpan ke E-Rapor.')
     await loadData(homeroomClass.value.id)
   } catch (err) {
+    const msg = err?.message || 'Gagal menyimpan catatan wali kelas.'
+    saveError.value = msg
     if (err?.status === 409 || err?.status === 422) {
-      conflictMessage.value = err.message || 'Mode rapor telah diubah oleh TU. Mode aktif sedang dimuat ulang.'
+      conflictMessage.value = msg
       await syncActiveMode()
     }
-    ui.showToast(err.message || 'Gagal menyimpan catatan wali kelas.')
-  } finally {
+    ui.showToast(msg)
+    } finally {
     saving.value = false
   }
 }

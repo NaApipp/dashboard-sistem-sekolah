@@ -24,9 +24,9 @@
             </button>
           </div>
           <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <SchoolLogoBadge :school-name="schoolName">
               <Layers class="w-5 h-5" aria-hidden="true" />
-            </div>
+            </SchoolLogoBadge>
             <div class="min-w-0 flex flex-col">
               <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS</span>
               <span class="font-body text-label-sm text-accent truncate">{{ schoolName }}</span>
@@ -125,6 +125,10 @@
             <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-subtle text-on-surface-subtle border border-border font-label text-label-sm">
               <Eye class="w-3 h-3" aria-hidden="true" /> Monitoring
             </span>
+            <NotificationBell
+              title="Notifikasi Kepsek"
+              fallback-path="/kepsek/pengumuman"
+            />
           </div>
         </div>
       </header>
@@ -142,6 +146,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { tenantPath } from '../router/tenant'
 import { getPrincipalDashboardSummary } from '../services/api/kepsek'
+import NotificationBell from '../components/NotificationBell.vue'
+import SchoolLogoBadge from '../components/SchoolLogoBadge.vue'
 import {
   LayoutDashboard,
   FileCheck2,

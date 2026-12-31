@@ -1,6 +1,5 @@
 <template>
   <div class="bg-background text-text-primary font-body antialiased min-h-screen flex flex-col justify-center p-4 lg:p-6">
-    <!-- Toast Notification -->
     <div v-if="toast.show" class="fixed top-6 right-6 z-50 flex items-center gap-3 bg-secondary text-on-secondary px-4 py-3 rounded-lg shadow-lg border border-slate-700 max-w-md transition-all duration-150">
       <div class="w-8 h-8 rounded-full bg-success-soft text-on-success-soft flex items-center justify-center shrink-0">
         ✓
@@ -14,16 +13,9 @@
       </button>
     </div>
 
-    <!-- Main macOS Application Window -->
     <main class="w-full max-w-6xl mx-auto bg-surface rounded-2xl border border-border shadow-xl overflow-hidden">
-      <!-- macOS Window Chrome -->
       <header class="bg-surface-subtle border-b border-border px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
-          <div class="flex items-center gap-2" aria-hidden="true">
-            <span class="w-3 h-3 rounded-full bg-macos-close inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-macos-minimize inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-macos-maximize inline-block"></span>
-          </div>
           <div class="h-4 w-px bg-border-strong hidden sm:block"></div>
           <div class="flex items-center gap-2">
             <span class="text-label-md font-semibold text-text-primary">SIMS</span>
@@ -31,7 +23,6 @@
           </div>
         </div>
 
-        <!-- Flow Switcher Tabs -->
         <nav class="flex flex-wrap items-center gap-1 bg-surface p-1 rounded-lg border border-border" aria-label="Alur Autentikasi">
           <router-link :to="tenantPath('/auth/login')" class="px-3 py-1.5 rounded-md text-label-sm transition-colors bg-primary text-on-primary">
             Masuk Akun
@@ -42,12 +33,9 @@
         </nav>
       </header>
 
-      <!-- Split Content Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
-        <!-- Left Dark Navy Brand & Role Context Panel -->
+=      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
         <aside class="lg:col-span-5 bg-secondary text-on-secondary p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
           <div class="space-y-6">
-            <!-- Brand Header -->
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0 font-bold">
                 🎓
@@ -58,7 +46,6 @@
               </div>
             </div>
 
-            <!-- Identitas Layanan -->
             <div class="space-y-2 pt-2">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm bg-slate-800 text-accent border border-slate-700">
                 <span>🛡️ Platform Terpadu</span>
@@ -69,14 +56,12 @@
             </div>
           </div>
 
-          <!-- Footer Info -->
           <div class="pt-6 mt-6 border-t border-slate-800 flex items-center justify-between text-body-sm text-slate-300">
             <span class="font-mono text-mono-sm">SIMS v2.4.0</span>
             <span>TA 2025/2026 • Semester Genap</span>
           </div>
         </aside>
 
-        <!-- Right Interactive Auth Form Panel -->
         <section class="lg:col-span-7 bg-surface p-6 lg:p-8 flex flex-col justify-center">
           <div class="space-y-6 max-w-xl w-full mx-auto">
             <div class="space-y-1">
@@ -84,9 +69,7 @@
               <p class="text-body-sm text-on-surface-subtle">Masukkan NIP, NISN, atau email beserta password akun Anda untuk masuk ke dashboard.</p>
             </div>
 
-            <!-- Login Form -->
             <form @submit.prevent="handleLoginSubmit" class="space-y-4" novalidate>
-              <!-- Error Alert -->
               <div v-if="errorMessage" class="flex items-start gap-2.5 p-3 rounded-lg bg-red-50 border border-red-200 text-error text-body-sm">
                 <span>⚠️</span>
                 <span>{{ errorMessage }}</span>
@@ -131,7 +114,6 @@
               </div>
 
               <div class="flex items-center justify-between pt-1">
-                <!-- Checkbox Ingat Sesi Dihapus Sesuai Kebijakan SessionStorage -->
               </div>
 
               <button

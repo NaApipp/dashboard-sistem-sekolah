@@ -27,9 +27,9 @@
             </button>
           </div>
           <div class="flex items-center gap-2">
-            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+            <SchoolLogoBadge :school-name="schoolName">
               <Layers class="w-5 h-5" aria-hidden="true" />
-            </div>
+            </SchoolLogoBadge>
             <div class="min-w-0 flex flex-col">
               <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS</span>
               <span class="font-body text-label-sm text-accent truncate">{{ schoolName }}</span>
@@ -336,6 +336,10 @@
                 <option v-if="tahunAjaranList.length === 0" selected>{{ activeTahunAjaran }}</option>
               </select>
             </div>
+            <NotificationBell
+              title="Notifikasi Admin TU"
+              fallback-path="/sekolah/pengumuman"
+            />
             <router-link
               :to="tenantPath('/sekolah/pengumuman')"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-on-primary font-label text-label-sm shadow-sm hover:bg-primary/90 transition-colors"
@@ -360,6 +364,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { tenantPath } from '../router/tenant'
 import { getTahunAjaranList } from '../services/api/tahunAjaran'
+import NotificationBell from '../components/NotificationBell.vue'
+import SchoolLogoBadge from '../components/SchoolLogoBadge.vue'
 import {
   LayoutDashboard,
   Users,

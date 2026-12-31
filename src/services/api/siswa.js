@@ -61,3 +61,20 @@ export async function updateSiswa(id, data) {
 export async function deleteSiswa(id) {
   return await http(`/students/${id}`, { method: 'DELETE' })
 }
+
+export async function uploadStudentPhoto(id, file, method = 'POST') {
+  const formData = new FormData()
+  formData.append('pasFoto', file)
+  return await http(`/students/${id}/photo`, {
+    method,
+    body: formData,
+  })
+}
+
+export async function replaceStudentPhoto(id, file) {
+  return await uploadStudentPhoto(id, file, 'PUT')
+}
+
+export async function patchStudentPhoto(id, file) {
+  return await uploadStudentPhoto(id, file, 'PATCH')
+}

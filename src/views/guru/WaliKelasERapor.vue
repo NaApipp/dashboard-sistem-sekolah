@@ -21,7 +21,8 @@
         </router-link>
         <button
           type="button"
-          :disabled="busy || (activeReportMode === 'promotion' && !allDecisionsComplete)"
+          :disabled="busy || !hasValidatedCards || (activeReportMode === 'promotion' && !allDecisionsComplete)"
+          :title="!hasValidatedCards ? 'Semua E-Rapor sudah diteruskan ke TU atau diterbitkan' : (activeReportMode === 'promotion' && !allDecisionsComplete ? `Lengkapi keputusan kenaikan (${completeDecisionCount}/${unlockedCards.length} siswa siap diteruskan)` : 'Teruskan E-Rapor kelas ke Admin TU')"
           @click="forwardToTu"
           class="px-4 py-2 rounded-lg bg-primary hover:bg-blue-700 text-on-primary font-label text-label-sm cursor-pointer inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
@@ -110,7 +111,7 @@
             <h2 class="font-headline text-title-lg text-text-primary">Daftar E-Rapor {{ homeroomClass?.name }}</h2>
             <p class="font-body text-body-sm text-text-secondary">
               <template v-if="activeReportMode === 'promotion'">
-                Keputusan lengkap: <strong>{{ completeDecisionCount }} / {{ reportCards.length }}</strong> siswa — wajib lengkap sebelum Validasi &amp; Teruskan ke TU.
+                Keputusan lengkap: <strong>{{ completeDecisionCount }} / {{ unlockedCards.length }}</strong> siswa siap diteruskan — klik <strong>Simpan</strong> per siswa, lalu <strong>Teruskan ke TU</strong>.
               </template>
               <template v-else>
                 Fokus pada kelengkapan nilai mapel, catatan wali, dan rekap ketidakhadiran.
@@ -179,8 +180,9 @@
                     <template v-if="activeReportMode === 'promotion' && getDraft(rc)">
                       <select
                         v-model="getDraft(rc).promotionDecision"
+                        :disabled="isCardLocked(rc)"
                         :aria-label="`Status kenaikan ${rc.student?.name || 'siswa'}`"
-                        class="rounded-lg border border-border bg-surface font-label text-label-sm text-text-primary py-1 pl-2.5 pr-7"
+                        class="rounded-lg border border-border bg-surface font-label text-label-sm text-text-primary py-1 pl-2.5 pr-7 disabled:opacity-60 disabled:cursor-not-allowed"
                       >
                         <option value="">— Pilih —</option>
                         <option value="naik_kelas">Naik Kelas</option>
@@ -191,9 +193,10 @@
                       <input
                         v-if="getDraft(rc).promotionDecision === 'naik_kelas'"
                         v-model.trim="getDraft(rc).targetClass"
+                        :disabled="isCardLocked(rc)"
                         type="text"
                         placeholder="Kelas tujuan"
-                        class="w-28 rounded-lg border border-border bg-background font-body text-label-sm py-1 px-2"
+                        class="w-28 rounded-lg border border-border bg-background font-body text-label-sm py-1 px-2 disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </template>
                     <button
@@ -203,13 +206,21 @@
                     >
                       Detail
                     </button>
+                    <span
+                      v-if="isCardLocked(rc)"
+                      class="px-2.5 py-1 rounded-md bg-surface-subtle font-label text-label-sm text-text-muted"
+                      title="E-Rapor sudah diteruskan ke TU atau diterbitkan"
+                    >
+                      Terkunci
+                    </span>
                     <button
+                      v-else
                       type="button"
                       :disabled="busy"
-                      @click="printSingle(rc)"
+                      @click="saveSingle(rc)"
                       class="px-2.5 py-1 rounded-md border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-primary cursor-pointer disabled:opacity-50"
                     >
-                      Cetak
+                      Simpan
                     </button>
                   </div>
                 </td>
@@ -442,13 +453,14 @@
             Tutup
           </button>
           <button
+            v-if="!isCardLocked(detailItem)"
             type="button"
             :disabled="busy"
-            @click="printSingle(detailItem)"
+            @click="saveSingle(detailItem)"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-primary text-primary hover:bg-primary-soft font-label text-label-md cursor-pointer disabled:opacity-50"
           >
-            <Printer class="w-4 h-4" aria-hidden="true" />
-            <span>Cetak &amp; Terbit</span>
+            <Save class="w-4 h-4" aria-hidden="true" />
+            <span>Simpan</span>
           </button>
           <button
             type="button"
@@ -466,7 +478,7 @@
 
 <script setup>
 import { ref, reactive, computed, inject, watch, onMounted } from 'vue'
-import { Printer, Send, UserCheck, X } from 'lucide-vue-next'
+import { Printer, Save, Send, UserCheck, X } from 'lucide-vue-next'
 import { useAuthStore } from '../../stores/auth'
 import { tenantPath } from '../../router/tenant'
 import {
@@ -474,8 +486,8 @@ import {
   getReportCardById,
   getReportCardMode,
   getReportCardSettings,
+  validateHomeroomReportCards,
   forwardHomeroomReportCardsToTu,
-  printReportCard,
   readCachedReportMode,
   writeCachedReportMode,
   normalizeReportMode,
@@ -537,20 +549,25 @@ function getDraft(rc) {
   return decisionDrafts[sid]
 }
 
+function isCardLocked(rc) {
+  return rc?.status === 'forwarded_to_tu' || rc?.status === 'published'
+}
+
+const unlockedCards = computed(() => reportCards.value.filter((rc) => !isCardLocked(rc)))
+const hasValidatedCards = computed(() => statusCounts.value.validated > 0)
+
 const completeDecisionCount = computed(() => {
-  return reportCards.value.filter((rc) => {
+  return unlockedCards.value.filter((rc) => {
     const sid = rc.student?.id || rc.studentId
     const draft = decisionDrafts[sid]
-    if (!draft?.promotionDecision) return false
-    if (draft.promotionDecision === 'naik_kelas' && !draft.targetClass?.trim()) return false
-    return true
+    return Boolean(draft?.promotionDecision)
   }).length
 })
 
 const allDecisionsComplete = computed(() => {
   if (activeReportMode.value !== 'promotion') return true
-  if (reportCards.value.length === 0) return true
-  return completeDecisionCount.value === reportCards.value.length
+  if (unlockedCards.value.length === 0) return true
+  return completeDecisionCount.value === unlockedCards.value.length
 })
 
 function formatScore(v) {
@@ -727,21 +744,36 @@ async function forwardToTu() {
   }
 }
 
-async function printSingle(rc) {
+async function saveSingle(rc) {
+  if (isCardLocked(rc)) {
+    ui.showToast('E-Rapor siswa ini sudah diteruskan ke TU atau diterbitkan sehingga tidak dapat diubah.')
+    return
+  }
+  const sid = rc.student?.id || rc.studentId
+  const draft = sid ? decisionDrafts[sid] : null
+  if (activeReportMode.value === 'promotion' && !draft?.promotionDecision) {
+    ui.showToast('Pilih keputusan kenaikan/kelulusan terlebih dahulu sebelum menyimpan.')
+    return
+  }
+
   busy.value = true
+  conflictMessage.value = ''
   try {
-    await printReportCard(rc.id, {
-      raporMode: activeReportMode.value || settings.raporMode || 'semester',
-      endorsementPlace: settings.endorsementPlace || undefined,
-      endorsementDate: settings.endorsementDate || undefined,
-      principalTitle: settings.principalTitle || undefined,
-      principalName: settings.principalName || undefined,
-      principalNip: settings.principalNip || undefined,
+    const noteEntry = { studentId: sid }
+    if (rc.homeroomNotes) noteEntry.homeroomNotes = rc.homeroomNotes
+    if (draft?.promotionDecision) noteEntry.promotionDecision = draft.promotionDecision
+
+    await validateHomeroomReportCards({
+      classId: homeroomClass.value.id,
+      academicYearId: ctx.activeAcademicYear.value?.id || undefined,
+      semester: semester.value,
+      studentNotes: [noteEntry],
     })
-    ui.showToast(`E-Rapor ${rc.student?.name || ''} dicetak & diterbitkan ke siswa.`)
+
+    ui.showToast(`Perubahan E-Rapor ${rc.student?.name || ''} berhasil disimpan. Setelah semua lengkap, klik "Teruskan ke TU".`)
     await loadData()
   } catch (err) {
-    await handleConflict(err, 'Gagal mencetak E-Rapor siswa.')
+    await handleConflict(err, 'Gagal menyimpan E-Rapor siswa.')
   } finally {
     busy.value = false
   }

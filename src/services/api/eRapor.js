@@ -38,8 +38,21 @@ function toQueryString(params = {}) {
   return qs ? `?${qs}` : ''
 }
 
-export function getReportCardMode() {
-  return http('/report-cards/mode')
+export async function getReportCardMode() {
+  // Endpoint /report-cards/mode tidak tersedia di backend (tertangkap oleh /report-cards/:id -> INVALID_OBJECT_ID).
+  // Gunakan /report-cards/settings sebagai sumber resmi field raporMode.
+  const res = await http('/report-cards/settings')
+  const data = res?.data || res || {}
+  const mode = normalizeReportMode(data.raporMode || data.reportMode || data.activeReportMode) || 'semester'
+  return {
+    success: true,
+    data: {
+      ...data,
+      raporMode: mode,
+      reportMode: mode,
+      activeReportMode: mode,
+    },
+  }
 }
 
 export function sendReportCardModeNotification(payload) {

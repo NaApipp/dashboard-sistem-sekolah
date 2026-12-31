@@ -15,9 +15,9 @@
       <div class="flex flex-col">
         <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex items-center justify-between gap-gutter-sm">
           <div class="flex items-center gap-gutter-sm min-w-0">
-            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <SchoolLogoBadge :school-name="schoolName">
               <GraduationCap class="w-5 h-5" />
-            </div>
+            </SchoolLogoBadge>
             <div class="min-w-0 flex flex-col">
               <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS Siswa</span>
               <span class="font-body text-label-sm text-accent truncate">{{ schoolName }}</span>
@@ -68,9 +68,15 @@
 
       <div class="p-gutter-md border-t border-surface/10 flex items-center justify-between gap-gutter-sm">
         <div class="flex items-center gap-gutter-sm min-w-0">
-          <span class="w-9 h-9 rounded-full bg-accent text-on-accent flex items-center justify-center font-label text-label-sm shrink-0">
-            {{ studentInitials }}
-          </span>
+          <div class="w-9 h-9 rounded-full overflow-hidden bg-accent text-on-accent flex items-center justify-center font-label text-label-sm shrink-0 border border-surface/15">
+            <img
+              v-if="studentPhoto"
+              :src="studentPhoto"
+              :alt="studentName"
+              class="w-full h-full object-cover"
+            />
+            <span v-else>{{ studentInitials }}</span>
+          </div>
           <div class="min-w-0 flex flex-col">
             <span class="font-label text-label-md text-on-secondary truncate">{{ studentName }}</span>
             <span class="font-body text-label-sm text-border-strong truncate">
@@ -117,83 +123,13 @@
               {{ academicYearLabel }}
             </span>
 
-            <!-- Notification Bell Button -->
-            <div ref="bellContainerRef" class="relative">
-              <button
-                @click="bellOpen = !bellOpen"
-                type="button"
-                aria-label="Notifikasi pengumuman"
-                :aria-expanded="bellOpen"
-                class="relative inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface text-text-primary border border-border hover:bg-surface-subtle cursor-pointer"
-              >
-                <Bell class="w-5 h-5" />
-                <span
-                  v-if="unreadCount > 0"
-                  class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-error text-on-error font-mono text-mono-sm flex items-center justify-center tabular-nums"
-                >
-                  {{ unreadCount }}
-                </span>
-              </button>
-
-              <!-- Notification Dropdown -->
-              <div
-                v-if="bellOpen"
-                class="absolute right-0 top-12 w-80 sm:w-96 bg-surface border border-border rounded-xl shadow-xl overflow-hidden z-50"
-              >
-                <div class="px-4 py-3 border-b border-border flex items-center justify-between bg-surface-subtle">
-                  <span class="font-headline text-title-md text-text-primary">Notifikasi Pengumuman</span>
-                  <button
-                    v-if="unreadCount > 0"
-                    @click="markAllRead"
-                    type="button"
-                    class="font-label text-label-sm text-primary hover:underline cursor-pointer"
-                  >
-                    Tandai Semua Dibaca
-                  </button>
-                </div>
-                <div v-if="announcements.length > 0" class="divide-y divide-border max-h-80 overflow-y-auto">
-                  <button
-                    v-for="ann in announcements.slice(0, 5)"
-                    :key="ann.id"
-                    type="button"
-                    @click="openAnnouncement(ann)"
-                    class="w-full text-left p-3.5 flex flex-col gap-1 cursor-pointer transition-colors"
-                    :class="isUnread(ann.id) ? 'bg-primary-soft/50 hover:bg-primary-soft' : 'hover:bg-surface-subtle'"
-                  >
-                    <div class="flex items-center justify-between gap-2">
-                      <span
-                        class="px-2 py-0.5 rounded-full font-label text-label-sm"
-                        :class="isUnread(ann.id) ? 'bg-primary text-on-primary' : 'bg-surface-subtle text-on-surface-subtle'"
-                      >
-                        {{ formatRoleLabel(ann.targetRoles) }}
-                      </span>
-                      <span class="flex items-center gap-1.5 font-mono text-mono-sm text-text-secondary">
-                        <span v-if="isUnread(ann.id)" class="w-2 h-2 rounded-full bg-primary"></span>
-                        {{ formatShortDate(ann.publishedAt || ann.createdAt) }}
-                      </span>
-                    </div>
-                    <p class="font-label text-label-md" :class="isUnread(ann.id) ? 'text-text-primary' : 'text-text-secondary'">
-                      {{ ann.title }}
-                    </p>
-                    <p class="font-body text-body-sm text-text-secondary line-clamp-2">
-                      {{ ann.content }}
-                    </p>
-                  </button>
-                </div>
-                <div v-else class="p-6 text-center font-body text-body-sm text-text-secondary">
-                  Belum ada pengumuman terbaru.
-                </div>
-                <div class="p-2.5 border-t border-border bg-surface-subtle text-center">
-                  <button
-                    type="button"
-                    @click="goToPengumuman"
-                    class="font-label text-label-sm text-primary hover:underline cursor-pointer"
-                  >
-                    Lihat Semua Pengumuman
-                  </button>
-                </div>
-              </div>
-            </div>
+            <!-- In-App Notifications Bell (GET /notifications) -->
+            <NotificationBell
+              title="Notifikasi Siswa"
+              fallback-path="/siswa/pengumuman"
+              footer-label="Lihat Semua Pengumuman"
+              @toast="showToast"
+            />
 
             <button
               @click="logout"
@@ -230,6 +166,8 @@ import { useAuthStore } from '../stores/auth'
 import { tenantPath } from '../router/tenant'
 import { getActiveSchoolSlug } from '../services/http'
 import { getStudentPortal, getStudentAnnouncements } from '../services/api/siswaPortal'
+import NotificationBell from '../components/NotificationBell.vue'
+import SchoolLogoBadge from '../components/SchoolLogoBadge.vue'
 import {
   GraduationCap,
   LayoutDashboard,
@@ -251,8 +189,6 @@ const router = useRouter()
 const route = useRoute()
 
 const mobileMenuOpen = ref(false)
-const bellOpen = ref(false)
-const bellContainerRef = ref(null)
 const toastMessage = ref('')
 let toastTimer = null
 
@@ -316,6 +252,32 @@ const unreadCount = computed(() => announcements.value.filter((a) => isUnread(a.
 const schoolName = computed(() => auth.schoolName || 'SIMS Sekolah')
 const studentName = computed(() => portalData.value?.profile?.name || auth.displayName || 'Siswa')
 const studentNisn = computed(() => portalData.value?.profile?.nisn || auth.user?.identifier || '')
+const studentPhotoOverride = ref('')
+const photoStorageKey = computed(() => {
+  const slug = getActiveSchoolSlug() || 'default'
+  const id = portalData.value?.profile?.id || portalData.value?.profile?._id || auth.user?.studentId || auth.user?.id || 'siswa'
+  return `sims_siswa_photo_${slug}_${id}`
+})
+
+function loadStoredPhoto() {
+  try {
+    const saved = localStorage.getItem(photoStorageKey.value)
+    if (saved) studentPhotoOverride.value = saved
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const studentPhoto = computed(() =>
+  portalData.value?.profile?.pasFoto ||
+  portalData.value?.profile?.photo ||
+  auth.user?.profile?.pasFoto ||
+  auth.user?.profile?.photo ||
+  auth.user?.pasFoto ||
+  auth.user?.photo ||
+  studentPhotoOverride.value ||
+  ''
+)
 const studentInitials = computed(() => {
   const name = studentName.value
   if (!name || name === '-') return 'SW'
@@ -411,17 +373,6 @@ function showToast(msg) {
   }, 3000)
 }
 
-function openAnnouncement(ann) {
-  markRead(ann.id)
-  bellOpen.value = false
-  router.push({ path: tenantPath('/siswa/pengumuman'), query: { id: ann.id } })
-}
-
-function goToPengumuman() {
-  bellOpen.value = false
-  router.push(tenantPath('/siswa/pengumuman'))
-}
-
 async function fetchPortalAndAnnouncements() {
   portalLoading.value = true
   portalError.value = ''
@@ -432,7 +383,19 @@ async function fetchPortalAndAnnouncements() {
     ])
 
     if (portalRes.status === 'fulfilled') {
-      portalData.value = portalRes.value?.data || portalRes.value
+      const nextPortal = portalRes.value?.data || portalRes.value
+      const serverPhoto = nextPortal?.profile?.pasFoto || nextPortal?.profile?.photo
+      if (serverPhoto) {
+        studentPhotoOverride.value = serverPhoto
+        try {
+          localStorage.setItem(photoStorageKey.value, serverPhoto)
+        } catch {
+          // ignore storage quota errors
+        }
+      } else {
+        loadStoredPhoto()
+      }
+      portalData.value = nextPortal
       loadReadIds()
     } else {
       portalError.value = portalRes.reason?.message || 'Gagal memuat data portal siswa.'
@@ -448,9 +411,22 @@ async function fetchPortalAndAnnouncements() {
   }
 }
 
-function handleClickOutside(e) {
-  if (bellOpen.value && bellContainerRef.value && !bellContainerRef.value.contains(e.target)) {
-    bellOpen.value = false
+function updateStudentPhoto(photoUrl) {
+  if (!photoUrl) return
+  studentPhotoOverride.value = photoUrl
+  try {
+    localStorage.setItem(photoStorageKey.value, photoUrl)
+  } catch {
+    // ignore storage quota errors
+  }
+  if (portalData.value?.profile) {
+    portalData.value = {
+      ...portalData.value,
+      profile: {
+        ...portalData.value.profile,
+        pasFoto: photoUrl,
+      },
+    }
   }
 }
 
@@ -459,21 +435,22 @@ provide('siswaContext', {
   portalLoading,
   portalError,
   announcements,
+  studentPhoto,
   isUnread,
   markRead,
   markAllRead,
+  updateStudentPhoto,
   refreshPortal: fetchPortalAndAnnouncements,
   showToast,
 })
 
 onMounted(() => {
   loadReadIds()
-  document.addEventListener('click', handleClickOutside)
+  loadStoredPhoto()
   fetchPortalAndAnnouncements()
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleClickOutside)
   clearTimeout(toastTimer)
 })
 
