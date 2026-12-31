@@ -2,14 +2,14 @@
   <div class="min-h-screen flex bg-background">
     <div
       v-if="mobileMenuOpen"
-      class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden"
+      class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden print:hidden"
       @click="mobileMenuOpen = false"
     ></div>
 
     <!-- Unified Sidebar: Admin Sekolah / TU -->
     <aside
       aria-label="Navigasi Admin Sekolah / TU"
-      class="fixed inset-y-0 left-0 z-50 w-64 h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0 lg:sticky lg:top-0"
+      class="fixed inset-y-0 left-0 z-50 w-64 h-screen bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 transition-transform duration-150 ease-out shrink-0 lg:sticky lg:top-0 print:hidden"
       :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
     >
       <div class="flex flex-col min-h-0 flex-1">
@@ -27,9 +27,18 @@
             </button>
           </div>
           <div class="flex items-center gap-2">
-            <SchoolLogoBadge :school-name="schoolName">
-              <Layers class="w-5 h-5" aria-hidden="true" />
-            </SchoolLogoBadge>
+            <div
+              class="w-9 h-9 rounded-md flex items-center justify-center shrink-0 shadow-sm overflow-hidden"
+              :class="schoolLogo ? 'bg-surface border border-surface/20' : 'bg-primary text-on-primary'"
+            >
+              <img
+                v-if="schoolLogo"
+                :src="schoolLogo"
+                :alt="`Logo ${schoolName}`"
+                class="w-full h-full object-contain p-0.5"
+              />
+              <Layers v-else class="w-5 h-5" aria-hidden="true" />
+            </div>
             <div class="min-w-0 flex flex-col">
               <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS</span>
               <span class="font-body text-label-sm text-accent truncate">{{ schoolName }}</span>
@@ -215,6 +224,15 @@
               <span class="font-label text-label-md">Laporan</span>
             </router-link>
             <router-link
+              :to="tenantPath('/sekolah/arsip')"
+              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
+              :class="isActive('/sekolah/arsip') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
+              @click="mobileMenuOpen = false"
+            >
+              <Archive class="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span class="font-label text-label-md">Arsip Dokumen</span>
+            </router-link>
+            <router-link
               :to="tenantPath('/sekolah/pengumuman')"
               class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
               :class="isActive('/sekolah/pengumuman') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
@@ -246,15 +264,6 @@
               <span class="font-label text-label-md">Pengguna &amp; Akses</span>
             </router-link>
             <router-link
-              :to="tenantPath('/sekolah/pengaturan-sekolah')"
-              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
-              :class="isActive('/sekolah/pengaturan-sekolah') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
-              @click="mobileMenuOpen = false"
-            >
-              <Settings class="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span class="font-label text-label-md">Pengaturan Sekolah</span>
-            </router-link>
-            <router-link
               :to="tenantPath('/sekolah/invois')"
               class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
               :class="isActive('/sekolah/invois') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
@@ -262,15 +271,6 @@
             >
               <Receipt class="w-4 h-4 shrink-0" aria-hidden="true" />
               <span class="font-label text-label-md">Invois &amp; Pengeluaran</span>
-            </router-link>
-            <router-link
-              :to="tenantPath('/sekolah/pusat-bantuan')"
-              class="flex items-center gap-2 px-2.5 py-1.5 rounded-md transition-colors"
-              :class="isActive('/sekolah/pusat-bantuan') ? 'bg-primary text-on-primary' : 'text-border-strong hover:bg-surface/10 hover:text-on-secondary'"
-              @click="mobileMenuOpen = false"
-            >
-              <HelpCircle class="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span class="font-label text-label-md">Bantuan</span>
             </router-link>
             <router-link
               :to="tenantPath('/sekolah/akun')"
@@ -308,7 +308,7 @@
     <!-- Main Content Area -->
     <div class="flex-1 min-w-0 flex flex-col">
       <!-- Sticky Topbar -->
-      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-4 md:px-6 py-3">
+      <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-4 md:px-6 py-3 print:hidden">
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-4 min-w-0">
             <button
@@ -336,10 +336,6 @@
                 <option v-if="tahunAjaranList.length === 0" selected>{{ activeTahunAjaran }}</option>
               </select>
             </div>
-            <NotificationBell
-              title="Notifikasi Admin TU"
-              fallback-path="/sekolah/pengumuman"
-            />
             <router-link
               :to="tenantPath('/sekolah/pengumuman')"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-on-primary font-label text-label-sm shadow-sm hover:bg-primary/90 transition-colors"
@@ -351,7 +347,7 @@
         </div>
       </header>
 
-      <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto flex flex-col gap-6 print:p-0 print:max-w-none">
         <router-view />
       </main>
     </div>
@@ -364,8 +360,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { tenantPath } from '../router/tenant'
 import { getTahunAjaranList } from '../services/api/tahunAjaran'
-import NotificationBell from '../components/NotificationBell.vue'
-import SchoolLogoBadge from '../components/SchoolLogoBadge.vue'
+import { http } from '../services/http'
 import {
   LayoutDashboard,
   Users,
@@ -390,6 +385,7 @@ import {
   UserCheck,
   KeyRound,
   Award,
+  Archive,
   CalendarCheck,
   BookOpen,
   BarChart3,
@@ -406,10 +402,32 @@ const authStore = useAuthStore()
 const mobileMenuOpen = ref(false)
 
 const schoolName = computed(() => authStore.schoolName)
+const schoolLogo = ref('')
 const tahunAjaranList = ref([])
 const activeTahunAjaran = ref('TA -')
 
+function updateFavicon(logoUrl) {
+  if (!logoUrl) return
+  let link = document.querySelector("link[rel~='icon']")
+  if (!link) {
+    link = document.createElement('link')
+    link.rel = 'icon'
+    document.head.appendChild(link)
+  }
+  link.href = logoUrl
+}
+
 onMounted(async () => {
+  try {
+    const profile = await http('/school-profile')
+    if (profile?.logo_sekolah) {
+      schoolLogo.value = profile.logo_sekolah
+      updateFavicon(profile.logo_sekolah)
+    }
+  } catch {
+    schoolLogo.value = ''
+  }
+
   try {
     const tRes = await getTahunAjaranList({ limit: 10 })
     const items = Array.isArray(tRes) ? tRes : (tRes?.data || [])
@@ -441,12 +459,11 @@ const navItems = [
   { name: 'Penilaian', path: '/sekolah/monitoring-penilaian' },
   { name: 'Rapor & Leger', path: '/sekolah/rapor-leger' },
   { name: 'Laporan', path: '/sekolah/pusat-laporan' },
+  { name: 'Arsip Dokumen', path: '/sekolah/arsip' },
   { name: 'Pengumuman', path: '/sekolah/pengumuman' },
   { name: 'Riwayat Pengumuman', path: '/sekolah/pengumuman', hash: '#riwayat' },
   { name: 'Pengguna & Akses', path: '/sekolah/kelola-akun' },
-  { name: 'Pengaturan Sekolah', path: '/sekolah/pengaturan-sekolah' },
   { name: 'Invois & Pengeluaran', path: '/sekolah/invois' },
-  { name: 'Bantuan', path: '/sekolah/pusat-bantuan' },
   { name: 'Profil Saya', path: '/sekolah/akun' },
 ]
 

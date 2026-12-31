@@ -72,7 +72,12 @@ const routes = [
     path: '/:schoolSlug/sekolah',
     component: () => import('../layouts/SekolahLayout.vue'),
     meta: { requiresAuth: true, allowedRoles: ['admin', 'admin_sekolah'] },
+    redirect: (to) => {
+      const slug = to.params.schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
+      return { path: `/${slug}/sekolah/dasbor`, replace: true }
+    },
     children: [
+      { path: '', redirect: { name: 'AdminSekolahDashboard' } },
       { path: 'dasbor', name: 'AdminSekolahDashboard', component: () => import('../views/sekolah/SekolahDashboardHome.vue') },
       { path: 'siswa', name: 'SekolahSiswa', component: () => import('../views/sekolah/SekolahDataSiswa.vue') },
       { path: 'siswa/tambah', name: 'SekolahTambahSiswa', component: () => import('../views/sekolah/SekolahTambahSiswa.vue') },
@@ -84,19 +89,25 @@ const routes = [
       { path: 'jadwal', name: 'SekolahJadwal', component: () => import('../views/sekolah/SekolahPenjadwalan.vue') },
       { path: 'jadwal-konfigurasi', name: 'SekolahJadwalKonfigurasi', component: () => import('../views/sekolah/SekolahJadwalKonfigurasi.vue') },
       { path: 'pengumuman', name: 'SekolahPengumuman', component: () => import('../views/sekolah/SekolahPengumuman.vue') },
-      { path: 'akun', name: 'SekolahAkun', component: () => import('../views/sekolah/SekolahKelolaAkun.vue') },
+      { path: 'akun', name: 'SekolahProfilAkun', component: () => import('../views/sekolah/SekolahKelolaAkun.vue') },
       { path: 'invois', name: 'SekolahInvois', component: () => import('../views/sekolah/SekolahInvois.vue') },
       { path: 'atur-wali-kelas', name: 'SekolahAturWaliKelas', component: () => import('../views/admin/AturWaliKelas.vue') },
       { path: 'kelola-akun', name: 'SekolahKelolaAkun', component: () => import('../views/admin/KelolaAkun.vue') },
       { path: 'impor-excel', name: 'SekolahImporExcel', component: () => import('../views/sekolah/SekolahImporExcel.vue') },
       { path: 'kenaikan-kelas', name: 'SekolahKenaikanKelas', component: () => import('../views/sekolah/SekolahKenaikanKelas.vue') },
       { path: 'mutasi-siswa', name: 'SekolahMutasiSiswa', component: () => import('../views/sekolah/SekolahMutasiSiswa.vue') },
+      {
+        path: 'alumni',
+        redirect: (to) => {
+          const slug = to.params.schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
+          return { path: `/${slug}/sekolah/rapor-leger`, query: { mode: 'alumni' }, replace: true }
+        },
+      },
+      { path: 'arsip', name: 'SekolahArsip', component: () => import('../views/sekolah/SekolahArsipView.vue') },
       { path: 'rekap-absensi', name: 'SekolahRekapAbsensi', component: () => import('../views/sekolah/SekolahRekapAbsensi.vue') },
       { path: 'monitoring-penilaian', name: 'SekolahMonitoringPenilaian', component: () => import('../views/sekolah/SekolahMonitoringPenilaian.vue') },
-      { path: 'rapor-leger', name: 'SekolahRaporLeger', component: () => import('../views/sekolah/SekolahRaporLeger.vue') },
+      { path: 'rapor-leger', name: 'SekolahRaporLeger', component: () => import('../views/sekolah/RaporDigitalLegerView.vue') },
       { path: 'pusat-laporan', name: 'SekolahPusatLaporan', component: () => import('../views/sekolah/SekolahPusatLaporan.vue') },
-      { path: 'pengaturan-sekolah', name: 'SekolahPengaturanSekolah', component: () => import('../views/sekolah/SekolahPengaturanSekolah.vue') },
-      { path: 'pusat-bantuan', name: 'SekolahPusatBantuan', component: () => import('../views/sekolah/SekolahPusatBantuan.vue') },
     ],
   },
   {
@@ -134,8 +145,15 @@ const routes = [
       { path: 'nilai', name: 'GuruNilai', component: () => import('../views/guru/GuruInputNilaiMapel.vue') },
       { path: 'jurnal', name: 'GuruJurnal', component: () => import('../views/guru/GuruJurnal.vue') },
       { path: 'pengumuman', name: 'GuruPengumuman', component: () => import('../views/guru/GuruPengumuman.vue') },
+      { path: 'buat-pengumuman', name: 'SimsDashboardGuruMobile', component: () => import('../views/guru/SimsDashboardGuruMobile.vue') },
+      { path: 'walikelas', name: 'SimsWaliKelasRingkasanDataSiswa', component: () => import('../views/guru/SimsWaliKelasRingkasanDataSiswa.vue') },
+      { path: 'ringkasan-kelas', name: 'RingkasanKelas', component: () => import('../views/guru/SimsWaliKelasRingkasanDataSiswa.vue') },
+      { path: 'rekap-absensi', name: 'SimsWaliKelasInputRekapAbsensi', component: () => import('../views/guru/SimsWaliKelasInputRekapAbsensi.vue') },
+      { path: 'rekap-nilai', name: 'SimsWaliKelasInputNilaiLeger', component: () => import('../views/guru/SimsWaliKelasInputNilaiLeger.vue') },
+      { path: 'rapor-siswa', name: 'SimsWaliKelasRaporCatatanSiswa', component: () => import('../views/guru/SimsWaliKelasRaporCatatanSiswa.vue') },
+      { path: 'catatan-siswa', name: 'SimsWaliKelasInputCatatanBimbingan', component: () => import('../views/guru/SimsWaliKelasInputCatatanBimbingan.vue') },
+      { path: 'pengumuman-kelas', name: 'SimsWaliKelasPengumumanKelas', component: () => import('../views/guru/SimsWaliKelasPengumumanKelas.vue') },
       { path: 'profil', name: 'GuruProfil', component: () => import('../views/guru/GuruProfil.vue') },
-      { path: 'walikelas', name: 'WaliKelasRingkasan', component: () => import('../views/guru/WaliKelasRingkasan.vue') },
       { path: 'walikelas/absensi', name: 'WaliKelasAbsensi', component: () => import('../views/guru/WaliKelasAbsensi.vue') },
       { path: 'walikelas/leger', name: 'WaliKelasLeger', component: () => import('../views/guru/WaliKelasLeger.vue') },
       { path: 'walikelas/catatan', name: 'WaliKelasCatatan', component: () => import('../views/guru/WaliKelasCatatan.vue') },
@@ -183,6 +201,13 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash) {
+      return { el: to.hash, behavior: 'smooth' }
+    }
+    return { top: 0 }
+  },
 })
 
 const validatedSlugs = new Set()
@@ -198,7 +223,7 @@ async function validateSchoolSlug(schoolSlug) {
       const response = await fetch(`${baseUrl}/api/v1/${schoolSlug}/public/schedule?limit=1`)
       if (response.status === 404) {
         const errData = await response.json().catch(() => ({}))
-        if (errData?.error?.code === 'TENANT_NOT_FOUND' || response.status === 404) {
+        if (errData?.error?.code === 'TENANT_NOT_FOUND') {
           return 'not_found'
         }
       }
@@ -231,7 +256,7 @@ router.beforeEach(async (to) => {
     const isKnownPath = knownPrefixes.some((p) => to.path.startsWith(p))
 
     if (savedSlug && isKnownPath) {
-      return { path: `/${savedSlug}${to.path}`, query: to.query, replace: true }
+      return { path: `/${savedSlug}${to.path}`, query: to.query, hash: to.hash, replace: true }
     }
     if (to.path === '/' || to.path === '') {
       return { path: '/super-service/login', replace: true }
