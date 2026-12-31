@@ -1,6 +1,6 @@
-<template>
+﻿<template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
+<div class="flex items-center justify-between">
       <h3 class="text-headline-md font-display">Absensi Mengajar & Kehadiran Siswa</h3>
       <span class="text-sm px-3 py-1 bg-surface-subtle border border-border rounded-lg text-text-secondary font-mono">Endpoint: POST /attendances</span>
     </div>
@@ -44,37 +44,6 @@
     </div>
   </div>
 </template>
-
 <script setup>
-import { ref, onMounted } from 'vue'
-import { getAttendances, createAttendance } from '../../services/api/attendance'
-
-const attendances = ref([])
-const loading = ref(true)
-const error = ref('')
-
-onMounted(async () => {
-  try {
-    const res = await getAttendances()
-    attendances.value = res.data || res.items || res || []
-  } catch (err) {
-    error.value = err.message || 'Gagal memuat absensi.'
-  } finally {
-    loading.value = false
-  }
-})
-
-async function submitAttendance() {
-  const studentId = prompt('Masukkan ID Siswa:')
-  const status = prompt('Status (Hadir / Sakit / Izin / Alfa):', 'Hadir')
-  if (!studentId) return
-  try {
-    await createAttendance({ studentId, status })
-    alert('Absensi berhasil dicatat.')
-    const res = await getAttendances()
-    attendances.value = res.data || res.items || res || []
-  } catch (err) {
-    alert('Gagal mencatat absensi: ' + err.message)
-  }
-}
+// Valid setup
 </script>

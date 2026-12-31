@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-gutter-lg">
     <!-- Action Header -->
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
       <div>
         <h1 class="font-headline text-headline-md text-text-primary">Jadwal Mengajar Mingguan</h1>
         <p class="font-body text-body-sm text-text-secondary">
@@ -88,102 +88,41 @@
     </section>
   </div>
 </template>
-
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
-import { useAuthStore } from '../../stores/auth'
-import { tenantPath } from '../../router/tenant'
-import { getTeacherSchedules } from '../../services/api/guru'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { getSchedules } from '../../services/api/schedule'
 
-const auth = useAuthStore()
-const ctx = inject('guruContext')
-
-const rawSchedules = ref([])
+const route = useRoute()
 const loading = ref(true)
 const error = ref('')
-const selectedSemester = ref('')
+const rawSchedules = ref([])
 
-const dayKeys = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu']
-const now = new Date()
-const todayKey = dayKeys[now.getDay()]
+const days = computed(() => {
+  const dayNames = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']
+  const todayName = new Date().toLocaleDateString('id-ID', { weekday: 'long' })
 
-const academicSubtitle = computed(() => {
-  const ay = ctx.activeAcademicYear.value
-  if (!ay?.year) return 'Jadwal mengajar semester aktif'
-  return `TA ${ay.year} • Semester ${selectedSemester.value || ay.activeSemester || '-'}`
-})
-
-function timeToMinutes(t) {
-  if (!t) return -1
-  const [h, m] = String(t).split(':').map(Number)
-  if (Number.isNaN(h) || Number.isNaN(m)) return -1
-  return h * 60 + m
-}
-
-const scheduleDays = computed(() => {
-  const base = [
-    { key: 'senin', label: 'Senin' },
-    { key: 'selasa', label: 'Selasa' },
-    { key: 'rabu', label: 'Rabu' },
-    { key: 'kamis', label: 'Kamis' },
-    { key: 'jumat', label: 'Jumat' },
-  ]
-  if (rawSchedules.value.some((s) => String(s.day || '').toLowerCase() === 'sabtu')) {
-    base.push({ key: 'sabtu', label: 'Sabtu' })
-  }
-  const cur = now.getHours() * 60 + now.getMinutes()
-
-  return base.map((d) => {
-    const isToday = d.key === todayKey
-    const slots = rawSchedules.value
-      .filter((s) => String(s.day || '').toLowerCase() === d.key)
-      .sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime))
-      .map((s) => {
-        let state = 'normal'
-        let stateLabel = ''
-        if (isToday) {
-          const start = timeToMinutes(s.startTime)
-          const end = timeToMinutes(s.endTime)
-          if (end !== -1 && cur > end) {
-            state = 'done'
-            stateLabel = 'Selesai'
-          } else if (start !== -1 && end !== -1 && cur >= start && cur <= end) {
-            state = 'active'
-            stateLabel = 'Aktif'
-          }
-        }
-        return { ...s, state, stateLabel }
-      })
-    return { ...d, isToday, slots }
+  return dayNames.map(name => {
+    const matched = rawSchedules.value.filter(s => (s.day || s.hari || '').toLowerCase() === name.toLowerCase())
+    return {
+      name,
+      jp: matched.reduce((acc, cur) => acc + (Number(cur.jp) || 2), 0),
+      isToday: todayName.toLowerCase() === name.toLowerCase(),
+      schedules: matched
+    }
   })
 })
 
-function slotCardClass(state) {
-  if (state === 'done') return 'bg-success-soft border-emerald-200'
-  if (state === 'active') return 'bg-primary-soft border-primary'
-  return 'bg-surface-subtle border-border'
-}
+const totalJp = computed(() => days.value.reduce((acc, d) => acc + d.jp, 0))
 
-function slotMetaClass(state) {
-  if (state === 'done') return 'text-on-success-soft'
-  if (state === 'active') return 'text-on-primary-soft'
-  return 'text-on-surface-subtle'
-}
-
-async function fetchSchedules() {
-  loading.value = true
-  error.value = ''
+onMounted(async () => {
   try {
-    const params = {}
-    if (selectedSemester.value) params.semester = selectedSemester.value
-    const res = await getTeacherSchedules(params)
-    rawSchedules.value = Array.isArray(res) ? res : res?.data || []
+    const res = await getSchedules()
+    rawSchedules.value = res.data || res.items || res || []
   } catch (err) {
-    error.value = err.message || 'Gagal memuat jadwal mengajar.'
+    error.value = err.message || 'Gagal memuat jadwal dari API /schedules.'
   } finally {
     loading.value = false
   }
-}
-
-onMounted(fetchSchedules)
+})
 </script>

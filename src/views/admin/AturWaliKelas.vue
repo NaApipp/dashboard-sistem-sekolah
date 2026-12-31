@@ -236,7 +236,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { Wand2, Save, Search, CheckCircle2 } from 'lucide-vue-next'
-import { getKelasList, setHomeroom } from '../../services/api/kelas'
+import { getKelasList, getClassStudents, setHomeroom } from '../../services/api/kelas'
 import { getGuruList } from '../../services/api/guru'
 
 const rows = ref([])
@@ -367,6 +367,17 @@ const loadData = async () => {
         savedTeacherId: matchedId,
       }
     })
+
+    // Ambil jumlah siswa aktual per kelas dari GET /classes/:id/students
+    await Promise.allSettled(
+      rows.value.map(async (row) => {
+        if (!row.id) return
+        const stuRes = await getClassStudents(row.id, { page: 1, limit: 100 })
+        const stuList = extractList(stuRes)
+        const total = Number(stuRes?.meta?.total ?? stuRes?.total ?? stuList.length)
+        row.siswa = total
+      })
+    )
   } catch (err) {
     errorMessage.value = err?.message || 'Gagal memuat data penugasan wali kelas.'
   } finally {

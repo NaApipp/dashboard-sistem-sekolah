@@ -1,7 +1,6 @@
 <template>
-  <div class="flex flex-col gap-gutter-lg">
-    <!-- Action Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="space-y-6">
+<div class="bg-surface border border-border rounded-xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="font-headline text-headline-md text-text-primary">Absensi Kelas &amp; Jurnal Singkat</h1>
         <p class="font-body text-body-sm text-text-secondary">
@@ -180,7 +179,6 @@
     </section>
   </div>
 </template>
-
 <script setup>
 import { ref, reactive, computed, inject, watch, onMounted } from 'vue'
 import { CheckCheck, Save, BookOpenCheck, Info } from 'lucide-vue-next'

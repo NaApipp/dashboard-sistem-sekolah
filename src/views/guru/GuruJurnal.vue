@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-gutter-lg">
     <!-- Action Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
       <div>
         <h1 class="font-headline text-headline-md text-text-primary">Jurnal Mengajar Harian</h1>
         <p class="font-body text-body-sm text-text-secondary">
@@ -117,124 +117,36 @@
     </section>
   </div>
 </template>
-
 <script setup>
-import { ref, reactive, inject, onMounted, onBeforeUnmount } from 'vue'
-import { PlusCircle } from 'lucide-vue-next'
-import { getTeacherSchedules } from '../../services/api/guru'
-import { getJournals, createJournal, updateJournal, deleteJournal } from '../../services/api/journal'
+import { ref, onMounted } from 'vue'
+import { getJournals, createJournal } from '../../services/api/journal'
 
-const ui = inject('guruUI')
-
-function todayIso() {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-const schedules = ref([])
 const journals = ref([])
 const loading = ref(true)
-const saving = ref(false)
 const error = ref('')
-const searchQuery = ref('')
-const editingId = ref(null)
-let searchTimer = null
-
-const form = reactive({
-  scheduleId: '',
-  date: todayIso(),
-  topic: '',
-  notes: '',
-})
-
-async function fetchJournals() {
-  loading.value = true
-  error.value = ''
-  try {
-    const params = {}
-    if (searchQuery.value.trim()) params.search = searchQuery.value.trim()
-    const res = await getJournals(params)
-    journals.value = Array.isArray(res) ? res : res?.data || []
-  } catch (err) {
-    error.value = err.message || 'Gagal memuat jurnal mengajar.'
-  } finally {
-    loading.value = false
-  }
-}
-
-function onSearch() {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(fetchJournals, 300)
-}
-
-function startEdit(item) {
-  editingId.value = item.id
-  form.scheduleId = item.scheduleId || ''
-  form.date = item.date || todayIso()
-  form.topic = item.topic || ''
-  form.notes = item.notes || ''
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
-
-function cancelEdit() {
-  editingId.value = null
-  form.topic = ''
-  form.notes = ''
-}
-
-async function submitJournal() {
-  if (!form.topic.trim()) return
-  saving.value = true
-  try {
-    if (editingId.value) {
-      await updateJournal(editingId.value, {
-        topic: form.topic.trim(),
-        notes: form.notes.trim() || null,
-      })
-      ui.showToast('Jurnal mengajar berhasil diperbarui.')
-      cancelEdit()
-    } else {
-      await createJournal({
-        scheduleId: form.scheduleId,
-        date: form.date,
-        topic: form.topic.trim(),
-        notes: form.notes.trim() || undefined,
-      })
-      ui.showToast('Jurnal mengajar berhasil ditambahkan.')
-      form.topic = ''
-      form.notes = ''
-    }
-    await fetchJournals()
-  } catch (err) {
-    ui.showToast(err.message || 'Gagal menyimpan jurnal.')
-  } finally {
-    saving.value = false
-  }
-}
-
-async function removeJournal(id) {
-  if (!window.confirm('Hapus catatan jurnal ini?')) return
-  try {
-    await deleteJournal(id)
-    ui.showToast('Catatan jurnal dihapus.')
-    await fetchJournals()
-  } catch (err) {
-    ui.showToast(err.message || 'Gagal menghapus jurnal.')
-  }
-}
 
 onMounted(async () => {
   try {
-    const schRes = await getTeacherSchedules()
-    schedules.value = Array.isArray(schRes) ? schRes : schRes?.data || []
-    if (schedules.value.length > 0) form.scheduleId = schedules.value[0].id
-  } catch {
-    schedules.value = []
+    const res = await getJournals()
+    journals.value = res.data || res.items || res || []
+  } catch (err) {
+    error.value = err.message || 'Gagal memuat jurnal.'
+  } finally {
+    loading.value = false
   }
-  await fetchJournals()
 })
 
-onBeforeUnmount(() => {
-  clearTimeout(searchTimer)
-})
+async function submitJournal() {
+  const topic = prompt('Topik / Judul Jurnal:')
+  const content = prompt('Isi / Ringkasan Materi:')
+  if (!topic) return
+  try {
+    await createJournal({ topic, content })
+    alert('Jurnal berhasil ditambahkan.')
+    const res = await getJournals()
+    journals.value = res.data || res.items || res || []
+  } catch (err) {
+    alert('Gagal menambah jurnal: ' + err.message)
+  }
+}
 </script>

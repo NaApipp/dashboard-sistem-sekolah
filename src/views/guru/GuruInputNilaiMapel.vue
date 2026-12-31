@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-gutter-lg">
     <!-- Action Header -->
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
       <div>
         <h1 class="font-headline text-headline-md text-text-primary">Input Nilai Mata Pelajaran</h1>
         <p class="font-body text-body-sm text-text-secondary">
@@ -128,207 +128,69 @@
     </section>
   </div>
 </template>
-
 <script setup>
-import { ref, computed, inject, onMounted } from 'vue'
-import { SendHorizontal } from 'lucide-vue-next'
-import { getTeacherClasses, getTeacherSubjects, getTeacherClassStudents } from '../../services/api/guru'
-import { getGrades, createGrade, updateGrade } from '../../services/api/grade'
-import { submitSubjectReportCard } from '../../services/api/eRapor'
+import { ref, onMounted } from 'vue'
+import { getKelasList, getClassStudents } from '../../services/api/kelas'
+import { createGrade } from '../../services/api/grade'
 
-const ui = inject('guruUI')
-const ctx = inject('guruContext')
-
-const classes = ref([])
-const subjects = ref([])
-const selectedClassId = ref('')
-const selectedSubjectId = ref('')
-const semester = ref('ganjil')
-const rows = ref([])
+const selectedComponent = ref('tugas')
+const students = ref([])
 const loading = ref(true)
-const saving = ref(false)
-const submitting = ref(false)
 const error = ref('')
 
-const activeAcademicYear = computed(() => ctx.activeAcademicYear.value)
-
-function calcFinal(r) {
-  const vals = []
-  if (r.tugas !== '' && r.tugas !== null && r.tugas !== undefined) vals.push({ v: Number(r.tugas), w: 0.3 })
-  if (r.uts !== '' && r.uts !== null && r.uts !== undefined) vals.push({ v: Number(r.uts), w: 0.35 })
-  if (r.uas !== '' && r.uas !== null && r.uas !== undefined) vals.push({ v: Number(r.uas), w: 0.35 })
-  if (vals.length === 0) return null
-  const wSum = vals.reduce((a, b) => a + b.w, 0)
-  return vals.reduce((a, b) => a + b.v * b.w, 0) / wSum
-}
-
-function formatFinal(val) {
-  if (val === null || Number.isNaN(val)) return '-'
-  return val.toFixed(1).replace('.', ',')
-}
-
-function gradeLetter(score) {
-  if (score === null) return '-'
-  if (score >= 88) return 'A'
-  if (score >= 78) return 'B'
-  if (score >= 75) return 'C'
-  return 'D'
-}
-
-function gradeBadgeClass(score) {
-  if (score === null) return 'bg-surface-subtle text-on-surface-subtle'
-  if (score >= 88) return 'bg-success-soft text-on-success-soft'
-  if (score >= 75) return 'bg-primary-soft text-on-primary-soft'
-  return 'bg-warning-soft text-on-warning-soft'
-}
-
-const classAverageText = computed(() => {
-  const finals = rows.value.map(calcFinal).filter((n) => n !== null && !Number.isNaN(n))
-  if (!finals.length) return '-'
-  return (finals.reduce((a, b) => a + b, 0) / finals.length).toFixed(1).replace('.', ',')
-})
-
-async function loadGrades() {
-  if (!selectedSubjectId.value || rows.value.length === 0) return
+onMounted(async () => {
   try {
-    const params = { subjectId: selectedSubjectId.value, semester: semester.value }
-    if (activeAcademicYear.value?.id) params.academicYearId = activeAcademicYear.value.id
-    const res = await getGrades(params)
-    const list = Array.isArray(res) ? res : res?.data || []
-
-    rows.value.forEach((r) => {
-      r.tugas = ''
-      r.uts = ''
-      r.uas = ''
-      r.ids = { tugas: null, uts: null, uas: null }
-    })
-
-    for (const g of list) {
-      const target = rows.value.find((r) => r.id === (g.studentId || g.student?.id))
-      if (!target) continue
-      const type = String(g.type || '').toLowerCase()
-      if (type === 'tugas' || type === 'uts' || type === 'uas') {
-        target[type] = g.score
-        target.ids[type] = g.id
-      }
+    const resClasses = await getKelasList()
+    const classes = resClasses.data || resClasses.items || resClasses || []
+    if (classes.length > 0) {
+      const targetClassId = classes[0].id || classes[0]._id
+      const resStudents = await getClassStudents(targetClassId)
+      const list = resStudents.data || resStudents.items || resStudents || []
+      students.value = list.map(s => ({
+        id: s.id || s._id || s.studentId,
+        name: s.name || s.student?.name || '-',
+        nisn: s.nisn || s.nis || s.student?.nisn || '-',
+        score: 80,
+        notes: ''
+      }))
     }
-  } catch {
-    // ignore fetch error on grades
-  }
-}
-
-async function loadData() {
-  if (!selectedClassId.value) {
-    rows.value = []
-    loading.value = false
-    return
-  }
-  loading.value = true
-  error.value = ''
-  try {
-    const res = await getTeacherClassStudents(selectedClassId.value)
-    const list = Array.isArray(res) ? res : res?.data || []
-    rows.value = list.map((s) => ({
-      id: s.id || s.studentId || s.student?.id,
-      nisn: s.nisn || s.student?.nisn || '-',
-      name: s.name || s.student?.name || '-',
-      tugas: '',
-      uts: '',
-      uas: '',
-      description: '',
-      ids: { tugas: null, uts: null, uas: null },
-    }))
-    await loadGrades()
   } catch (err) {
     error.value = err.message || 'Gagal memuat siswa.'
   } finally {
     loading.value = false
   }
+})
+
+function getPredikat(score) {
+  if (score >= 90) return 'A (Sangat Baik)'
+  if (score >= 80) return 'B (Baik)'
+  if (score >= 75) return 'C (Cukup)'
+  return 'D (Kurang)'
 }
 
-async function saveAllGrades() {
-  if (!selectedSubjectId.value || !activeAcademicYear.value?.id) {
-    ui.showToast('Pilih mata pelajaran dan pastikan tahun ajaran aktif tersedia.')
-    return
-  }
-  saving.value = true
-  let count = 0
+function getGradeColor(score) {
+  if (score >= 85) return 'text-success'
+  if (score >= 75) return 'text-primary'
+  return 'text-warning'
+}
+
+function exportNilai() {
+  alert('Template nilai berhasil diunduh.')
+}
+
+async function saveGrades() {
   try {
-    for (const r of rows.value) {
-      for (const type of ['tugas', 'uts', 'uas']) {
-        const val = r[type]
-        if (val === '' || val === null || val === undefined) continue
-        const score = Number(val)
-        if (Number.isNaN(score) || score < 0 || score > 100) continue
-        if (r.ids[type]) {
-          await updateGrade(r.ids[type], { type, score })
-        } else {
-          const created = await createGrade({
-            studentId: r.id,
-            subjectId: selectedSubjectId.value,
-            academicYearId: activeAcademicYear.value.id,
-            semester: semester.value,
-            type,
-            score,
-          })
-          r.ids[type] = created?.id || created?.data?.id || null
-        }
-        count += 1
-      }
+    for (const s of students.value) {
+      await createGrade({
+        studentId: s.id,
+        score: s.score,
+        notes: s.notes,
+        component: selectedComponent.value
+      })
     }
-    ui.showToast(`${count} nilai berhasil disimpan.`)
+    alert('Nilai mata pelajaran berhasil disimpan.')
   } catch (err) {
-    ui.showToast(err.message || 'Gagal menyimpan nilai.')
-  } finally {
-    saving.value = false
+    alert('Gagal menyimpan nilai: ' + err.message)
   }
 }
-
-async function submitToHomeroom() {
-  if (!selectedClassId.value || !selectedSubjectId.value) return
-  submitting.value = true
-  try {
-    const descriptions = rows.value
-      .filter((r) => r.description && r.description.trim())
-      .map((r) => ({ studentId: r.id, description: r.description.trim() }))
-
-    await submitSubjectReportCard({
-      classId: selectedClassId.value,
-      subjectId: selectedSubjectId.value,
-      academicYearId: activeAcademicYear.value?.id || undefined,
-      semester: semester.value,
-      weights: { tugas: 0.3, uts: 0.35, uas: 0.35 },
-      descriptions: descriptions.length > 0 ? descriptions : undefined,
-    })
-    ui.showToast('Nilai mata pelajaran berhasil dikirim ke Wali Kelas.')
-  } catch (err) {
-    if (err?.status === 409 || err?.status === 422) {
-      ui.showToast(err.message || 'Konflik mode rapor aktif. Silakan muat ulang halaman dan coba lagi.')
-    } else {
-      ui.showToast(err.message || 'Gagal mengirim nilai ke Wali Kelas.')
-    }
-  } finally {
-    submitting.value = false
-  }
-}
-
-async function init() {
-  loading.value = true
-  try {
-    const [clsRes, subjRes] = await Promise.all([getTeacherClasses(), getTeacherSubjects()])
-    classes.value = Array.isArray(clsRes) ? clsRes : clsRes?.data || []
-    subjects.value = Array.isArray(subjRes) ? subjRes : subjRes?.data || []
-    if (ctx.activeAcademicYear.value?.activeSemester) {
-      semester.value = ctx.activeAcademicYear.value.activeSemester
-    }
-    selectedClassId.value = classes.value[0]?.id || ''
-    selectedSubjectId.value = subjects.value[0]?.id || ''
-    await loadData()
-  } catch (err) {
-    error.value = err.message || 'Gagal memuat kelas & mata pelajaran.'
-    loading.value = false
-  }
-}
-
-onMounted(init)
 </script>

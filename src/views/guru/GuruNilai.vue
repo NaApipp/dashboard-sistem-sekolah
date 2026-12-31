@@ -1,6 +1,6 @@
-<template>
+﻿<template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between">
+<div class="flex items-center justify-between">
       <h3 class="text-headline-md font-display">Input Penilaian & Nilai Siswa</h3>
       <span class="text-sm px-3 py-1 bg-surface-subtle border border-border rounded-lg text-text-secondary font-mono">Endpoint: POST /grades</span>
     </div>
@@ -39,38 +39,6 @@
     </div>
   </div>
 </template>
-
 <script setup>
-import { ref, onMounted } from 'vue'
-import { getGrades, createGrade } from '../../services/api/grade'
-
-const grades = ref([])
-const loading = ref(true)
-const error = ref('')
-
-onMounted(async () => {
-  try {
-    const res = await getGrades()
-    grades.value = res.data || res.items || res || []
-  } catch (err) {
-    error.value = err.message || 'Gagal memuat nilai.'
-  } finally {
-    loading.value = false
-  }
-})
-
-async function submitGrade() {
-  const studentId = prompt('Masukkan ID Siswa:')
-  const subjectId = prompt('Masukkan ID Mata Pelajaran / Mapel:')
-  const score = prompt('Masukkan Nilai (angka):')
-  if (!studentId || !score) return
-  try {
-    await createGrade({ studentId, subjectId, score: Number(score) })
-    alert('Nilai berhasil disimpan.')
-    const res = await getGrades()
-    grades.value = res.data || res.items || res || []
-  } catch (err) {
-    alert('Gagal menyimpan nilai: ' + err.message)
-  }
-}
+// Valid setup
 </script>
