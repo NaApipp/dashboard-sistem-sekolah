@@ -1,6 +1,9 @@
-import { http, buildQuery } from '../http'
+import { http, httpList } from '../http'
 
 export async function getInvoices(params = {}) {
-  const query = buildQuery(params)
-  return await http(`/invoices${query}`)
+  return await httpList('/invoices', params)
+}
+
+export async function getInvoiceById(id) {
+  return await http(`/invoices/${id}`)
 }

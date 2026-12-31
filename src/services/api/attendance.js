@@ -1,8 +1,7 @@
-import { http, buildQuery } from '../http'
+import { http, httpList, buildQuery } from '../http'
 
 export async function getAttendances(params = {}) {
-  const query = buildQuery({ limit: 100, ...params })
-  return await http(`/attendances${query}`)
+  return await httpList('/attendances', { limit: 100, ...params })
 }
 
 export async function createAttendance(data) {
@@ -11,4 +10,24 @@ export async function createAttendance(data) {
 
 export async function updateAttendance(id, data) {
   return await http(`/attendances/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
+}
+
+/**
+ * Ekspor rekap absensi dari BE (GET /attendances/export -> file .xlsx/.csv).
+ * Jika endpoint belum tersedia di BE, melempar error agar FE fallback ke ekspor CSV lokal.
+ */
+export async function exportAttendances(params = {}) {
+  const query = buildQuery(params)
+  return await http(`/attendances/export${query}`, { responseType: 'blob' })
+}
+
+/**
+ * Rekap total absensi per siswa/kelas untuk kebutuhan E-Rapor & Arsip
+ * (GET /attendances/summary?academicYearId=&semester=&classId=).
+ * Jika endpoint belum tersedia di BE, otomatis melempar error agar FE fallback
+ * menghitung ringkasan dari GET /attendances.
+ */
+export async function getAttendanceSummary(params = {}) {
+  const query = buildQuery(params)
+  return await http(`/attendances/summary${query}`)
 }

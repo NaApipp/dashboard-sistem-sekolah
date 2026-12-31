@@ -98,6 +98,13 @@ export function updateReportCardSettings(payload) {
   })
 }
 
+export function notifyHomeroomReportMode(payload = {}) {
+  return http('/report-cards/notify-homeroom', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
 export function getReportCards(params = {}) {
   return http(`/report-cards${toQueryString(params)}`)
 }
