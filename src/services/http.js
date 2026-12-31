@@ -22,7 +22,7 @@ function addRefreshTokenSubscriber(callback) {
 
 export function getActiveSchoolSlug() {
   const match = window.location.pathname.match(/^\/([^/]+)/)
-  if (match && match[1] && !['auth', 'unauthorized', 'publik', 'servis'].includes(match[1])) {
+  if (match && match[1] && !['auth', 'unauthorized', 'publik', 'servis', 'super-service'].includes(match[1])) {
     return match[1]
   }
   return localStorage.getItem('sims_current_slug') || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
