@@ -60,7 +60,7 @@
           </div>
         </div>
 
-        <div class="md:col-span-4 flex items-center justify-between md:justify-end gap-3 px-3.5 py-2.5 rounded-lg bg-surface-subtle/60 border border-border">
+        <!-- <div class="md:col-span-4 flex items-center justify-between md:justify-end gap-3 px-3.5 py-2.5 rounded-lg bg-surface-subtle/60 border border-border">
           <div class="min-w-0">
             <div class="font-body text-[11px] text-text-secondary">Endpoint Aktif</div>
             <div class="font-mono text-mono-sm text-primary truncate">/api/v1/{{ effectiveSlug || '...' }}/school-profile</div>
@@ -71,7 +71,7 @@
           >
             {{ loadedSchoolId ? 'Terhubung' : 'Belum Dimuat' }}
           </span>
-        </div>
+        </div> -->
       </div>
     </div>
 
@@ -321,6 +321,87 @@
             </button>
           </div>
         </section>
+
+        <!-- Section 4: Bahan Pratinjau Kop Surat -->
+        <section class="bg-surface rounded-xl border border-border p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-title-md text-text-primary">4. Bahan Kop Surat Resmi</h2>
+              <p class="font-body text-body-sm text-text-secondary mt-0.5">
+                Disimpan ke API <span class="font-mono">PUT /school-profile</span> &amp; <span class="font-mono">POST /school-profile/logo-pemda</span>.
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary font-label text-label-sm">
+              Kop API
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-label text-label-sm text-text-primary mb-1.5">Kop Baris 1 (Pemda / Yayasan)</label>
+              <input
+                v-model="kopPreview.line1"
+                type="text"
+                maxlength="200"
+                placeholder="PEMERINTAH PROVINSI DKI JAKARTA"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
+              />
+            </div>
+            <div>
+              <label class="block font-label text-label-sm text-text-primary mb-1.5">Kop Baris 2 (Dinas / Bidang)</label>
+              <input
+                v-model="kopPreview.line2"
+                type="text"
+                maxlength="200"
+                placeholder="DINAS PENDIDIKAN"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-label text-label-sm text-text-primary mb-1.5">Alamat Lengkap Sekolah</label>
+            <input
+              v-model="kopPreview.address"
+              type="text"
+              maxlength="500"
+              placeholder="Jl. Pendidikan No. 45, Kec. Menteng, Kota Jakarta Pusat 10310"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-label text-label-sm text-text-primary mb-1.5">Telepon &amp; Email Kop</label>
+              <input
+                v-model="kopPreview.contact"
+                type="text"
+                maxlength="200"
+                placeholder="Telp. (021) 3145678 • Email: info@sekolah.sch.id"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
+              />
+            </div>
+            <div class="flex items-end">
+              <label class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border border-dashed border-border-strong bg-surface-subtle/30 hover:bg-surface-subtle text-text-primary font-label text-label-sm cursor-pointer">
+                <Landmark class="w-4 h-4 text-text-secondary" />
+                {{
+                  uploadingTarget === 'logo-pemda'
+                    ? 'Mengunggah Logo Pemda...'
+                    : kopPreview.pemdaLogo
+                      ? 'Ganti Logo Pemda (API)'
+                      : 'Unggah Logo Pemda (API)'
+                }}
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp"
+                  class="hidden"
+                  :disabled="apiLoading"
+                  @change="handleApiFileUpload($event, 'logo-pemda')"
+                />
+              </label>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- Right Live Preview Card -->
@@ -328,39 +409,58 @@
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <Eye class="w-4 h-4 text-primary" />
-            <h2 class="font-display text-title-md text-text-primary">Pratinjau Profil Sekolah</h2>
+            <h2 class="font-display text-title-md text-text-primary">Pratinjau Kop Surat</h2>
           </div>
           <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-[11px]">
-            Live API
+            Live Preview
           </span>
         </div>
 
         <!-- Paper Preview -->
         <div class="rounded-xl border border-border bg-surface p-4 space-y-3 shadow-inner">
-          <div class="flex items-center gap-3">
-            <div class="w-12 h-12 rounded-xl border border-border bg-primary-soft/60 flex items-center justify-center shrink-0 overflow-hidden">
-              <img v-if="form.logo_sekolah" :src="form.logo_sekolah" alt="Logo Sekolah" class="w-full h-full object-contain p-1" />
-              <GraduationCap v-else class="w-5 h-5 text-primary" />
+          <div class="flex items-center justify-between gap-2">
+            <div class="w-10 h-10 rounded-lg border border-border bg-surface-subtle/60 flex items-center justify-center shrink-0 overflow-hidden">
+              <img v-if="kopPreview.pemdaLogo" :src="kopPreview.pemdaLogo" alt="Logo Pemda" class="w-full h-full object-contain p-1" />
+              <Landmark v-else class="w-4 h-4 text-text-secondary" />
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="text-[13px] font-extrabold uppercase text-text-primary leading-tight truncate">
+
+            <div class="text-center flex-1 min-w-0">
+              <div class="text-[9px] font-bold uppercase tracking-wide text-text-primary leading-tight">
+                {{ kopPreview.line1 || 'PEMERINTAH PROVINSI DKI JAKARTA' }}
+              </div>
+              <div class="text-[10px] font-bold uppercase tracking-wide text-text-primary leading-tight mt-0.5">
+                {{ kopPreview.line2 || 'DINAS PENDIDIKAN' }}
+              </div>
+              <div class="text-[13px] font-extrabold uppercase text-text-primary leading-tight mt-0.5">
                 {{ form.schoolName || selectedSchoolLabel }}
               </div>
-              <div class="font-mono text-[11px] text-text-secondary mt-0.5 truncate">
-                {{ effectiveSlug || '-' }}.sims.id
+              <div class="text-[8px] text-text-secondary leading-snug mt-1">
+                {{ kopPreview.address }}
               </div>
+              <div class="text-[8px] text-text-secondary leading-snug">
+                {{ kopPreview.contact }}
+              </div>
+            </div>
+
+            <div class="w-10 h-10 rounded-lg border border-border bg-primary-soft/60 flex items-center justify-center shrink-0 overflow-hidden">
+              <img v-if="form.logo_sekolah" :src="form.logo_sekolah" alt="Logo Sekolah" class="w-full h-full object-contain p-1" />
+              <GraduationCap v-else class="w-4 h-4 text-primary" />
             </div>
           </div>
 
-          <div class="border-t border-border pt-2.5 space-y-1.5 text-[11px] text-text-secondary">
-            <div>
-              <strong class="text-text-primary">Visi:</strong>
-              {{ form.visi || 'Belum diisi' }}
+          <!-- Double line divider -->
+          <div class="border-t-2 border-text-primary pt-0.5">
+            <div class="border-t border-text-primary"></div>
+          </div>
+
+          <!-- Visi & Misi Preview -->
+          <div class="space-y-1.5 py-1 text-[10px] text-text-secondary">
+            <div v-if="form.visi" class="truncate">
+              <strong class="text-text-primary">Visi:</strong> {{ form.visi }}
             </div>
-            <div v-if="form.misiText.trim()">
-              <strong class="text-text-primary">Misi:</strong>
-              {{ form.misiText.split('\n').filter(Boolean).length }} poin misi
-            </div>
+            <div v-else class="h-2 w-3/4 bg-surface-subtle rounded"></div>
+            <div class="h-2 w-full bg-surface-subtle rounded"></div>
+            <div class="h-2 w-5/6 bg-surface-subtle rounded"></div>
           </div>
         </div>
 
@@ -392,10 +492,12 @@ import {
   updateSchoolProfile,
   uploadSchoolFoto,
   uploadSchoolLogo,
+  uploadSchoolPemdaLogo,
   createSchoolAdminAccount,
 } from '../../services/api/superService'
 import {
   RefreshCw,
+  Landmark,
   GraduationCap,
   Image as ImageIcon,
   Upload,
@@ -438,6 +540,14 @@ const form = ref({
   fotoProfile: '',
   visi: '',
   misiText: '',
+})
+
+const kopPreview = ref({
+  line1: 'PEMERINTAH PROVINSI DKI JAKARTA',
+  line2: 'DINAS PENDIDIKAN',
+  address: 'Jl. Pendidikan No. 45, Kec. Menteng, Kota Jakarta Pusat 10310',
+  contact: 'Telp. (021) 3145678 • Email: info@sekolah.sch.id',
+  pemdaLogo: '',
 })
 
 const adminForm = ref({
@@ -539,6 +649,12 @@ function applyProfileResponse(data, slug) {
     form.value.misiText = ''
   }
 
+  if (data.kopBaris1 !== undefined) kopPreview.value.line1 = data.kopBaris1 || ''
+  if (data.kopBaris2 !== undefined) kopPreview.value.line2 = data.kopBaris2 || ''
+  if (data.alamatLengkap !== undefined) kopPreview.value.address = data.alamatLengkap || ''
+  if (data.teleponEmailKop !== undefined) kopPreview.value.contact = data.teleponEmailKop || ''
+  if (data.logoPemda !== undefined) kopPreview.value.pemdaLogo = data.logoPemda || ''
+
   if (slug && data.schoolName) {
     const existing = dbSchools.value.find((s) => s.slug === slug)
     if (existing) {
@@ -612,8 +728,17 @@ async function saveTenantVisiMisi() {
     .map((s) => s.trim())
     .filter(Boolean)
 
-  if (!form.value.visi.trim() && misiList.length === 0) {
-    apiError.value = 'Minimal isi Visi atau Misi sekolah sebelum menyimpan.'
+  const payload = {
+    visi: form.value.visi.trim() || undefined,
+    misi: misiList.length > 0 ? misiList : undefined,
+    kopBaris1: kopPreview.value.line1.trim() || undefined,
+    kopBaris2: kopPreview.value.line2.trim() || undefined,
+    alamatLengkap: kopPreview.value.address.trim() || undefined,
+    teleponEmailKop: kopPreview.value.contact.trim() || undefined,
+  }
+
+  if (!Object.values(payload).some(Boolean)) {
+    apiError.value = 'Isi minimal satu data profil atau kop surat sebelum menyimpan.'
     return
   }
 
@@ -621,14 +746,12 @@ async function saveTenantVisiMisi() {
   apiError.value = ''
   successMessage.value = ''
   try {
-    const data = await updateSchoolProfile(slug, {
-      visi: form.value.visi.trim() || undefined,
-      misi: misiList.length > 0 ? misiList : undefined,
-    })
+    const data = await updateSchoolProfile(slug, payload)
     applyProfileResponse(data, slug)
-    successMessage.value = `Profil sekolah "${form.value.schoolName || slug}" berhasil disimpan ke API.`
+    successMessage.value = `Profil & kop surat "${form.value.schoolName || slug}" berhasil disimpan ke API.`
   } catch (err) {
-    apiError.value = err?.message || 'Gagal menyimpan Visi & Misi sekolah.'
+    const errCode = err?.code ? `[${err.code}] ` : ''
+    apiError.value = `${errCode}${err?.message || 'Gagal menyimpan profil & kop surat sekolah.'}`
   } finally {
     apiLoading.value = false
   }
@@ -653,11 +776,19 @@ async function handleApiFileUpload(event, type) {
     const data =
       type === 'logo'
         ? await uploadSchoolLogo(slug, file)
-        : await uploadSchoolFoto(slug, file)
+        : type === 'logo-pemda'
+          ? await uploadSchoolPemdaLogo(slug, file)
+          : await uploadSchoolFoto(slug, file)
     applyProfileResponse(data, slug)
-    successMessage.value = `${type === 'logo' ? 'Logo sekolah' : 'Foto profil sekolah'} berhasil diunggah ke API.`
+    const labelMap = {
+      logo: 'Logo sekolah',
+      'logo-pemda': 'Logo Pemda',
+      foto: 'Foto profil sekolah',
+    }
+    successMessage.value = `${labelMap[type] || 'Gambar'} berhasil diunggah ke API.`
   } catch (err) {
-    apiError.value = err?.message || `Gagal mengunggah ${type === 'logo' ? 'logo sekolah' : 'foto profil'}.`
+    const errCode = err?.code ? `[${err.code}] ` : ''
+    apiError.value = `${errCode}${err?.message || 'Gagal mengunggah gambar.'}`
   } finally {
     apiLoading.value = false
     uploadingTarget.value = ''

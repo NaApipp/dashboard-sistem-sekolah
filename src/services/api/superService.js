@@ -125,12 +125,20 @@ export async function getSchoolProfile(schoolSlug) {
   })
 }
 
-export async function updateSchoolProfile(schoolSlug, { visi, misi }) {
+export async function updateSchoolProfile(
+  schoolSlug,
+  { visi, misi, kopBaris1, kopBaris2, alamatLengkap, teleponEmailKop }
+) {
   const payload = {}
   if (visi !== undefined && visi !== '') payload.visi = visi
   if (misi !== undefined && (Array.isArray(misi) ? misi.length > 0 : misi !== '')) {
     payload.misi = misi
   }
+  if (kopBaris1 !== undefined && kopBaris1 !== '') payload.kopBaris1 = kopBaris1
+  if (kopBaris2 !== undefined && kopBaris2 !== '') payload.kopBaris2 = kopBaris2
+  if (alamatLengkap !== undefined && alamatLengkap !== '') payload.alamatLengkap = alamatLengkap
+  if (teleponEmailKop !== undefined && teleponEmailKop !== '') payload.teleponEmailKop = teleponEmailKop
+
   return superServiceTenantRequest(schoolSlug, '/school-profile', {
     method: 'PUT',
     body: JSON.stringify(payload),
@@ -150,6 +158,15 @@ export async function uploadSchoolLogo(schoolSlug, file) {
   const formData = new FormData()
   formData.append('logo_sekolah', file)
   return superServiceTenantRequest(schoolSlug, '/school-profile/logo', {
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export async function uploadSchoolPemdaLogo(schoolSlug, file) {
+  const formData = new FormData()
+  formData.append('logoPemda', file)
+  return superServiceTenantRequest(schoolSlug, '/school-profile/logo-pemda', {
     method: 'POST',
     body: formData,
   })
