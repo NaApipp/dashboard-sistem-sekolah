@@ -1,64 +1,10 @@
 ﻿<template>
   <div class="p-6 space-y-6">
-
-
-  <div class="min-h-[884px] flex bg-background pb-20 lg:pb-0" data-stitch-vh="min-h-[884px]===min-h-screen">
-    <div id="mobile-sidebar-backdrop" hidden class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden"></div>
+<div class="min-h-[884px] flex bg-background pb-20 lg:pb-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+    
 
     <!-- Sidebar (Guru + Wali Kelas) -->
-    <aside id="app-sidebar" aria-label="Navigasi Guru" class="fixed inset-y-0 left-0 z-50 w-64 min-h-[884px] bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 -translate-x-full lg:translate-x-0 lg:static transition-transform duration-state-change ease-state-change shrink-0" data-stitch-vh="min-h-[884px]===min-h-screen">
-      <div class="flex flex-col">
-        <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex flex-col gap-gutter-md">
-          <div class="flex items-center justify-between">
-            <button id="close-mobile-sidebar" type="button" aria-label="Tutup menu" class="lg:hidden p-1 rounded-sm text-border-strong hover:text-on-secondary cursor-pointer">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <div class="flex items-center gap-gutter-sm">
-            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
-              <i data-lucide="layers" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0 flex flex-col">
-              <span class="font-headline text-title-md text-on-secondary">SIMS Guru</span>
-              <span class="font-body text-label-sm text-accent truncate">SMA Negeri 1 Nusantara</span>
-            </div>
-          </div>
-        </div>
-
-        <nav class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-1">
-            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Mengajar</span>
-            <button type="button" data-view="dashboard" class="teacher-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md bg-primary text-on-primary font-label text-label-md text-left cursor-pointer">
-              <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span>Dashboard</span>
-            </button>
-            <button type="button" data-view="jadwal" class="teacher-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
-              <i data-lucide="calendar-days" class="w-4 h-4"></i><span>Jadwal Mengajar</span>
-            </button>
-            <button type="button" data-view="absensi" class="teacher-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
-              <i data-lucide="calendar-check" class="w-4 h-4"></i><span>Absensi</span>
-            </button>
-            <button type="button" data-view="nilai" class="teacher-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
-              <i data-lucide="book-open" class="w-4 h-4"></i><span>Nilai</span>
-            </button>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Wali Kelas (XI IPA 2)</span>
-            <button type="button" data-view="walikelas" class="teacher-nav-btn flex items-center gap-gutter-sm px-gutter-sm py-2.5 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md text-left cursor-pointer">
-              <i data-lucide="users" class="w-4 h-4"></i><span>Ringkasan &amp; Catatan</span>
-            </button>
-          </div>
-        </nav>
-      </div>
-
-      <div class="p-gutter-md border-t border-surface/10 flex items-center gap-gutter-sm">
-        <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm shrink-0">RD</span>
-        <div class="min-w-0 flex flex-col">
-          <span class="font-label text-label-md text-on-secondary truncate">Ratna Dewi, S.Pd</span>
-          <span class="font-body text-label-sm text-border-strong truncate">Matematika • Wali XI IPA 2</span>
-        </div>
-      </div>
-    </aside>
+    
 
     <!-- Main Mobile-First Column -->
     <div class="flex-1 min-w-0 flex flex-col">
@@ -69,7 +15,7 @@
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
           <div class="flex flex-col min-w-0">
-            <span class="font-headline text-title-md text-text-primary truncate">Halo, Ibu Ratna Dewi</span>
+            <span class="font-headline text-title-md text-text-primary truncate">Halo, Ibu {{ auth.displayName }}</span>
             <span class="font-body text-label-sm text-text-secondary truncate">Selasa, 22 Des 2026</span>
           </div>
         </div>
@@ -81,7 +27,7 @@
 
       <main class="flex-1 p-gutter-md max-w-4xl w-full mx-auto flex flex-col gap-gutter-md">
 
-        <!-- VIEW 1: DASHBOARD GURU -->
+        <!-- VIEW 1: DASHBOA{{ auth.displayInitials }} GURU -->
         <div id="view-dashboard" class="teacher-panel flex flex-col gap-gutter-md">
           <!-- Alert Cards -->
           <div class="grid grid-cols-2 gap-gutter-sm">
@@ -389,11 +335,8 @@
       });
     });
   </script>
-
-
-
   </div>
 </template>
 <script setup>
-// Generated from design sims_dashboard_guru_mobile
+// Clean Vue SFC
 </script>

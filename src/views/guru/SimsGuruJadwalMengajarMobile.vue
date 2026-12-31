@@ -1,8 +1,6 @@
 ﻿<template>
   <div class="p-6 space-y-6">
-
-
-  <div class="min-h-[884px] flex flex-col bg-background pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+<div class="min-h-[884px] flex flex-col bg-background pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
     <!-- Sticky Mobile Topbar -->
     <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -11,7 +9,7 @@
         </a>
         <div class="min-w-0 flex flex-col">
           <h1 class="font-headline text-title-md text-text-primary truncate leading-tight">Jadwal Mengajar</h1>
-          <span class="font-body text-label-sm text-on-surface-subtle truncate">Ratna Dewi, S.Pd • Matematika</span>
+          <span class="font-body text-label-sm text-on-surface-subtle truncate">{{ auth.displayName }} • Matematika</span>
         </div>
       </div>
       <span class="px-2.5 py-1 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm shrink-0">18 JP/Mgg</span>
@@ -111,11 +109,8 @@
     selectTeacherDay('selasa');
     lucide.createIcons();
   </script>
-
-
-
   </div>
 </template>
 <script setup>
-// Generated from design sims_guru_jadwal_mengajar_mobile
+// Clean Vue SFC
 </script>

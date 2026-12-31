@@ -1,80 +1,10 @@
 ﻿<template>
   <div class="p-6 space-y-6">
-
-
-  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <div id="mobile-sidebar-backdrop" hidden class="fixed inset-0 z-40 bg-secondary/50 backdrop-blur-sm lg:hidden"></div>
+<div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    
 
     <!-- Sidebar Guru & Wali Kelas -->
-    <aside id="app-sidebar" aria-label="Navigasi Guru dan Wali Kelas" class="fixed inset-y-0 left-0 z-50 w-64 min-h-[1024px] bg-secondary text-on-secondary flex flex-col justify-between border-r border-border/15 -translate-x-full lg:translate-x-0 lg:static transition-transform duration-state-change ease-state-change shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
-      <div class="flex flex-col">
-        <div class="px-gutter-md pt-gutter-md pb-gutter-sm border-b border-surface/10 flex flex-col gap-gutter-md">
-          <div class="flex items-center justify-between">
-            <button id="close-mobile-sidebar" type="button" aria-label="Tutup menu" class="lg:hidden p-1 rounded-sm text-border-strong hover:text-on-secondary cursor-pointer">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <div class="flex items-center gap-gutter-sm">
-            <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
-              <i data-lucide="layers" class="w-5 h-5"></i>
-            </div>
-            <div class="min-w-0 flex flex-col">
-              <span class="font-headline text-title-md text-on-secondary tracking-tight">SIMS Guru</span>
-              <span class="font-body text-label-sm text-accent truncate">SMA Negeri 1 Nusantara</span>
-            </div>
-          </div>
-        </div>
-
-        <nav class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-1">
-            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Mengajar</span>
-            <a href="../sims-guru-walikelas/SimsGuruWaliKelas.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>Dashboard Guru</span>
-            </a>
-            <a href="../sims-guru-input-nilai/SimsGuruInputNilai.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="edit-3" class="w-4 h-4 shrink-0"></i><span>Input Nilai Mapel</span>
-            </a>
-            <a href="../sims-guru-walikelas/SimsGuruWaliKelas.html#pengumuman" class="flex items-center justify-between px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <span class="flex items-center gap-gutter-sm"><i data-lucide="megaphone" class="w-4 h-4 shrink-0"></i><span>Pengumuman</span></span>
-              <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums">4</span>
-            </a>
-            <a href="../sims-guru-walikelas/SimsGuruWaliKelas.html#buat-pengumuman" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="file-plus" class="w-4 h-4 shrink-0"></i><span>Buat Pengumuman</span>
-            </a>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <span class="px-gutter-sm font-label text-label-sm text-text-muted uppercase tracking-wider">Wali Kelas (XI IPA 2)</span>
-            <a href="../sims-walikelas-ringkasan/SimsWaliKelasRingkasan.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Ringkasan Kelas</span>
-            </a>
-            <a href="../sims-walikelas-absensi/SimsWaliKelasAbsensi.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i><span>Rekap Absensi</span>
-            </a>
-            <a href="../sims-walikelas-nilai/SimsWaliKelasNilai.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md bg-primary text-on-primary font-label text-label-md">
-              <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i><span>Rekap Nilai &amp; Leger</span>
-            </a>
-            <a href="../sims-walikelas-rapor/SimsWaliKelasRapor.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="award" class="w-4 h-4 shrink-0"></i><span>Rapor Siswa</span>
-            </a>
-            <a href="../sims-walikelas-catatan/SimsWaliKelasCatatan.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="clipboard-list" class="w-4 h-4 shrink-0"></i><span>Catatan Siswa</span>
-            </a>
-            <a href="../sims-walikelas-pengumuman/SimsWaliKelasPengumuman.html" class="flex items-center gap-gutter-sm px-gutter-sm py-2 rounded-md text-border-strong hover:bg-surface/10 font-label text-label-md">
-              <i data-lucide="send" class="w-4 h-4 shrink-0"></i><span>Pengumuman Kelas</span>
-            </a>
-          </div>
-        </nav>
-      </div>
-
-      <div class="p-gutter-md border-t border-surface/10 flex items-center gap-gutter-sm">
-        <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-sm shrink-0">RD</span>
-        <div class="min-w-0 flex flex-col">
-          <span class="font-label text-label-md text-on-secondary truncate">Ratna Dewi, S.Pd</span>
-          <span class="font-body text-label-sm text-border-strong truncate">Matematika • Wali XI IPA 2</span>
-        </div>
-      </div>
-    </aside>
+    
 
     <!-- Main Workspace -->
     <div class="flex-1 min-w-0 flex flex-col">
@@ -112,7 +42,7 @@
                 <span class="font-label text-label-md text-text-primary">Matematika Wajib</span>
                 <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">Final</span>
               </div>
-              <span class="font-body text-label-sm text-on-surface-subtle">Ratna Dewi, S.Pd (Anda)</span>
+              <span class="font-body text-label-sm text-on-surface-subtle">{{ auth.displayName }} (Anda)</span>
             </div>
             <div class="p-3 rounded-lg bg-surface-subtle border border-border flex flex-col gap-1">
               <div class="flex items-center justify-between gap-2">
@@ -149,7 +79,7 @@
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-sm text-text-secondary">Mata Pelajaran</span>
             <select class="rounded-lg border-border bg-background font-body text-body-sm">
-              <option>Matematika Wajib (Guru: Ratna Dewi, S.Pd)</option>
+              <option>Matematika Wajib (Guru: {{ auth.displayName }})</option>
               <option>Fisika (Leger Kelas)</option>
               <option>Kimia (Leger Kelas)</option>
               <option>Bahasa Indonesia (Leger Kelas)</option>
@@ -282,11 +212,8 @@
       showToast('Nilai & leger kelas XI IPA 2 berhasil disimpan.');
     });
   </script>
-
-
-
   </div>
 </template>
 <script setup>
-// Generated from design sims_wali_kelas_input_nilai_leger
+// Clean Vue SFC
 </script>

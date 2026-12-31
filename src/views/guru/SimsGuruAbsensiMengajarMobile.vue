@@ -1,8 +1,6 @@
 ﻿<template>
   <div class="p-6 space-y-6">
-
-
-  <div class="min-h-[884px] flex flex-col bg-background pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+<div class="min-h-[884px] flex flex-col bg-background pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
     <!-- Sticky Mobile Topbar -->
     <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -161,11 +159,8 @@
       e.target.classList.replace('bg-primary', 'bg-success');
     });
   </script>
-
-
-
   </div>
 </template>
 <script setup>
-// Generated from design sims_guru_absensi_mengajar_mobile
+// Clean Vue SFC
 </script>

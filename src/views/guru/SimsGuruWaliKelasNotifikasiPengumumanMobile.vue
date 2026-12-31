@@ -1,13 +1,11 @@
 ﻿<template>
   <div class="p-6 space-y-6">
-
-
-  <div class="min-h-[884px] flex flex-col bg-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
+<div class="min-h-[884px] flex flex-col bg-background pb-20" data-stitch-vh="min-h-[884px]===min-h-screen">
     <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0 font-label text-label-sm">RD</div>
+        <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0 font-label text-label-sm">{{ auth.displayInitials }}</div>
         <div class="min-w-0 flex flex-col">
-          <span class="font-headline text-title-md text-text-primary truncate">Ibu Ratna Dewi</span>
+          <span class="font-headline text-title-md text-text-primary truncate">Ibu {{ auth.displayName }}</span>
           <span class="font-body text-label-sm text-text-secondary truncate">Matematika • Wali XI IPA 2</span>
         </div>
       </div>
@@ -65,11 +63,8 @@
       e.target.classList.replace('bg-primary', 'bg-success');
     });
   </script>
-
-
-
   </div>
 </template>
 <script setup>
-// Generated from design sims_guru_wali_kelas_notifikasi_pengumuman_mobile
+// Clean Vue SFC
 </script>
