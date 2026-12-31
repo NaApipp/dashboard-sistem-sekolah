@@ -1,69 +1,72 @@
 <template>
   <div class="space-y-6">
     <!-- Header -->
-    <div>
-      <h1 class="font-display text-headline-md text-text-primary">Manajemen Sekolah Tenant</h1>
-      <p class="font-body text-body-md text-text-secondary mt-1">
-        Kelola status langganan, masa trial, paket fitur, dan data sekolah terdaftar ({{ servisStore.totalSchoolsCount }} Institusi).
-      </p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="font-display text-headline-md text-text-primary">Manajemen Sekolah Tenant</h1>
+        <p class="font-body text-body-md text-text-secondary mt-1">
+          Daftar sekolah dari DB admin beserta <span class="font-mono text-body-sm">schoolSlug</span> dan status langganan ({{ totalCount }} Institusi).
+        </p>
+      </div>
+      <button
+        @click="fetchSchools"
+        :disabled="loading"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-text-primary transition-colors self-start sm:self-auto cursor-pointer disabled:opacity-60"
+      >
+        <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loading }" />
+        Segarkan
+      </button>
     </div>
 
     <!-- Filter Toolbar -->
     <div class="bg-surface rounded-xl border border-border p-4 shadow-sm">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="relative">
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+        <div class="sm:col-span-6 relative">
           <Search class="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="Cari nama sekolah atau NPSN..."
+            placeholder="Cari nama sekolah..."
+            @keyup.enter="onFilterChange"
             class="w-full pl-9 pr-3 py-2 rounded-lg border border-border bg-surface text-body-sm text-text-primary placeholder:text-text-muted focus:border-primary focus:ring-primary/20"
           />
         </div>
 
-        <select
-          v-model="statusFilter"
-          class="w-full px-3 py-2 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
-        >
-          <option value="">Semua Status</option>
-          <option value="Aktif">Aktif</option>
-          <option value="Trial">Trial</option>
-          <option value="Nonaktif">Nonaktif</option>
-          <option value="Terkunci">Terkunci</option>
-          <option value="Pending">Pending</option>
-        </select>
+        <div class="sm:col-span-4">
+          <select
+            v-model="statusFilter"
+            @change="onFilterChange"
+            class="w-full px-3 py-2 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
+          >
+            <option value="all">Semua Status</option>
+            <option value="paid">Paid (Aktif)</option>
+            <option value="trial">Trial</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
 
-        <select
-          v-model="jenjangFilter"
-          class="w-full px-3 py-2 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
-        >
-          <option value="">Semua Jenjang</option>
-          <option value="SD">SD</option>
-          <option value="SMP">SMP</option>
-          <option value="SMA">SMA</option>
-          <option value="SMK">SMK</option>
-          <option value="MA">MA</option>
-        </select>
-
-        <select
-          v-model="paketFilter"
-          class="w-full px-3 py-2 rounded-lg border border-border bg-surface text-body-sm text-text-primary focus:border-primary focus:ring-primary/20"
-        >
-          <option value="">Semua Paket</option>
-          <option value="Dasar">Dasar</option>
-          <option value="Standar">Standar</option>
-          <option value="Lengkap">Lengkap</option>
-        </select>
+        <div class="sm:col-span-2">
+          <button
+            @click="onFilterChange"
+            :disabled="loading"
+            type="button"
+            class="w-full px-3.5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-on-primary font-label text-label-sm transition-colors cursor-pointer disabled:opacity-60"
+          >
+            Cari
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Feedback Banner -->
+    <!-- Error Banner -->
     <div
-      v-if="feedbackMessage"
-      class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-success-soft text-on-success-soft border border-success/20 text-body-sm font-medium"
+      v-if="errorMessage"
+      class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-error/10 text-error border border-error/20 text-body-sm font-medium"
     >
-      <span>{{ feedbackMessage }}</span>
-      <button @click="feedbackMessage = ''" type="button" class="text-on-success-soft/80 hover:text-on-success-soft">
+      <span>{{ errorMessage }}</span>
+      <button @click="errorMessage = ''" type="button">
         <X class="w-4 h-4" />
       </button>
     </div>
@@ -75,124 +78,148 @@
           <thead>
             <tr class="border-b border-border bg-surface-subtle/50 text-text-secondary font-label text-label-sm">
               <th class="py-3.5 px-5 font-medium">Nama Sekolah</th>
-              <th class="py-3.5 px-4 font-medium">NPSN</th>
-              <th class="py-3.5 px-4 font-medium">Jenjang</th>
+              <th class="py-3.5 px-4 font-medium">School Slug</th>
+              <th class="py-3.5 px-4 font-medium">Database Tenant</th>
               <th class="py-3.5 px-4 font-medium">Status</th>
-              <th class="py-3.5 px-4 font-medium">Paket</th>
-              <th class="py-3.5 px-4 font-medium">Pengguna</th>
-              <th class="py-3.5 px-4 font-medium">Masa Aktif / Trial</th>
               <th class="py-3.5 px-5 text-right font-medium">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-border/70">
-            <tr v-for="school in filteredSchools" :key="school.id" class="hover:bg-surface-subtle/40 transition-colors">
-              <td class="py-4 px-5 font-label text-label-md text-text-primary whitespace-nowrap">
-                {{ school.name }}
+            <tr v-if="loading && schools.length === 0">
+              <td colspan="5" class="py-10 text-center text-body-sm text-text-secondary">
+                Memuat data sekolah dari API...
               </td>
-              <td class="py-4 px-4 font-mono text-mono-sm text-text-secondary tabular-nums whitespace-nowrap">
-                {{ school.npsn }}
+            </tr>
+            <tr
+              v-for="school in schools"
+              :key="school.id"
+              class="hover:bg-surface-subtle/40 transition-colors"
+            >
+              <td class="py-4 px-5 whitespace-nowrap">
+                <div class="font-label text-label-md text-text-primary">{{ school.name }}</div>
+                <div class="font-mono text-[11px] text-text-secondary mt-0.5">ID: {{ school.id }}</div>
               </td>
-              <td class="py-4 px-4 font-body text-body-sm text-text-primary whitespace-nowrap">
-                {{ school.jenjang }}
+              <td class="py-4 px-4 font-mono text-mono-sm text-primary whitespace-nowrap">
+                {{ school.schoolSlug }}
+              </td>
+              <td class="py-4 px-4 font-mono text-mono-sm text-text-secondary whitespace-nowrap">
+                {{ school.dbName || '-' }}
               </td>
               <td class="py-4 px-4 whitespace-nowrap">
                 <span
-                  class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-sm capitalize"
                   :class="statusBadgeClass(school.status)"
                 >
                   {{ school.status }}
                 </span>
               </td>
-              <td class="py-4 px-4 whitespace-nowrap">
-                <span
-                  class="inline-flex items-center px-2.5 py-0.5 rounded-md font-label text-label-sm border"
-                  :class="paketBadgeClass(school.paket)"
-                >
-                  {{ school.paket }}
-                </span>
-              </td>
-              <td class="py-4 px-4 font-mono text-mono-sm text-text-primary tabular-nums whitespace-nowrap">
-                {{ formatNumber(school.users) }}
-              </td>
-              <td
-                class="py-4 px-4 font-body text-body-sm whitespace-nowrap"
-                :class="school.expiryHighlight ? 'text-warning font-medium' : 'text-text-secondary'"
-              >
-                {{ school.expiryLabel }}
-              </td>
               <td class="py-4 px-5 text-right whitespace-nowrap">
-                <router-link
-                  v-if="school.status === 'Aktif'"
-                  :to="{ path: '/super-service/paket', query: { schoolId: school.id } }"
-                  class="font-label text-label-md text-primary hover:underline"
-                >
-                  Kelola Fitur
-                </router-link>
-                <button
-                  v-else
-                  @click="handleAction(school)"
-                  type="button"
-                  class="font-label text-label-md text-primary hover:underline cursor-pointer"
-                >
-                  {{ school.status === 'Trial' ? 'Perpanjang / Aktivasi' : 'Aktifkan' }}
-                </button>
+                <div class="inline-flex items-center gap-3">
+                  <router-link
+                    :to="{ path: '/super-service/buat-admin-kop', query: { schoolSlug: school.schoolSlug } }"
+                    class="font-label text-label-md text-primary hover:underline"
+                  >
+                    Kelola Profil &amp; Admin
+                  </router-link>
+                </div>
               </td>
             </tr>
-            <tr v-if="filteredSchools.length === 0">
-              <td colspan="8" class="py-10 text-center text-body-sm text-text-secondary">
-                Tidak ada sekolah yang sesuai dengan filter pencarian.
+            <tr v-if="!loading && schools.length === 0">
+              <td colspan="5" class="py-10 text-center text-body-sm text-text-secondary">
+                Tidak ada sekolah yang ditemukan.
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Pagination -->
+      <div
+        v-if="totalPages > 1"
+        class="px-5 py-3.5 border-t border-border flex items-center justify-between gap-3 bg-surface-subtle/30"
+      >
+        <span class="font-body text-body-sm text-text-secondary">
+          Halaman {{ page }} dari {{ totalPages }} ({{ totalCount }} sekolah)
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            @click="goToPage(page - 1)"
+            :disabled="page <= 1 || loading"
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-text-primary disabled:opacity-50 cursor-pointer"
+          >
+            Sebelumnya
+          </button>
+          <button
+            @click="goToPage(page + 1)"
+            :disabled="page >= totalPages || loading"
+            type="button"
+            class="px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-subtle font-label text-label-sm text-text-primary disabled:opacity-50 cursor-pointer"
+          >
+            Berikutnya
+          </button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useServisStore } from '../../stores/servis'
-import { Search, X } from 'lucide-vue-next'
+import { ref, computed, onMounted } from 'vue'
+import { getSuperServiceSchoolsPaged } from '../../services/api/superService'
+import { Search, RefreshCw, X } from 'lucide-vue-next'
 
-const servisStore = useServisStore()
-
+const schools = ref([])
+const loading = ref(false)
+const errorMessage = ref('')
 const searchQuery = ref('')
-const statusFilter = ref('')
-const jenjangFilter = ref('')
-const paketFilter = ref('')
-const feedbackMessage = ref('')
+const statusFilter = ref('all')
+const page = ref(1)
+const limit = ref(50)
+const totalCount = ref(0)
 
-const filteredSchools = computed(() => {
-  return servisStore.schools.filter((s) => {
-    const q = searchQuery.value.trim().toLowerCase()
-    const matchQ = !q || s.name.toLowerCase().includes(q) || s.npsn.includes(q)
-    const matchStatus = !statusFilter.value || s.status === statusFilter.value
-    const matchJenjang = !jenjangFilter.value || s.jenjang === jenjangFilter.value
-    const matchPaket = !paketFilter.value || s.paket === paketFilter.value
-    return matchQ && matchStatus && matchJenjang && matchPaket
-  })
-})
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / limit.value)))
 
 function statusBadgeClass(status) {
-  if (status === 'Aktif') return 'bg-success-soft text-on-success-soft'
-  if (status === 'Trial') return 'bg-warning-soft text-on-warning-soft'
-  if (status === 'Terkunci') return 'bg-error/10 text-error'
+  const s = (status || '').toLowerCase()
+  if (s === 'paid' || s === 'aktif' || s === 'active') return 'bg-success-soft text-on-success-soft'
+  if (s === 'trial') return 'bg-warning-soft text-on-warning-soft'
+  if (s === 'unpaid' || s === 'locked') return 'bg-error/10 text-error'
   return 'bg-surface-subtle text-text-secondary'
 }
 
-function paketBadgeClass(paket) {
-  if (paket === 'Lengkap') return 'bg-primary-soft text-primary border-primary/25'
-  if (paket === 'Standar') return 'bg-surface text-text-primary border-border-strong'
-  return 'bg-surface-subtle text-text-secondary border-border'
+async function fetchSchools() {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const res = await getSuperServiceSchoolsPaged({
+      page: page.value,
+      limit: limit.value,
+      search: searchQuery.value,
+      status: statusFilter.value,
+    })
+    schools.value = res.data
+    totalCount.value = res.meta?.total ?? res.data.length
+  } catch (err) {
+    const errCode = err?.code ? `[${err.code}] ` : ''
+    errorMessage.value = `${errCode}${err?.message || 'Gagal memuat daftar sekolah.'}`
+  } finally {
+    loading.value = false
+  }
 }
 
-function formatNumber(n) {
-  return new Intl.NumberFormat('id-ID').format(n)
+function onFilterChange() {
+  page.value = 1
+  fetchSchools()
 }
 
-function handleAction(school) {
-  servisStore.activateOrExtendSchool(school.id)
-  feedbackMessage.value = `Layanan untuk ${school.name} berhasil diaktifkan hingga 30 Des 2027.`
+function goToPage(newPage) {
+  if (newPage < 1 || newPage > totalPages.value) return
+  page.value = newPage
+  fetchSchools()
 }
+
+onMounted(() => {
+  fetchSchools()
+})
 </script>

@@ -59,13 +59,6 @@
                 <component :is="item.icon" class="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span class="font-label text-label-md truncate">{{ item.name }}</span>
               </span>
-              <span
-                v-if="item.badge !== undefined"
-                class="px-2 py-0.5 rounded-full font-mono text-[11px] tabular-nums shrink-0"
-                :class="isActive(item.path) ? 'bg-on-accent/15 text-on-accent' : 'bg-surface/10 text-border-strong'"
-              >
-                {{ item.badge }}
-              </span>
             </router-link>
           </div>
 
@@ -193,8 +186,8 @@ const mobileMenuOpen = ref(false)
 
 const operasiNavItems = computed(() => [
   { name: 'Ringkasan', path: '/super-service', icon: LayoutGrid },
-  { name: 'Sekolah', path: '/super-service/sekolah', icon: Building2, badge: servisStore.totalSchoolsCount },
-  { name: 'Monitoring Akun', path: '/super-service/monitoring-akun', icon: MonitorCheck, badge: servisStore.lockedAlertCount },
+  { name: 'Sekolah', path: '/super-service/sekolah', icon: Building2 },
+  { name: 'Monitoring Akun', path: '/super-service/monitoring-akun', icon: MonitorCheck },
   { name: 'Buat Admin & Visi-Misi', path: '/super-service/buat-admin-kop', icon: FilePlus2 },
   { name: 'Fitur & Paket', path: '/super-service/paket', icon: SlidersHorizontal },
   { name: 'Akun Superadmin', path: '/super-service/superadmin', icon: ShieldCheck },

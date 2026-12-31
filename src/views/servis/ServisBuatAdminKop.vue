@@ -110,9 +110,7 @@
                 Format `.jpg`, `.jpeg`, `.png`, `.webp` dengan ukuran maksimal 2 MB.
               </p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary font-label text-label-sm">
-              School Profile API
-            </span>
+            
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -218,9 +216,7 @@
                 Buat akun Admin TU untuk sekolah terpilih melalui <span class="font-mono">POST /accounts/admin</span>.
               </p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm">
-              Admin Tenant
-            </span>
+            
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -327,13 +323,9 @@
           <div class="flex items-center justify-between gap-3">
             <div>
               <h2 class="font-display text-title-md text-text-primary">4. Bahan Kop Surat Resmi</h2>
-              <p class="font-body text-body-sm text-text-secondary mt-0.5">
-                Disimpan ke API <span class="font-mono">PUT /school-profile</span> &amp; <span class="font-mono">POST /school-profile/logo-pemda</span>.
-              </p>
+              
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-primary-soft text-primary font-label text-label-sm">
-              Kop API
-            </span>
+           
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -388,8 +380,8 @@
                   uploadingTarget === 'logo-pemda'
                     ? 'Mengunggah Logo Pemda...'
                     : kopPreview.pemdaLogo
-                      ? 'Ganti Logo Pemda (API)'
-                      : 'Unggah Logo Pemda (API)'
+                      ? 'Ganti Logo Pemda'
+                      : 'Unggah Logo Pemda'
                 }}
                 <input
                   type="file"
@@ -485,6 +477,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useServisStore } from '../../stores/servis'
 import {
   getSuperServiceSchools,
@@ -510,6 +503,7 @@ import {
   UserPlus,
 } from 'lucide-vue-next'
 
+const route = useRoute()
 const servisStore = useServisStore()
 
 const dbSchools = ref([])
@@ -677,6 +671,16 @@ async function fetchSchoolsList() {
       label: s.name || s.schoolSlug,
       status: s.status,
     }))
+    const querySlug = typeof route.query.schoolSlug === 'string' ? route.query.schoolSlug.trim() : ''
+    if (querySlug) {
+      if (dbSchools.value.some((s) => s.slug === querySlug)) {
+        selectedPreset.value = querySlug
+      } else {
+        selectedPreset.value = '__custom__'
+        customSlug.value = querySlug
+      }
+      return
+    }
     if (!selectedPreset.value && dbSchools.value.length > 0) {
       selectedPreset.value = dbSchools.value[0].slug
     } else if (

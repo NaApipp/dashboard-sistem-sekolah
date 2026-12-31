@@ -119,6 +119,35 @@ export async function getSuperServiceSchools({ page = 1, limit = 100, search = '
   })
 }
 
+export async function getSuperServiceSchoolsPaged({ page = 1, limit = 50, search = '', status = 'all' } = {}) {
+  const session = getSuperServiceSession()
+  const token = session?.token || session?.accessToken
+  const params = new URLSearchParams()
+  if (page) params.set('page', String(page))
+  if (limit) params.set('limit', String(limit))
+  if (search && search.trim()) params.set('search', search.trim())
+  if (status) params.set('status', status)
+
+  const qs = params.toString()
+  const response = await fetch(`${BASE_URL}/api/v1/super-service/schools${qs ? `?${qs}` : ''}`, {
+    method: 'GET',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok || payload?.success === false) {
+    const err = new Error(payload?.error?.message || payload?.message || `HTTP ${response.status}`)
+    err.status = response.status
+    err.code = payload?.error?.code || 'API_ERROR'
+    throw err
+  }
+  return {
+    data: Array.isArray(payload?.data) ? payload.data : [],
+    meta: payload?.meta || { page, limit, total: Array.isArray(payload?.data) ? payload.data.length : 0 },
+  }
+}
+
 export async function getSchoolProfile(schoolSlug) {
   return superServiceTenantRequest(schoolSlug, '/school-profile', {
     method: 'GET',
