@@ -4,10 +4,7 @@ import { useAuthStore } from '../stores/auth'
 const routes = [
   {
     path: '/',
-    redirect: () => {
-      const defaultSlug = localStorage.getItem('sims_current_slug') || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
-      return `/${defaultSlug}/auth/login`
-    },
+    redirect: '/super-service/login',
   },
   {
     path: '/:schoolSlug/tenant-not-found',
@@ -30,12 +27,24 @@ const routes = [
     component: () => import('../views/auth/ResetPasswordView.vue'),
   },
   {
-    path: '/servis',
+    path: '/super-service/login',
+    name: 'SuperServiceLogin',
+    component: () => import('../views/servis/ServisLoginView.vue'),
+  },
+  {
+    path: '/super-service/lupa-password',
+    name: 'SuperServiceLupaPassword',
+    component: () => import('../views/servis/ServisLupaPasswordView.vue'),
+  },
+  {
+    path: '/super-service',
     component: () => import('../layouts/ServisLayout.vue'),
-    meta: { requiresAuth: true, allowedRoles: ['servis'] },
+    meta: { requiresAuth: true, allowedRoles: ['super_service', 'servis'] },
     children: [
       { path: '', name: 'AdminServisDashboard', component: () => import('../views/servis/ServisDashboardHome.vue') },
       { path: 'sekolah', name: 'ServisSekolah', component: () => import('../views/servis/ServisManajemenSekolah.vue') },
+      { path: 'monitoring-akun', name: 'ServisMonitoringAkun', component: () => import('../views/servis/ServisMonitoringAkun.vue') },
+      { path: 'buat-admin-kop', name: 'ServisBuatAdminKop', component: () => import('../views/servis/ServisBuatAdminKop.vue') },
       { path: 'superadmin', name: 'ServisSuperadmin', component: () => import('../views/servis/ServisAkunSuperadmin.vue') },
       { path: 'paket', name: 'ServisPaket', component: () => import('../views/servis/ServisFiturPaket.vue') },
       { path: 'konsultasi', name: 'ServisKonsultasi', component: () => import('../views/servis/ServisPermintaanKonsultasi.vue') },
@@ -43,6 +52,21 @@ const routes = [
       { path: 'kesehatan', name: 'ServisKesehatan', component: () => import('../views/servis/ServisKesehatanSistem.vue') },
       { path: 'keamanan', name: 'ServisKeamanan', component: () => import('../views/servis/ServisKeamananAkun.vue') },
     ],
+  },
+  {
+    path: '/servis/login',
+    redirect: '/super-service/login',
+  },
+  {
+    path: '/servis/lupa-password',
+    redirect: '/super-service/lupa-password',
+  },
+  {
+    path: '/servis/:pathMatch(.*)*',
+    redirect: (to) => {
+      const rest = Array.isArray(to.params.pathMatch) ? to.params.pathMatch.join('/') : to.params.pathMatch
+      return rest ? `/super-service/${rest}` : '/super-service'
+    },
   },
   {
     path: '/:schoolSlug/sekolah',
@@ -209,8 +233,7 @@ router.beforeEach(async (to) => {
       return { path: `/${savedSlug}${to.path}`, query: to.query, replace: true }
     }
     if (to.path === '/' || to.path === '') {
-      const defaultSlug = savedSlug || import.meta.env.VITE_SCHOOL_SLUG || 'sma-testing'
-      return { path: `/${defaultSlug}/auth/login`, replace: true }
+      return { path: '/super-service/login', replace: true }
     }
   }
 
@@ -228,6 +251,9 @@ router.beforeEach(async (to) => {
   const requiresAuth = to.matched.some((record) => record.meta?.requiresAuth)
   if (requiresAuth) {
     if (!auth.isAuthenticated) {
+      if (to.path.startsWith('/super-service') || to.path.startsWith('/servis')) {
+        return { path: '/super-service/login', query: { redirect: to.fullPath } }
+      }
       const slug = schoolSlug || localStorage.getItem('sims_current_slug') || 'sma-testing'
       return { path: `/${slug}/auth/login`, query: { redirect: to.fullPath } }
     }
@@ -236,6 +262,10 @@ router.beforeEach(async (to) => {
     if (allowedRoles.length > 0 && !allowedRoles.includes(auth.userRole)) {
       return { name: 'Unauthorized' }
     }
+  }
+
+  if (to.name === 'SuperServiceLogin' && auth.isAuthenticated && ['super_service', 'servis'].includes(auth.userRole)) {
+    return '/super-service'
   }
 
   if (to.name === 'Login' && auth.isAuthenticated) {
