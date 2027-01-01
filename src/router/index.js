@@ -141,7 +141,7 @@ const routes = [
       { path: '', redirect: { name: 'GuruDashboard' } },
       { path: 'dasbor', name: 'GuruDashboard', component: () => import('../views/guru/GuruDashboardHome.vue') },
       { path: 'jadwal', name: 'GuruJadwalMingguan', component: () => import('../views/guru/GuruJadwalMingguan.vue') },
-      { path: 'absensi', name: 'GuruAbsensi', component: () => import('../views/guru/GuruAbsensiKelas.vue') },
+      { path: 'absensi', name: 'GuruAbsensi', component: () => import('../views/guru/GuruAbsensi.vue') },
       { path: 'nilai', name: 'GuruNilai', component: () => import('../views/guru/GuruInputNilaiMapel.vue') },
       { path: 'jurnal', name: 'GuruJurnal', component: () => import('../views/guru/GuruJurnal.vue') },
       { path: 'pengumuman', name: 'GuruPengumuman', component: () => import('../views/guru/GuruPengumuman.vue') },

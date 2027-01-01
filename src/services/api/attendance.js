@@ -1,11 +1,29 @@
 import { http, httpList, buildQuery } from '../http'
 
 export async function getAttendances(params = {}) {
-  return await httpList('/attendances', { limit: 100, ...params })
+  const merged = { limit: 100, ...params }
+  const parsedLimit = Number(merged.limit)
+  merged.limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 100) : 100
+  return await httpList('/attendances', merged)
 }
 
 export async function createAttendance(data) {
-  return await http('/attendances', { method: 'POST', body: JSON.stringify(data) })
+  const payload = {
+    classId: data.classId,
+    date: data.date,
+    records: Array.isArray(data.records)
+      ? data.records.map((rec) => {
+          const item = {
+            studentId: rec.studentId,
+            status: rec.status,
+          }
+          const note = typeof rec.note === 'string' ? rec.note.trim() : ''
+          if (note) item.note = note
+          return item
+        })
+      : [],
+  }
+  return await http('/attendances', { method: 'POST', body: JSON.stringify(payload) })
 }
 
 export async function updateAttendance(id, data) {
@@ -14,7 +32,6 @@ export async function updateAttendance(id, data) {
 
 /**
  * Ekspor rekap absensi dari BE (GET /attendances/export?format=xlsx|csv -> file binary).
- * Jika endpoint belum tersedia di BE, melempar error agar FE fallback ke ekspor CSV lokal.
  */
 export async function exportAttendances(params = {}) {
   const query = buildQuery({ format: 'xlsx', ...params })
@@ -23,11 +40,9 @@ export async function exportAttendances(params = {}) {
 
 /**
  * Rekap total absensi per siswa/kelas untuk kebutuhan E-Rapor & Arsip
- * (GET /attendances/summary?academicYearId=&semester=&classId=).
- * Jika endpoint belum tersedia di BE, otomatis melempar error agar FE fallback
- * menghitung ringkasan dari GET /attendances.
  */
 export async function getAttendanceSummary(params = {}) {
   const query = buildQuery(params)
   return await http(`/attendances/summary${query}`)
 }
+
