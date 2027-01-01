@@ -478,7 +478,7 @@
                 :src="resolveTutWuriLogo(doc)"
                 alt=""
                 aria-hidden="true"
-                class="doc-watermark pointer-events-none select-none absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] object-contain opacity-[0.07] z-0"
+                class="doc-watermark pointer-events-none select-none absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] object-contain opacity-[0.07] mix-blend-multiply z-0"
               >
 
               <div class="relative z-10 flex flex-col gap-1.5">
@@ -545,17 +545,17 @@
                 </p>
               </div>
 
-              <div class="relative z-10 pt-2 grid grid-cols-[1fr_112px_1fr] items-end gap-3 text-[10.5px]">
+              <div class="relative z-10 pt-2 grid grid-cols-[1fr_112px_1fr] items-end gap-3 text-[10.5px] shrink-0">
                 <div aria-hidden="true" />
 
                 <div class="flex justify-center">
-                  <div class="w-[90px] h-[120px] border border-black flex items-center justify-center text-center text-[9.5px] overflow-hidden bg-white">
+                  <div class="w-[90px] h-[120px] border border-black flex items-center justify-center text-center text-[9.5px] overflow-hidden bg-white shrink-0">
                     <img
-                      v-if="resolveStudentPhoto(doc)"
+                      v-if="resolveStudentPhoto(doc) && !failedPhotoKeys.has(resolveDocPhotoKey(doc, idx))"
                       :src="resolveStudentPhoto(doc)"
                       :alt="`Foto 3x4 ${doc.student?.name || 'Siswa'}`"
                       class="w-full h-full object-cover object-top block"
-                      @error="onPhotoError"
+                      @error="() => markPhotoFailed(resolveDocPhotoKey(doc, idx))"
                     >
                     <span v-else class="px-1.5 font-medium">Foto 3x4</span>
                   </div>
@@ -567,51 +567,48 @@
                   </p>
                   <p>{{ doc.administration?.principalTitle || 'Kepala' }} {{ resolveSchoolName(doc) }}</p>
                   <img
-                    v-if="doc.administration?.principalSignature"
-                    :src="doc.administration.principalSignature"
+                    v-if="doc.administration?.principalSignature || settingsForm.principalSignature"
+                    :src="normalizeMediaUrl(doc.administration?.principalSignature || settingsForm.principalSignature)"
                     alt="Tanda tangan Kepala Sekolah"
-                    class="h-10 object-contain my-1 self-start"
+                    class="h-10 object-contain my-1 self-start mix-blend-multiply"
                   >
                   <div v-else class="h-11" />
-                  <p class="font-bold underline">{{ doc.administration?.principalName || 'Nama Kepsek' }}</p>
-                  <p class="text-[9.5px] font-mono">NIP. {{ doc.administration?.principalNip || '-' }}</p>
+                  <p class="font-bold underline">{{ doc.administration?.principalName || settingsForm.principalName || 'Nama Kepsek' }}</p>
+                  <p class="text-[9.5px] font-mono">NIP. {{ doc.administration?.principalNip || settingsForm.principalNip || '-' }}</p>
                 </div>
               </div>
             </section>
 
-            <!-- TEMPLATE IJAZAH (Standar Nasional: Garuda Tengah + Tut Wuri Kiri Atas & Watermark Belakang, Tanpa Kop Surat) -->
+            <!-- TEMPLATE IJAZAH (A4 210x297mm — Pasfoto 3x4 + TTD Kepsek selalu di bawah) -->
             <section
               v-else
-              class="doc-page doc-ijazah relative overflow-hidden flex flex-col justify-between text-[11.5px] leading-relaxed text-black px-8 py-7 bg-white border border-black/15 print:border-0"
+              class="doc-page doc-ijazah relative overflow-hidden flex flex-col justify-between text-[11px] leading-relaxed text-black px-8 py-7 bg-white border border-black/15 print:border-0 print:px-6 print:py-5"
             >
-              <!-- Watermark Tut Wuri Handayani -->
               <img
                 v-if="resolveTutWuriLogo(doc)"
                 :src="resolveTutWuriLogo(doc)"
                 alt=""
                 aria-hidden="true"
-                class="doc-watermark ijazah-watermark pointer-events-none select-none absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] object-contain opacity-[0.08] z-0"
+                class="doc-watermark ijazah-watermark pointer-events-none select-none absolute left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] object-contain opacity-[0.07] mix-blend-multiply z-0"
               >
 
-              <div class="relative z-10 flex flex-col gap-4">
-                <!-- Baris No. Ijazah kanan atas -->
+              <div class="relative z-10 flex flex-col gap-3">
                 <div class="flex justify-end items-center gap-2 text-[10.5px]">
                   <span>No. Ijazah:</span>
-                  <span class="font-mono border-b border-black min-w-[160px] text-center pb-[1px]">
+                  <span class="font-mono border-b border-black min-w-[165px] text-center pb-[1px]">
                     {{ doc.graduation?.certificateNumber || '' }}
                   </span>
                 </div>
 
-                <!-- Header blangko nasional: Tut Wuri kiri atas + Garuda tengah -->
                 <div class="grid grid-cols-[1fr_96px_1fr] items-start gap-2">
-                  <div class="flex items-center gap-2 pt-1">
+                  <div class="flex items-center gap-2 pt-0.5 min-w-0">
                     <img
                       v-if="resolveTutWuriLogo(doc)"
                       :src="resolveTutWuriLogo(doc)"
                       alt="Logo Tut Wuri Handayani"
-                      class="w-10 h-10 object-contain shrink-0"
+                      class="w-10 h-10 object-contain shrink-0 block mix-blend-multiply"
                     >
-                    <p class="text-[7px] font-semibold uppercase leading-[1.2] text-left max-w-[140px]">
+                    <p class="text-[7px] font-semibold uppercase leading-[1.2] text-left max-w-[145px]">
                       {{ resolveNomenklaturKementerian(doc) }}
                     </p>
                   </div>
@@ -621,7 +618,7 @@
                       v-if="resolveGarudaLogo(doc)"
                       :src="resolveGarudaLogo(doc)"
                       alt="Garuda Pancasila"
-                      class="w-[62px] h-[62px] object-contain"
+                      class="w-[62px] h-[62px] object-contain block mix-blend-multiply"
                     >
                     <div
                       v-else
@@ -634,16 +631,15 @@
                   <div aria-hidden="true" />
                 </div>
 
-                <!-- Judul Kementerian & IJAZAH -->
-                <div class="text-center flex flex-col items-center gap-0.5 mt-1">
-                  <p class="text-[9.5px] font-semibold uppercase tracking-wide leading-tight max-w-[420px]">
+                <div class="text-center flex flex-col items-center gap-0.5">
+                  <p class="text-[9.5px] font-semibold uppercase tracking-wide leading-tight max-w-[440px]">
                     {{ resolveNomenklaturKementerian(doc) }}
                   </p>
-                  <h2 class="font-bold text-[19px] tracking-[0.22em] mt-3">IJAZAH</h2>
-                  <p class="text-[9px] italic border-b border-black/70 px-6 pb-0.5 mt-0.5">
+                  <h2 class="font-bold text-[19px] tracking-[0.22em] mt-2">IJAZAH</h2>
+                  <p class="text-[9px] italic border-b border-black/70 px-6 pb-0.5">
                     {{ doc.graduation?.educationLevelLabel || 'PENDIDIKAN MENENGAH' }}
                   </p>
-                  <p class="text-[10.5px] font-semibold uppercase mt-1.5 tracking-wide">
+                  <p class="text-[10.5px] font-semibold uppercase mt-1 tracking-wide">
                     TAHUN AJARAN
                     <span class="inline-block border-b border-black min-w-[100px] text-center font-mono">
                       {{ doc.graduation?.academicYear || '.... / ....' }}
@@ -651,23 +647,22 @@
                   </p>
                 </div>
 
-                <!-- Blok isi Ijazah -->
-                <div class="flex flex-col gap-3.5 mt-3">
-                  <div class="grid grid-cols-[165px_12px_1fr] gap-y-1.5 pl-10 text-[11px] max-w-[540px]">
+                <div class="flex flex-col gap-3 mt-2">
+                  <div class="grid grid-cols-[165px_12px_1fr] gap-y-1 pl-10 text-[11px] max-w-[540px]">
                     <span class="font-medium">Program Keahlian</span><span>:</span>
                     <span class="border-b border-black/80 pb-[1px]">{{ doc.graduation?.major || '' }}</span>
                     <span class="font-medium">Kompetensi Keahlian</span><span>:</span>
                     <span class="border-b border-black/80 pb-[1px]">{{ doc.graduation?.className || '' }}</span>
                   </div>
 
-                  <div class="text-center flex flex-col items-center gap-1.5 my-1">
+                  <div class="text-center flex flex-col items-center gap-1">
                     <p class="text-[10.5px]">Dengan ini menyatakan bahwa</p>
                     <p class="font-bold text-[14px] uppercase tracking-wide border-b border-black px-8 pb-0.5 min-w-[300px]">
                       {{ doc.student?.name || '' }}
                     </p>
                   </div>
 
-                  <div class="grid grid-cols-[195px_12px_1fr] gap-y-1.5 pl-14 text-[11px] max-w-[580px]">
+                  <div class="grid grid-cols-[195px_12px_1fr] gap-y-1 pl-14 text-[11px] max-w-[580px]">
                     <span>tempat, tanggal lahir</span><span>:</span>
                     <span class="border-b border-black/80 pb-[1px]">
                       {{ doc.student?.birthPlace || '-' }}, {{ doc.student?.tanggal_lahir || '-' }}
@@ -676,19 +671,19 @@
                     <span class="font-mono border-b border-black/80 pb-[1px]">{{ doc.student?.nisn || '' }}</span>
                   </div>
 
-                  <div class="text-center my-1.5">
+                  <div class="text-center my-1">
                     <p class="font-bold text-[17px] tracking-[0.38em]">L U L U S</p>
-                    <p class="text-[10.5px] mt-0.5">dari,</p>
+                    <p class="text-[10.5px]">dari,</p>
                   </div>
 
-                  <div class="grid grid-cols-[195px_12px_1fr] gap-y-1.5 pl-14 text-[11px] max-w-[580px]">
+                  <div class="grid grid-cols-[195px_12px_1fr] gap-y-1 pl-14 text-[11px] max-w-[580px]">
                     <span>satuan pendidikan</span><span>:</span>
                     <span class="border-b border-black/80 pb-[1px]">{{ resolveSchoolName(doc) }}</span>
                     <span>Nomor Pokok Sekolah Nasional</span><span>:</span>
                     <span class="font-mono border-b border-black/80 pb-[1px]">{{ doc.school?.npsn || '' }}</span>
                   </div>
 
-                  <p class="text-[10.5px] pl-10 leading-[1.85] max-w-[640px] mt-1">
+                  <p class="text-[10.5px] pl-10 leading-[1.8] max-w-[640px]">
                     berdasarkan Keputusan Kepala
                     <span class="inline-block border-b border-black/80 min-w-[160px] text-center font-medium px-2">
                       {{ resolveSchoolName(doc) }}
@@ -706,16 +701,15 @@
                 </div>
               </div>
 
-              <!-- Footer Pasfoto 3x4 + TTD Kepala -->
-              <div class="relative z-10 grid grid-cols-2 items-end text-[11px] pt-6">
+              <div class="relative z-10 grid grid-cols-2 items-end text-[11px] pt-6 mt-4 shrink-0">
                 <div class="flex justify-center">
-                  <div class="w-[92px] h-[122px] border border-dashed border-black flex items-center justify-center text-center text-[9px] leading-snug overflow-hidden bg-white/85">
+                  <div class="w-[92px] h-[122px] border border-dashed border-black flex items-center justify-center text-center text-[9px] leading-snug overflow-hidden bg-white shrink-0">
                     <img
-                      v-if="resolveStudentPhoto(doc)"
+                      v-if="resolveStudentPhoto(doc) && !failedPhotoKeys.has(resolveDocPhotoKey(doc, idx))"
                       :src="resolveStudentPhoto(doc)"
                       :alt="`Pasfoto ${doc.student?.name || 'Siswa'}`"
                       class="w-full h-full object-cover object-top block"
-                      @error="onPhotoError"
+                      @error="() => markPhotoFailed(resolveDocPhotoKey(doc, idx))"
                     >
                     <span v-else class="px-2">
                       pasfoto<br>3x4 cm<br>hitam putih<br>atau<br>berwarna
@@ -724,22 +718,22 @@
                 </div>
 
                 <div class="text-left pl-6 flex flex-col">
-                  <p class="border-b border-black/80 pb-0.5 w-52">
+                  <p class="border-b border-black/80 pb-0.5 w-56">
                     {{ doc.administration?.endorsementPlace || settingsForm.endorsementPlace || '' }}{{ (doc.administration?.endorsementDate || doc.graduation?.graduationDate) ? `, ${doc.administration?.endorsementDate || doc.graduation?.graduationDate}` : '' }}
                   </p>
                   <p class="mt-0.5">{{ doc.administration?.principalTitle || 'Kepala' }},</p>
                   <img
-                    v-if="doc.administration?.principalSignature"
-                    :src="doc.administration.principalSignature"
+                    v-if="doc.administration?.principalSignature || settingsForm.principalSignature"
+                    :src="normalizeMediaUrl(doc.administration?.principalSignature || settingsForm.principalSignature)"
                     alt="Tanda tangan Kepala Sekolah"
-                    class="h-11 object-contain my-1 self-start"
+                    class="h-11 object-contain my-1 self-start mix-blend-multiply"
                   >
                   <div v-else class="h-12" />
-                  <p class="font-semibold border-b border-black pb-[1px] w-52">
-                    {{ doc.administration?.principalName || '' }}
+                  <p class="font-semibold border-b border-black pb-[1px] w-56">
+                    {{ doc.administration?.principalName || settingsForm.principalName || '' }}
                   </p>
                   <p class="text-[10px] font-mono mt-0.5">
-                    NIP. {{ doc.administration?.principalNip || '' }}
+                    NIP. {{ doc.administration?.principalNip || settingsForm.principalNip || '' }}
                   </p>
                 </div>
               </div>
@@ -827,14 +821,14 @@
       </div>
     </div>
 
-    <!-- Modal Pengaturan Pengesahan -->
+    <!-- Modal Pengaturan Pengesahan & Identitas Nasional -->
     <div
       v-if="settingsModalOpen"
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-secondary/60 backdrop-blur-sm print:hidden"
     >
-      <div class="bg-surface border border-border rounded-2xl shadow-xl max-w-lg w-full p-gutter-lg flex flex-col gap-4">
+      <div class="bg-surface border border-border rounded-2xl shadow-xl max-w-2xl w-full p-gutter-lg flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between border-b border-border pb-3">
-          <h2 class="font-headline text-title-lg text-text-primary">Pengaturan Pengesahan Rapor</h2>
+          <h2 class="font-headline text-title-lg text-text-primary">Pengaturan Pengesahan &amp; Identitas Cetak</h2>
           <button
             type="button"
             @click="settingsModalOpen = false"
@@ -845,7 +839,7 @@
           </button>
         </div>
 
-        <form @submit.prevent="saveSettings" class="flex flex-col gap-3">
+        <form @submit.prevent="saveSettings" class="flex flex-col gap-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-label text-label-sm text-text-secondary mb-1">Tempat Pengesahan</label>
@@ -866,14 +860,94 @@
               <input v-model.trim="settingsForm.principalName" type="text" required class="w-full rounded-md border-border text-body-sm">
             </div>
           </div>
-          <div>
-            <label class="block font-label text-label-sm text-text-secondary mb-1">NIP Kepala Sekolah</label>
-            <input v-model.trim="settingsForm.principalNip" type="text" class="w-full rounded-md border-border font-mono text-body-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-label text-label-sm text-text-secondary mb-1">NIP Kepala Sekolah</label>
+              <input v-model.trim="settingsForm.principalNip" type="text" class="w-full rounded-md border-border font-mono text-body-sm">
+            </div>
+            <div>
+              <label class="block font-label text-label-sm text-text-secondary mb-1">Tanda Tangan (Base64 Data URL, opsional)</label>
+              <input v-model.trim="settingsForm.principalSignature" type="text" placeholder="data:image/png;base64,..." class="w-full rounded-md border-border font-mono text-body-sm">
+            </div>
           </div>
-          <div>
-            <label class="block font-label text-label-sm text-text-secondary mb-1">Tanda Tangan (Base64 Data URL, opsional)</label>
-            <input v-model.trim="settingsForm.principalSignature" type="text" placeholder="data:image/png;base64,..." class="w-full rounded-md border-border font-mono text-body-sm">
+
+          <div class="border-t border-border pt-3 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-label text-label-md text-text-primary">Logo Garuda, Tut Wuri Handayani &amp; Nomenklatur</h3>
+                <p class="font-body text-body-xs text-text-secondary">
+                  Upload PNG transparan (maks 2 MB) atau reset ke default backend.
+                </p>
+              </div>
+              <button
+                type="button"
+                :disabled="Boolean(savingAsset)"
+                @click="resetNationalAssets"
+                class="px-3 py-1.5 rounded-md border border-border bg-surface hover:bg-surface-subtle font-label text-label-xs cursor-pointer disabled:opacity-50"
+              >
+                Reset ke Default
+              </button>
+            </div>
+
+            <div>
+              <label class="block font-label text-label-sm text-text-secondary mb-1">Nomenklatur Kementerian</label>
+              <input
+                v-model.trim="nomenklaturForm"
+                type="text"
+                placeholder="KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH REPUBLIK INDONESIA"
+                class="w-full rounded-md border-border text-body-sm"
+              >
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 rounded-lg border border-border bg-surface-subtle/40 flex flex-col gap-2">
+                <span class="font-label text-label-sm text-text-primary">Logo Garuda Pancasila</span>
+                <div class="h-16 flex items-center justify-center bg-white border border-border rounded p-1">
+                  <img
+                    v-if="schoolProfileCache.logoGaruda"
+                    :src="normalizeMediaUrl(schoolProfileCache.logoGaruda)"
+                    alt="Preview Logo Garuda"
+                    class="max-h-full object-contain mix-blend-multiply"
+                  >
+                  <span v-else class="text-xs text-text-secondary">Default Backend</span>
+                </div>
+                <label class="inline-flex items-center justify-center px-3 py-1.5 rounded-md border border-border bg-surface hover:bg-surface-subtle font-label text-label-xs cursor-pointer">
+                  <span>{{ savingAsset === 'garuda' ? 'Mengunggah...' : 'Upload Logo Garuda' }}</span>
+                  <input
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    class="sr-only"
+                    :disabled="Boolean(savingAsset)"
+                    @change="(e) => onAssetFileChange(e, 'garuda')"
+                  >
+                </label>
+              </div>
+
+              <div class="p-3 rounded-lg border border-border bg-surface-subtle/40 flex flex-col gap-2">
+                <span class="font-label text-label-sm text-text-primary">Logo Tut Wuri Handayani</span>
+                <div class="h-16 flex items-center justify-center bg-white border border-border rounded p-1">
+                  <img
+                    v-if="schoolProfileCache.logoTutWuriHandayani"
+                    :src="normalizeMediaUrl(schoolProfileCache.logoTutWuriHandayani)"
+                    alt="Preview Logo Tut Wuri Handayani"
+                    class="max-h-full object-contain mix-blend-multiply"
+                  >
+                  <span v-else class="text-xs text-text-secondary">Default Backend</span>
+                </div>
+                <label class="inline-flex items-center justify-center px-3 py-1.5 rounded-md border border-border bg-surface hover:bg-surface-subtle font-label text-label-xs cursor-pointer">
+                  <span>{{ savingAsset === 'tut-wuri' ? 'Mengunggah...' : 'Upload Logo Tut Wuri' }}</span>
+                  <input
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    class="sr-only"
+                    :disabled="Boolean(savingAsset)"
+                    @change="(e) => onAssetFileChange(e, 'tut-wuri')"
+                  >
+                </label>
+              </div>
+            </div>
           </div>
+
           <div class="flex justify-end gap-2 pt-2 border-t border-border">
             <button type="button" @click="settingsModalOpen = false" class="px-4 py-2 rounded-md border border-border font-label text-label-md cursor-pointer">
               Batal
@@ -1016,37 +1090,40 @@
             <section
               v-for="(rep, rIdx) in reportPrintList"
               :key="rep.id || rIdx"
-              class="doc-page relative overflow-hidden flex flex-col justify-between gap-4 text-[12px] leading-snug text-black bg-white print:gap-3 print:text-[10.5px] print:leading-tight"
+              class="doc-page relative overflow-hidden flex flex-col justify-between gap-4 text-[11.5px] leading-snug text-black bg-white px-7 py-6 border border-black/15 print:border-0 print:px-5 print:py-4 print:gap-2.5 print:text-[10px] print:leading-tight"
             >
+              <!-- Watermark Tut Wuri Handayani menyatu tanpa kotak -->
               <img
                 v-if="resolveTutWuriLogo(rep)"
                 :src="resolveTutWuriLogo(rep)"
                 alt=""
                 aria-hidden="true"
-                class="doc-watermark pointer-events-none select-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] object-contain opacity-[0.06] z-0"
+                class="doc-watermark pointer-events-none select-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] object-contain opacity-[0.06] mix-blend-multiply z-0"
               >
 
-              <div class="relative z-10 flex flex-col gap-3 print:gap-2.5">
+              <div class="relative z-10 flex flex-col gap-3 print:gap-2">
                 <SchoolLetterhead :school="rep.school" variant="formal" />
 
-                <h3 class="text-center font-bold text-[15px] tracking-tight print:text-[13px]">
+                <h3 class="text-center font-bold text-[14.5px] tracking-tight print:text-[12.5px]">
                   {{ reportType === 'promotion' ? 'Laporan Hasil Belajar (Rapor) & Keputusan Kenaikan Kelas' : 'Format Laporan Hasil Belajar (Rapor) Jenjang SMA' }}
                 </h3>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-[12px] print:grid-cols-2 print:gap-x-6 print:gap-y-0.5 print:text-[10.5px]">
-                  <div class="grid grid-cols-[118px_10px_1fr]"><span>Nama Peserta Didik</span><span>:</span><span class="font-medium">{{ rep.student?.name || '-' }}</span></div>
-                  <div class="grid grid-cols-[110px_10px_1fr]"><span>Kelas</span><span>:</span><span>{{ rep.class?.name || '-' }}</span></div>
-                  <div class="grid grid-cols-[118px_10px_1fr]"><span>NISN</span><span>:</span><span class="font-mono">{{ rep.student?.nisn || '-' }}</span></div>
-                  <div class="grid grid-cols-[110px_10px_1fr]"><span>Fase</span><span>:</span><span>{{ resolvePhase(rep.class?.grade) }}</span></div>
-                  <div class="grid grid-cols-[118px_10px_1fr]"><span>Sekolah</span><span>:</span><span>{{ resolveSchoolName(rep) }}</span></div>
-                  <div class="grid grid-cols-[110px_10px_1fr]"><span>Semester</span><span>:</span><span class="capitalize">{{ rep.semester || '-' }}</span></div>
-                  <div class="grid grid-cols-[118px_10px_1fr]"><span>Alamat</span><span>:</span><span>{{ rep.student?.address || '-' }}</span></div>
-                  <div class="grid grid-cols-[110px_10px_1fr]"><span>Tahun Pelajaran</span><span>:</span><span>{{ rep.academicYear?.year || '-' }}</span></div>
+                <!-- Identitas Siswa 2 Kolom Sejajar -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-[11px] print:grid-cols-2 print:gap-x-6 print:gap-y-0.5 print:text-[10px]">
+                  <div class="grid grid-cols-[120px_10px_1fr]"><span>Nama Peserta Didik</span><span>:</span><span class="font-semibold">{{ rep.student?.name || '-' }}</span></div>
+                  <div class="grid grid-cols-[115px_10px_1fr]"><span>Kelas</span><span>:</span><span>{{ rep.class?.name || '-' }}</span></div>
+                  <div class="grid grid-cols-[120px_10px_1fr]"><span>NISN</span><span>:</span><span class="font-mono">{{ rep.student?.nisn || '-' }}</span></div>
+                  <div class="grid grid-cols-[115px_10px_1fr]"><span>Fase</span><span>:</span><span>{{ resolvePhase(rep.class?.grade) }}</span></div>
+                  <div class="grid grid-cols-[120px_10px_1fr]"><span>Sekolah</span><span>:</span><span>{{ resolveSchoolName(rep) }}</span></div>
+                  <div class="grid grid-cols-[115px_10px_1fr]"><span>Semester</span><span>:</span><span class="capitalize">{{ rep.semester || '-' }}</span></div>
+                  <div class="grid grid-cols-[120px_10px_1fr]"><span>Alamat</span><span>:</span><span>{{ rep.student?.address || '-' }}</span></div>
+                  <div class="grid grid-cols-[115px_10px_1fr]"><span>Tahun Pelajaran</span><span>:</span><span>{{ rep.academicYear?.year || '-' }}</span></div>
                 </div>
 
-                <table class="w-full border-collapse border border-black text-[12px] print:text-[10px]">
+                <!-- Tabel Nilai -->
+                <table class="w-full border-collapse border border-black text-[11px] print:text-[9.5px] bg-transparent">
                   <thead>
-                    <tr class="bg-neutral-200 text-black">
+                    <tr class="bg-neutral-100 text-black">
                       <th class="border border-black px-2 py-1.5 w-11 text-center font-semibold">No</th>
                       <th class="border border-black px-3 py-1.5 text-left font-semibold">Mata Pelajaran</th>
                       <th class="border border-black px-2 py-1.5 w-20 text-center font-semibold">Nilai Akhir</th>
@@ -1066,10 +1143,11 @@
                   </tbody>
                 </table>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start print:grid-cols-2 print:gap-4">
-                  <table class="w-full max-w-sm border-collapse border border-black text-[12px] print:text-[10px]">
+                <!-- Ketidakhadiran + Catatan & Keputusan Sejajar -->
+                <div class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-4 items-start print:grid-cols-[240px_1fr] print:gap-4">
+                  <table class="w-full border-collapse border border-black text-[11px] print:text-[9.5px] bg-white">
                     <thead>
-                      <tr class="bg-neutral-200 text-black">
+                      <tr class="bg-neutral-100 text-black">
                         <th colspan="2" class="border border-black px-3 py-1 text-center font-semibold">Ketidakhadiran</th>
                       </tr>
                     </thead>
@@ -1080,10 +1158,16 @@
                     </tbody>
                   </table>
 
-                  <div class="flex flex-col gap-1.5 text-[12px] md:pl-4 print:text-[10px]">
-                    <div><span class="font-semibold">Tempat, Tanggal rapor:</span> <span>{{ rep.administration?.endorsementPlace || '-' }}, {{ rep.administration?.endorsementDate || '-' }}</span></div>
-                    <div class="border border-black rounded p-2 bg-white"><span class="font-semibold block mb-0.5">Catatan Wali Kelas:</span><span>{{ rep.homeroomNotes || '-' }}</span></div>
-                    <div v-if="reportType === 'promotion'" class="border border-black rounded p-2 bg-neutral-100">
+                  <div class="flex flex-col gap-1.5 text-[11px] print:text-[9.5px]">
+                    <div class="text-right">
+                      <span class="font-semibold">Tempat, Tanggal rapor:</span>
+                      <span> {{ rep.administration?.endorsementPlace || settingsForm.endorsementPlace || '-' }}, {{ rep.administration?.endorsementDate || settingsForm.endorsementDate || '-' }}</span>
+                    </div>
+                    <div class="border border-black rounded px-3 py-1.5 bg-white">
+                      <span class="font-semibold block mb-0.5">Catatan Wali Kelas:</span>
+                      <span>{{ rep.homeroomNotes || '-' }}</span>
+                    </div>
+                    <div v-if="reportType === 'promotion'" class="border border-black rounded px-3 py-1.5 bg-neutral-50">
                       <span class="font-semibold block mb-0.5">Keputusan:</span>
                       <span>{{ formatDecisionLabel(rep) === '-' ? 'Belum ditetapkan oleh wali kelas.' : `Keputusan: ${formatDecisionLabel(rep).toUpperCase()}.` }}</span>
                     </div>
@@ -1091,8 +1175,9 @@
                 </div>
               </div>
 
-              <div class="relative z-10 pt-5 text-[12px] flex flex-col gap-6 print:pt-4 print:text-[10px] print:gap-4">
-                <div class="grid grid-cols-2 gap-6 text-center">
+              <!-- Blok Tanda Tangan Rapi & Proporsional -->
+              <div class="relative z-10 pt-5 text-[11px] flex flex-col gap-5 print:pt-4 print:text-[9.5px] print:gap-4 shrink-0">
+                <div class="grid grid-cols-2 gap-8 text-center">
                   <div class="flex flex-col items-center">
                     <p class="mb-12 print:mb-10">TTD Orang Tua Peserta Didik</p>
                     <p class="font-medium underline">
@@ -1102,7 +1187,7 @@
                   <div class="flex flex-col items-center">
                     <p class="mb-12 print:mb-10">TTD Wali Kelas</p>
                     <p class="font-medium underline">{{ rep.homeroomTeacher?.name || '-' }}</p>
-                    <p class="text-[11px] font-mono print:text-[9px]">
+                    <p class="text-[10px] font-mono print:text-[8.5px]">
                       NIP. {{ rep.homeroomTeacher?.nip || '-' }}
                     </p>
                   </div>
@@ -1111,15 +1196,15 @@
                 <div class="flex flex-col items-center text-center">
                   <p class="mb-1 print:mb-0.5">TTD Kepala Sekolah</p>
                   <img
-                    v-if="rep.administration?.principalSignature"
-                    :src="rep.administration.principalSignature"
+                    v-if="rep.administration?.principalSignature || settingsForm.principalSignature"
+                    :src="normalizeMediaUrl(rep.administration?.principalSignature || settingsForm.principalSignature)"
                     alt="Tanda tangan Kepala Sekolah"
-                    class="h-10 object-contain mb-0.5 print:h-8"
+                    class="h-10 object-contain mb-0.5 mix-blend-multiply print:h-8"
                   >
                   <div v-else class="h-10 print:h-8" />
-                  <p class="font-medium underline">{{ rep.administration?.principalName || '-' }}</p>
-                  <p class="text-[11px] font-mono print:text-[9px]">
-                    NIP. {{ rep.administration?.principalNip || '-' }}
+                  <p class="font-medium underline">{{ rep.administration?.principalName || settingsForm.principalName || '-' }}</p>
+                  <p class="text-[10px] font-mono print:text-[8.5px]">
+                    NIP. {{ rep.administration?.principalNip || settingsForm.principalNip || '-' }}
                   </p>
                 </div>
               </div>
@@ -1165,6 +1250,7 @@ const router = useRouter()
 
 const MODE_STORAGE_KEY = 'tu_rapor_mode_v1'
 const NOTIFY_STORAGE_KEY = 'tu_rapor_last_notify_v1'
+const DEFAULT_NOMENKLATUR = 'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH REPUBLIK INDONESIA'
 
 const schoolProfileCache = ref({
   schoolName: '',
@@ -1180,9 +1266,9 @@ const schoolProfileCache = ref({
 })
 
 const studentPhotoCache = ref(new Map())
+const failedPhotoKeys = ref(new Set())
 
-const resolveActiveSlug = () =>
-  String(route.params?.schoolSlug || '').trim()
+const resolveActiveSlug = () => String(route.params?.schoolSlug || '').trim()
 
 const resolveApiBaseUrl = () =>
   (
@@ -1191,32 +1277,57 @@ const resolveApiBaseUrl = () =>
     'https://api-ternant-v2.vercel.app'
   ).replace(/\/+$/, '')
 
-const readTenantSession = (slug) => {
-  if (!slug) return null
-  const keys = [`sims_auth_${slug}`, `session:${slug}`]
+const extractTokenFromObj = (obj) => {
+  if (!obj || typeof obj !== 'object') return ''
+  return String(
+    obj.accessToken ||
+      obj.access_token ||
+      obj.token ||
+      obj.jwt ||
+      obj.data?.accessToken ||
+      obj.data?.access_token ||
+      obj.data?.token ||
+      ''
+  ).trim()
+}
+
+const readAuthToken = (slug) => {
+  const candidates = []
+  if (slug) {
+    candidates.push(`sims_auth_${slug}`, `session:${slug}`, `auth_${slug}`, `token_${slug}`)
+  }
+  candidates.push('sims_auth', 'auth_token', 'accessToken', 'access_token', 'token')
+
   for (const storage of [sessionStorage, localStorage]) {
-    for (const key of keys) {
+    for (const key of candidates) {
       try {
         const raw = storage.getItem(key)
         if (!raw) continue
+        if (raw.startsWith('eyJ') || raw.startsWith('Bearer ')) {
+          return raw.replace(/^Bearer\s+/i, '').trim()
+        }
         const parsed = JSON.parse(raw)
-        if (parsed && typeof parsed === 'object') return parsed
+        const token = extractTokenFromObj(parsed)
+        if (token) return token
       } catch {}
     }
   }
-  return null
+  return ''
+}
+
+const persistSchoolProfileCache = (slug, profile) => {
+  try {
+    const serialized = JSON.stringify(profile)
+    if (slug) localStorage.setItem(`sims_school_profile_${slug}`, serialized)
+    localStorage.setItem('sims_school_profile', serialized)
+  } catch {}
 }
 
 const loadSchoolProfileCache = () => {
   try {
     const slug = resolveActiveSlug()
     const keys = slug
-      ? [
-          `sims_school_profile_${slug}`,
-          `sims_school_settings_${slug}`,
-          'sims_school_profile',
-          'sims_school_settings',
-        ]
+      ? [`sims_school_profile_${slug}`, `sims_school_settings_${slug}`]
       : ['sims_school_profile', 'sims_school_settings']
 
     const merged = {
@@ -1253,16 +1364,34 @@ const loadSchoolProfileCache = () => {
   } catch {}
 }
 
+const applySchoolProfilePayload = (src) => {
+  if (!src || typeof src !== 'object') return
+  const slug = resolveActiveSlug()
+  const prev = schoolProfileCache.value
+  const nextProfile = {
+    schoolName: src.schoolName ?? src.name ?? prev.schoolName ?? '',
+    logo_sekolah: src.logo_sekolah ?? src.logoUrl ?? src.schoolLogo ?? prev.logo_sekolah ?? '',
+    logoPemda: src.logoPemda ?? src.logo_pemda ?? src.pemdaLogo ?? prev.logoPemda ?? '',
+    logoGaruda: src.logoGaruda ?? src.logo_garuda ?? src.garudaLogo ?? prev.logoGaruda ?? '',
+    logoTutWuriHandayani: src.logoTutWuriHandayani ?? src.logo_tut_wuri_handayani ?? src.tutWuriLogo ?? prev.logoTutWuriHandayani ?? '',
+    nomenklaturKementerian: src.nomenklaturKementerian ?? src.nomenklatur_kementerian ?? prev.nomenklaturKementerian ?? '',
+    kopBaris1: src.kopBaris1 ?? src.kop_baris_1 ?? src.headerLine1 ?? prev.kopBaris1 ?? '',
+    kopBaris2: src.kopBaris2 ?? src.kop_baris_2 ?? src.headerLine2 ?? prev.kopBaris2 ?? '',
+    alamatLengkap: src.alamatLengkap ?? src.address ?? prev.alamatLengkap ?? '',
+    teleponEmailKop: src.teleponEmailKop ?? src.contactLine ?? prev.teleponEmailKop ?? '',
+  }
+  schoolProfileCache.value = nextProfile
+  persistSchoolProfileCache(slug, nextProfile)
+}
+
 const fetchSchoolProfileFromApi = async () => {
   const slug = resolveActiveSlug()
   if (!slug) return
 
   const baseUrl = resolveApiBaseUrl()
-  const session = readTenantSession(slug)
-  const token = session?.accessToken || session?.token || ''
+  const token = readAuthToken(slug)
   const headers = token ? { Authorization: `Bearer ${token}` } : {}
-  const encodedSlug = encodeURIComponent(slug)
-  const url = `${baseUrl}/api/v1/${encodedSlug}/school-profile`
+  const url = `${baseUrl}/api/v1/${encodeURIComponent(slug)}/school-profile`
 
   try {
     let json = null
@@ -1272,30 +1401,8 @@ const fetchSchoolProfileFromApi = async () => {
     } else {
       json = await http('/school-profile').catch(() => null)
     }
-
     const src = json?.data?.data || json?.data || json?.school || json
-    if (!src || typeof src !== 'object') return
-
-    const prev = schoolProfileCache.value
-    const nextProfile = {
-      schoolName: src.schoolName || src.name || prev.schoolName || '',
-      logo_sekolah: src.logo_sekolah || src.logoUrl || src.schoolLogo || prev.logo_sekolah || '',
-      logoPemda: src.logoPemda || src.logo_pemda || src.pemdaLogo || prev.logoPemda || '',
-      logoGaruda: src.logoGaruda || src.logo_garuda || src.garudaLogo || prev.logoGaruda || '',
-      logoTutWuriHandayani: src.logoTutWuriHandayani || src.logo_tut_wuri_handayani || src.tutWuriLogo || prev.logoTutWuriHandayani || '',
-      nomenklaturKementerian: src.nomenklaturKementerian || src.nomenklatur_kementerian || prev.nomenklaturKementerian || '',
-      kopBaris1: src.kopBaris1 || src.kop_baris_1 || src.headerLine1 || prev.kopBaris1 || '',
-      kopBaris2: src.kopBaris2 || src.kop_baris_2 || src.headerLine2 || prev.kopBaris2 || '',
-      alamatLengkap: src.alamatLengkap || src.address || prev.alamatLengkap || '',
-      teleponEmailKop: src.teleponEmailKop || src.contactLine || prev.teleponEmailKop || '',
-    }
-
-    schoolProfileCache.value = nextProfile
-    try {
-      const serialized = JSON.stringify(nextProfile)
-      localStorage.setItem(`sims_school_profile_${slug}`, serialized)
-      localStorage.setItem('sims_school_profile', serialized)
-    } catch {}
+    applySchoolProfilePayload(src)
   } catch {}
 }
 
@@ -1306,7 +1413,7 @@ const resolveNomenklaturKementerian = (doc) =>
   doc?.school?.nomenklaturKementerian ||
   doc?.school?.nomenklatur_kementerian ||
   schoolProfileCache.value.nomenklaturKementerian ||
-  'KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH REPUBLIK INDONESIA'
+  DEFAULT_NOMENKLATUR
 
 const normalizeMediaUrl = (raw) => {
   const val = String(raw || '').trim()
@@ -1320,11 +1427,7 @@ const resolveTutWuriLogo = (doc) => {
   const s = doc?.school || {}
   const cache = schoolProfileCache.value
   return normalizeMediaUrl(
-    s.logoTutWuriHandayani ||
-      s.logo_tut_wuri_handayani ||
-      s.tutWuriLogo ||
-      cache.logoTutWuriHandayani ||
-      ''
+    s.logoTutWuriHandayani || s.logo_tut_wuri_handayani || s.tutWuriLogo || cache.logoTutWuriHandayani || ''
   )
 }
 
@@ -1332,12 +1435,17 @@ const resolveGarudaLogo = (doc) => {
   const s = doc?.school || {}
   const cache = schoolProfileCache.value
   return normalizeMediaUrl(
-    s.logoGaruda ||
-      s.logo_garuda ||
-      s.garudaLogo ||
-      cache.logoGaruda ||
-      ''
+    s.logoGaruda || s.logo_garuda || s.garudaLogo || cache.logoGaruda || ''
   )
+}
+
+const resolveDocPhotoKey = (doc, idx = 0) =>
+  String(doc?.student?.studentId || doc?.student?.nisn || doc?.graduation?.certificateNumber || idx)
+
+const markPhotoFailed = (key) => {
+  const next = new Set(failedPhotoKeys.value)
+  next.add(String(key))
+  failedPhotoKeys.value = next
 }
 
 const resolveStudentPhoto = (doc) => {
@@ -1367,24 +1475,30 @@ const hydrateStudentPhotos = async (studentIds = []) => {
   const missing = uniqueIds.filter((id) => !studentPhotoCache.value.has(id))
   if (missing.length === 0) return
 
+  const nextMap = new Map(studentPhotoCache.value)
   await Promise.allSettled(
     missing.map(async (studentId) => {
       const res = await http(`/students/${studentId}`).catch(() => null)
       const data = res?.data || res || {}
       const photo = data.pasFoto || data.pas_foto || data.photoUrl || data.foto || ''
-      if (photo) {
-        studentPhotoCache.value.set(studentId, photo)
-      }
+      if (photo) nextMap.set(studentId, photo)
     })
   )
+  studentPhotoCache.value = nextMap
 }
 
-const onPhotoError = (event) => {
-  const img = event?.target
-  if (!img) return
-  img.style.display = 'none'
-  if (img.nextElementSibling) {
-    img.nextElementSibling.style.display = 'inline'
+const normalizeCertificateDoc = (rawDoc) => {
+  const doc = rawDoc?.data || rawDoc || {}
+  const schoolFromApi = doc.school || {}
+  if (schoolFromApi.logoGaruda || schoolFromApi.logoTutWuriHandayani || schoolFromApi.nomenklaturKementerian) {
+    applySchoolProfilePayload(schoolFromApi)
+  }
+  return {
+    ...doc,
+    school: {
+      ...schoolProfileCache.value,
+      ...schoolFromApi,
+    },
   }
 }
 
@@ -1444,15 +1558,11 @@ const buildSklSubjectGroups = (doc) => {
     },
     {
       label: 'Mata Pelajaran Pilihan',
-      items: [
-        { no: 15, name: 'Mata Pelajaran Pilihan', score: '' },
-      ],
+      items: [{ no: 15, name: 'Mata Pelajaran Pilihan', score: '' }],
     },
     {
       label: 'Muatan Lokal',
-      items: [
-        { no: 16, name: 'Bahasa Jawa', score: '' },
-      ],
+      items: [{ no: 16, name: 'Bahasa Jawa', score: '' }],
     },
   ]
 }
@@ -1478,11 +1588,7 @@ const SchoolLetterhead = defineComponent({
       const renderLogoSlot = (src, alt, fallbackLabel, isSecondary = false) => {
         if (src) {
           return h('div', { class: 'w-[76px] h-[76px] shrink-0 flex items-center justify-center overflow-hidden mx-auto' }, [
-            h('img', {
-              src,
-              alt,
-              class: 'max-w-full max-h-full w-auto h-auto object-contain block',
-            }),
+            h('img', { src, alt, class: 'max-w-full max-h-full w-auto h-auto object-contain block mix-blend-multiply' }),
           ])
         }
         if (isSecondary) {
@@ -1490,10 +1596,7 @@ const SchoolLetterhead = defineComponent({
         }
         return h(
           'div',
-          {
-            class:
-              'w-[76px] h-[76px] shrink-0 border border-black flex items-center justify-center text-[9px] font-bold tracking-wider text-center leading-tight mx-auto',
-          },
+          { class: 'w-[76px] h-[76px] shrink-0 border border-black flex items-center justify-center text-[9px] font-bold tracking-wider text-center leading-tight mx-auto' },
           [fallbackLabel]
         )
       }
@@ -1502,7 +1605,7 @@ const SchoolLetterhead = defineComponent({
         'header',
         {
           class:
-            'kop-surat kop-formal grid grid-cols-[76px_minmax(0,1fr)_76px] items-center gap-3 text-black pb-3 mb-3 w-full border-b-[3px] border-black shadow-[inset_0_-6px_0_0_#fff,inset_0_-7.5px_0_0_#000]',
+            'kop-surat kop-formal grid grid-cols-[76px_minmax(0,1fr)_76px] items-center gap-3 text-black pb-3 mb-2 w-full border-b-[3px] border-black shadow-[inset_0_-6px_0_0_#fff,inset_0_-7.5px_0_0_#000]',
         },
         [
           renderLogoSlot(logoPemda, 'Logo Pemerintah Daerah', 'PEMDA', false),
@@ -1510,12 +1613,8 @@ const SchoolLetterhead = defineComponent({
             h('p', { class: 'text-[11.5px] font-semibold uppercase tracking-[0.08em] leading-[1.3]' }, kopBaris1),
             h('p', { class: 'text-[12.5px] font-bold uppercase tracking-[0.06em] leading-[1.3]' }, kopBaris2),
             h('p', { class: 'text-[17.5px] font-extrabold uppercase tracking-[0.04em] leading-[1.2] mt-0.5' }, schoolName),
-            alamatLengkap
-              ? h('p', { class: 'text-[10px] font-normal leading-[1.3] mt-1' }, alamatLengkap)
-              : null,
-            teleponEmailKop
-              ? h('p', { class: 'text-[9.5px] font-normal leading-[1.25] mt-0.5' }, teleponEmailKop)
-              : null,
+            alamatLengkap ? h('p', { class: 'text-[10px] font-normal leading-[1.3] mt-1' }, alamatLengkap) : null,
+            teleponEmailKop ? h('p', { class: 'text-[9.5px] font-normal leading-[1.25] mt-0.5' }, teleponEmailKop) : null,
           ]),
           renderLogoSlot(logoSekolah, 'Logo Sekolah', 'SEKOLAH', !logoPemda),
         ]
@@ -1550,11 +1649,8 @@ const reportType = ref(resolveInitialReportMode())
 
 const applyReportModeToUrl = (nextMode) => {
   const nextQuery = { ...route.query }
-  if (nextMode === 'semester') {
-    delete nextQuery.mode
-  } else {
-    nextQuery.mode = nextMode
-  }
+  if (nextMode === 'semester') delete nextQuery.mode
+  else nextQuery.mode = nextMode
   router.replace({ query: nextQuery }).catch(() => {})
 }
 
@@ -1562,9 +1658,7 @@ const setReportMode = async (mode) => {
   const nextMode = normalizeMode(mode)
   reportType.value = nextMode
   applyReportModeToUrl(nextMode)
-  try {
-    localStorage.setItem(MODE_STORAGE_KEY, nextMode)
-  } catch {}
+  try { localStorage.setItem(MODE_STORAGE_KEY, nextMode) } catch {}
 
   if (nextMode === 'alumni') {
     await loadAlumniData()
@@ -1613,6 +1707,8 @@ const lastNotifiedInfo = ref('')
 
 const settingsModalOpen = ref(false)
 const savingSettings = ref(false)
+const savingAsset = ref('')
+const nomenklaturForm = ref(DEFAULT_NOMENKLATUR)
 const settingsForm = ref({
   endorsementPlace: '',
   endorsementDate: '',
@@ -1711,16 +1807,12 @@ const triggerBrowserPrint = async (suggestedFilename = '') => {
   await nextTick()
   if (typeof document !== 'undefined') {
     document.body.classList.add('printing-active')
-    if (suggestedFilename) {
-      document.title = suggestedFilename
-    }
+    if (suggestedFilename) document.title = suggestedFilename
     if (restoreTitleTimer) clearTimeout(restoreTitleTimer)
     window.addEventListener('afterprint', restoreDocumentTitle, { once: true })
     restoreTitleTimer = setTimeout(restoreDocumentTitle, 4000)
   }
-  requestAnimationFrame(() => {
-    window.print()
-  })
+  requestAnimationFrame(() => window.print())
 }
 
 const extractList = (res) => {
@@ -1737,14 +1829,7 @@ const alumniClassGroups = computed(() => {
     const graduationYear = item.graduation?.graduationYear || '-'
     const key = `${className}__${graduationYear}`
     if (!map.has(key)) {
-      map.set(key, {
-        key,
-        className,
-        graduationYear,
-        items: [],
-        sklReady: 0,
-        ijazahReady: 0,
-      })
+      map.set(key, { key, className, graduationYear, items: [], sklReady: 0, ijazahReady: 0 })
     }
     const g = map.get(key)
     g.items.push(item)
@@ -1777,9 +1862,7 @@ const syncServerReportMode = async () => {
   try {
     const res = await getReportCardSettings()
     const serverMode = res?.data?.raporMode
-    if (serverMode === 'promotion' || serverMode === 'semester') {
-      reportType.value = serverMode
-    }
+    if (serverMode === 'promotion' || serverMode === 'semester') reportType.value = serverMode
   } catch {}
 }
 
@@ -1797,25 +1880,18 @@ const sendModeNotificationToHomeroom = async () => {
 
     await updateReportCardSettings({ raporMode: backendMode })
 
-    const defaultMsg = `Mode rapor aktif saat ini: ${label}. Mohon lengkapi dan validasi E-Rapor.`
-    const message = notifyMessage.value || defaultMsg
-
+    const message = notifyMessage.value || `Mode rapor aktif saat ini: ${label}. Mohon lengkapi dan validasi E-Rapor.`
     const results = await Promise.allSettled(
-      classIds.map((classId) =>
-        notifyHomeroomReportMode({
-          classId,
-          message,
-        })
-      )
+      classIds.map((classId) => notifyHomeroomReportMode({ classId, message }))
     )
 
     const sentCount = results.filter((r) => r.status === 'fulfilled').length
-    const skippedOrFailed = results.filter((r) => r.status === 'rejected')
+    const failedCount = results.length - sentCount
 
     const info =
-      skippedOrFailed.length === 0
+      failedCount === 0
         ? `Mode ${label} aktif & notif terkirim ke ${sentCount}/${classIds.length} wali kelas.`
-        : `Mode ${label} aktif • Notif terkirim ${sentCount}/${classIds.length} rombel (${skippedOrFailed.length} dilewati/gagal).`
+        : `Mode ${label} aktif • Notif terkirim ${sentCount}/${classIds.length} rombel (${failedCount} dilewati/gagal).`
 
     lastNotifiedInfo.value = info
     try { localStorage.setItem(NOTIFY_STORAGE_KEY, info) } catch {}
@@ -1896,9 +1972,7 @@ const loadAlumniData = async () => {
   }
 }
 
-const openAlumniClassModal = (group) => {
-  alumniClassModal.value = group
-}
+const openAlumniClassModal = (group) => { alumniClassModal.value = group }
 
 const openAlumniMetaModal = (item) => {
   alumniMetaModal.value = {
@@ -1929,8 +2003,7 @@ const saveAlumniMeta = async () => {
     showToast('Nomor SKL & Ijazah tersimpan.')
     await loadAlumniData()
     if (alumniClassModal.value) {
-      const updated = alumniClassGroups.value.find((g) => g.key === alumniClassModal.value.key)
-      alumniClassModal.value = updated || null
+      alumniClassModal.value = alumniClassGroups.value.find((g) => g.key === alumniClassModal.value.key) || null
     }
   } catch (err) {
     showToast(err?.message || 'Gagal menyimpan nomor dokumen.')
@@ -1944,11 +2017,12 @@ const fetchCertificateDoc = async (studentId, type) => {
     method: 'POST',
     body: JSON.stringify({ type }),
   })
-  return res?.data || res
+  return normalizeCertificateDoc(res)
 }
 
 const openCertificatePrint = async (studentId, type) => {
   try {
+    failedPhotoKeys.value = new Set()
     const doc = await fetchCertificateDoc(studentId, type)
     await hydrateStudentPhotos([doc?.student?.studentId || studentId])
     certificateBatchMeta.value = {
@@ -1967,9 +2041,8 @@ const printClassCertificates = async (groupOrItems, type) => {
   if (items.length === 0) return
   printingBatch.value = true
   try {
-    const docs = await Promise.all(
-      items.map((item) => fetchCertificateDoc(item.studentId, type))
-    )
+    failedPhotoKeys.value = new Set()
+    const docs = await Promise.all(items.map((item) => fetchCertificateDoc(item.studentId, type)))
     await hydrateStudentPhotos(docs.map((d) => d?.student?.studentId))
     certificateBatchMeta.value = {
       className: groupOrItems?.className || docs[0]?.graduation?.className || '',
@@ -1985,32 +2058,124 @@ const printClassCertificates = async (groupOrItems, type) => {
 }
 
 const openSettingsModal = async () => {
+  nomenklaturForm.value = schoolProfileCache.value.nomenklaturKementerian || DEFAULT_NOMENKLATUR
   try {
-    const res = await getReportCardSettings()
-    const data = res?.data || res || {}
+    const [settingsRes] = await Promise.all([
+      getReportCardSettings(),
+      fetchSchoolProfileFromApi(),
+    ])
+    const data = settingsRes?.data || settingsRes || {}
     settingsForm.value = {
-      endorsementPlace: data.endorsementPlace || '',
-      endorsementDate: data.endorsementDate || '',
-      principalTitle: data.principalTitle || 'Kepala Sekolah',
-      principalName: data.principalName || '',
-      principalNip: data.principalNip || '',
-      principalSignature: data.principalSignature || '',
+      endorsementPlace: String(data.endorsementPlace ?? ''),
+      endorsementDate: String(data.endorsementDate ?? ''),
+      principalTitle: String(data.principalTitle ?? 'Kepala Sekolah'),
+      principalName: String(data.principalName ?? ''),
+      principalNip: String(data.principalNip ?? ''),
+      principalSignature: String(data.principalSignature ?? ''),
     }
+    nomenklaturForm.value = schoolProfileCache.value.nomenklaturKementerian || DEFAULT_NOMENKLATUR
   } catch {}
   settingsModalOpen.value = true
+}
+
+const uploadNationalAsset = async (kind, file) => {
+  const slug = resolveActiveSlug()
+  if (!slug || !file) return
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('Ukuran file maksimal 2 MB.')
+    return
+  }
+
+  savingAsset.value = kind
+  try {
+    const token = readAuthToken(slug)
+    const formData = new FormData()
+    const fieldName = kind === 'garuda' ? 'logoGaruda' : 'logoTutWuriHandayani'
+    const endpoint = kind === 'garuda' ? '/school-profile/logo-garuda' : '/school-profile/logo-tut-wuri'
+    formData.append(fieldName, file)
+
+    const headers = {}
+    if (token) headers.Authorization = `Bearer ${token}`
+
+    const res = await fetch(`${resolveApiBaseUrl()}/api/v1/${encodeURIComponent(slug)}${endpoint}`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    })
+    const payload = await res.json().catch(() => null)
+    if (!res.ok) {
+      throw new Error(payload?.error?.message || payload?.message || 'Gagal upload logo.')
+    }
+
+    applySchoolProfilePayload(payload?.data || payload)
+    showToast(kind === 'garuda' ? 'Logo Garuda diperbarui.' : 'Logo Tut Wuri Handayani diperbarui.')
+  } catch (err) {
+    showToast(err?.message || 'Gagal upload aset logo.')
+  } finally {
+    savingAsset.value = ''
+  }
+}
+
+const onAssetFileChange = async (event, kind) => {
+  const input = event?.target
+  const file = input?.files?.[0]
+  if (file) await uploadNationalAsset(kind, file)
+  if (input) input.value = ''
+}
+
+const resetNationalAssets = async () => {
+  savingAsset.value = 'reset'
+  try {
+    const res = await http('/school-profile', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        logoGaruda: null,
+        logoTutWuriHandayani: null,
+        nomenklaturKementerian: DEFAULT_NOMENKLATUR,
+      }),
+    }).catch(() => null)
+
+    applySchoolProfilePayload({
+      ...(res?.data || res || {}),
+      logoGaruda: '',
+      logoTutWuriHandayani: '',
+      nomenklaturKementerian: DEFAULT_NOMENKLATUR,
+    })
+    nomenklaturForm.value = DEFAULT_NOMENKLATUR
+    showToast('Logo nasional & nomenklatur direset ke default.')
+  } catch (err) {
+    showToast(err?.message || 'Gagal mereset aset ke default.')
+  } finally {
+    savingAsset.value = ''
+  }
 }
 
 const saveSettings = async () => {
   savingSettings.value = true
   try {
-    await updateReportCardSettings({
-      endorsementPlace: settingsForm.value.endorsementPlace,
-      endorsementDate: settingsForm.value.endorsementDate,
-      principalTitle: settingsForm.value.principalTitle,
-      principalName: settingsForm.value.principalName,
-      principalNip: settingsForm.value.principalNip || null,
-      principalSignature: settingsForm.value.principalSignature || null,
-    })
+    const payload = {
+      endorsementPlace: settingsForm.value.endorsementPlace.trim(),
+      endorsementDate: settingsForm.value.endorsementDate.trim(),
+      principalTitle: settingsForm.value.principalTitle.trim(),
+      principalName: settingsForm.value.principalName.trim(),
+    }
+
+    const nip = settingsForm.value.principalNip.trim()
+    const signature = settingsForm.value.principalSignature.trim()
+    if (nip) payload.principalNip = nip
+    if (signature) payload.principalSignature = signature
+
+    await updateReportCardSettings(payload)
+
+    const nextNom = nomenklaturForm.value.trim()
+    if (nextNom && nextNom !== schoolProfileCache.value.nomenklaturKementerian) {
+      const profileRes = await http('/school-profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ nomenklaturKementerian: nextNom }),
+      })
+      applySchoolProfilePayload(profileRes?.data || profileRes)
+    }
+
     settingsModalOpen.value = false
     showToast('Pengaturan pengesahan rapor tersimpan.')
   } catch (err) {
@@ -2080,7 +2245,8 @@ const readyCount = computed(() => rows.value.filter((r) => r.status === 'Siap Te
 
 const openDetailLeger = (row) => { detailRow.value = row }
 const printBatchLeger = () => {
-  detailRow.value = filteredRows.value[0] || null
+  if (!filteredRows.value.length) return
+  detailRow.value = filteredRows.value[0]
   showToast('Pratinjau leger rombel siap dicetak.')
 }
 
@@ -2088,12 +2254,9 @@ watch(
   () => route.params?.schoolSlug,
   async () => {
     studentPhotoCache.value = new Map()
+    failedPhotoKeys.value = new Set()
     loadSchoolProfileCache()
-    await Promise.all([
-      fetchSchoolProfileFromApi(),
-      syncServerReportMode(),
-      loadRaporData(),
-    ])
+    await Promise.all([fetchSchoolProfileFromApi(), syncServerReportMode(), loadRaporData()])
     if (reportType.value === 'alumni') await loadAlumniData()
   }
 )
@@ -2112,145 +2275,39 @@ watch(
 onMounted(async () => {
   loadSchoolProfileCache()
   try { lastNotifiedInfo.value = localStorage.getItem(NOTIFY_STORAGE_KEY) || '' } catch {}
-  await Promise.all([
-    fetchSchoolProfileFromApi(),
-    syncServerReportMode(),
-    loadRaporData(),
-  ])
+  await Promise.all([fetchSchoolProfileFromApi(), syncServerReportMode(), loadRaporData()])
   if (reportType.value === 'alumni') await loadAlumniData()
 })
 
 onBeforeUnmount(() => {
   if (toastTimer) clearTimeout(toastTimer)
   restoreDocumentTitle()
-  if (typeof window !== 'undefined') {
-    window.removeEventListener('afterprint', restoreDocumentTitle)
-  }
+  if (typeof window !== 'undefined') window.removeEventListener('afterprint', restoreDocumentTitle)
 })
 </script>
 
-<style>
+<style scoped>
+.doc-page {
+  width: 100%;
+  min-height: 760px;
+}
+
 @media print {
   @page {
     size: A4 portrait;
-    margin: 8mm;
-  }
-
-  html,
-  body {
-    width: 210mm;
-    height: auto !important;
-    overflow: visible !important;
-    background: #fff !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-
-  body.printing-active > *:not(.print-portal-root) {
-    display: none !important;
-  }
-
-  .print\:hidden {
-    display: none !important;
-  }
-
-  .print-portal-root,
-  .print-portal-root > div {
-    position: static !important;
-    inset: auto !important;
-    display: block !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: transparent !important;
-    backdrop-filter: none !important;
-    overflow: visible !important;
-  }
-
-  .rapor-print-area {
-    position: static !important;
-    width: 194mm !important;
-    min-height: 279mm;
-    max-width: none !important;
-    max-height: none !important;
-    overflow: visible !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    background: #fff !important;
-    box-shadow: none !important;
-    border: 0 !important;
-  }
-
-  .rapor-print-area,
-  .rapor-print-area * {
-    filter: none !important;
-    box-shadow: none !important;
-  }
-
-  .rapor-print-area table,
-  .rapor-print-area th,
-  .rapor-print-area td,
-  .rapor-print-area .border-black {
-    border-color: #000 !important;
-  }
-
-  .kop-surat {
-    display: grid !important;
-    grid-template-columns: 76px minmax(0, 1fr) 76px !important;
-    align-items: center !important;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .kop-surat.kop-formal {
-    position: relative;
-    border-bottom: 3px solid #000 !important;
-    padding-bottom: 11px !important;
-  }
-
-  .kop-surat.kop-formal::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 2px;
-    border-bottom: 1px solid #000;
+    margin: 10mm;
   }
 
   .doc-page {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    width: 194mm !important;
-    min-height: 277mm !important;
-    box-sizing: border-box !important;
-    break-after: page;
+    width: 100%;
+    min-height: 274mm;
     page-break-after: always;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .doc-page .doc-watermark,
-  .doc-page.doc-ijazah .ijazah-watermark {
-    opacity: 0.08 !important;
-    width: 90mm !important;
-    height: 90mm !important;
-    mix-blend-mode: multiply;
-  }
-
-  .doc-page.doc-ijazah {
-    justify-content: space-between !important;
-    padding: 12mm 10mm !important;
-  }
-
-  .doc-page.doc-skl {
-    gap: 3mm !important;
-    font-size: 9.8pt !important;
+    break-after: page;
   }
 
   .doc-page:last-child {
-    break-after: auto;
     page-break-after: auto;
+    break-after: auto;
   }
 }
 </style>
