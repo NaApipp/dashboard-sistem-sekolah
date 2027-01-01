@@ -170,28 +170,37 @@
                 <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle w-12 text-center">No</th>
                 <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle">NISN</th>
                 <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle">Nama Siswa</th>
-                <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle text-center w-12">H</th>
-                <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle text-center w-12">S</th>
-                <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle text-center w-12">I</th>
-                <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle text-center w-12">A</th>
+                <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle text-center">Koreksi Status (H/S/I/A)</th>
                 <th class="px-3 py-2.5 font-label text-label-sm text-on-surface-subtle text-center">Status</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-border">
               <tr v-if="detailLoading">
-                <td colspan="8" class="px-4 py-8 text-center text-text-secondary">Memuat daftar siswa...</td>
+                <td colspan="5" class="px-4 py-8 text-center text-text-secondary">Memuat daftar siswa...</td>
               </tr>
               <tr v-else-if="detailRows.length === 0">
-                <td colspan="8" class="px-4 py-8 text-center text-text-secondary">Belum ada siswa terdaftar di kelas ini.</td>
+                <td colspan="5" class="px-4 py-8 text-center text-text-secondary">Belum ada siswa terdaftar di kelas ini.</td>
               </tr>
               <tr v-for="(item, idx) in detailRows" :key="item.studentId" class="hover:bg-surface-subtle/40">
                 <td class="px-3 py-2 text-center text-text-secondary tabular-nums">{{ idx + 1 }}</td>
                 <td class="px-3 py-2 font-mono text-mono-sm whitespace-nowrap">{{ item.nisn }}</td>
                 <td class="px-3 py-2 font-medium text-text-primary">{{ item.name }}</td>
-                <td class="px-3 py-2 text-center font-semibold text-success">{{ item.status === 'hadir' ? '✓' : '' }}</td>
-                <td class="px-3 py-2 text-center font-semibold text-warning">{{ item.status === 'sakit' ? '✓' : '' }}</td>
-                <td class="px-3 py-2 text-center font-semibold text-primary">{{ item.status === 'izin' ? '✓' : '' }}</td>
-                <td class="px-3 py-2 text-center font-semibold text-error">{{ item.status === 'alpa' ? '✓' : '' }}</td>
+                <td class="px-3 py-2 text-center">
+                  <div class="flex items-center justify-center gap-1">
+                    <button
+                      v-for="opt in statusOptions"
+                      :key="opt.code"
+                      type="button"
+                      :disabled="detailSaving"
+                      :aria-label="`Set ${item.name} menjadi ${opt.label}`"
+                      class="w-6 h-6 rounded-md border font-label text-label-sm cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      :class="item.status === opt.code ? opt.activeClass : 'border-border bg-surface text-text-secondary hover:bg-surface-subtle'"
+                      @click="item.status = opt.code"
+                    >
+                      {{ opt.short }}
+                    </button>
+                  </div>
+                </td>
                 <td class="px-3 py-2 text-center whitespace-nowrap">
                   <span
                     class="px-2 py-0.5 rounded-full font-label text-label-sm"
@@ -205,14 +214,27 @@
           </table>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-border">
-          <button
-            type="button"
-            class="px-4 py-2 rounded-md border border-border font-label text-label-sm cursor-pointer hover:bg-surface-subtle"
-            @click="selectedClassModal = null"
-          >
-            Tutup
-          </button>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-border">
+          <p class="font-body text-body-sm text-text-secondary">
+            {{ changeCount > 0 ? `${changeCount} status diubah — koreksi via PATCH /attendances/{id}` : 'Pilih H/S/I/A untuk mengoreksi status absensi.' }}
+          </p>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="px-4 py-2 rounded-md border border-border font-label text-label-sm cursor-pointer hover:bg-surface-subtle"
+              @click="selectedClassModal = null"
+            >
+              Tutup
+            </button>
+            <button
+              type="button"
+              :disabled="detailSaving || changeCount === 0"
+              class="px-4 py-2 rounded-md bg-primary text-on-primary font-label text-label-sm cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              @click="saveDetailChanges"
+            >
+              {{ detailSaving ? 'Menyimpan...' : 'Simpan Perubahan' }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -234,7 +256,7 @@ import { Download, Archive, RefreshCw, CheckCircle2, X } from 'lucide-vue-next'
 import { httpList, getActiveSchoolSlug } from '../../services/http'
 import { getKelasList, getClassStudents } from '../../services/api/kelas'
 import { getGuruList } from '../../services/api/guru'
-import { exportAttendances } from '../../services/api/attendance'
+import { exportAttendances, updateAttendance, createAttendance } from '../../services/api/attendance'
 
 const todayJakarta = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
@@ -249,7 +271,15 @@ const attendances = ref([])
 
 const selectedClassModal = ref(null)
 const detailLoading = ref(false)
+const detailSaving = ref(false)
 const detailRows = ref([])
+
+const statusOptions = [
+  { code: 'hadir', label: 'Hadir', short: 'H', activeClass: 'bg-success-soft text-on-success-soft border-success' },
+  { code: 'sakit', label: 'Sakit', short: 'S', activeClass: 'bg-warning-soft text-on-warning-soft border-warning' },
+  { code: 'izin', label: 'Izin', short: 'I', activeClass: 'bg-primary-soft text-on-primary-soft border-primary' },
+  { code: 'alpa', label: 'Alpa', short: 'A', activeClass: 'bg-error/10 text-error border-error' },
+]
 
 const statusLabel = (st) => {
   const map = { hadir: 'Hadir', sakit: 'Sakit', izin: 'Izin', alpa: 'Alpa' }

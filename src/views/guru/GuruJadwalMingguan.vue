@@ -5,7 +5,7 @@
       <div>
         <h1 class="font-headline text-headline-md text-text-primary">Jadwal Mengajar Mingguan</h1>
         <p class="font-body text-body-sm text-text-secondary">
-          {{ auth.displayName }} • {{ academicSubtitle }}
+          {{ auth?.displayName || 'Guru' }} • {{ academicSubtitle }}
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
@@ -91,38 +91,73 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import { useAuthStore } from '../../stores/auth'
+import { tenantPath } from '../../router/tenant'
 import { getSchedules } from '../../services/api/schedule'
 
+const auth = useAuthStore()
 const route = useRoute()
 const loading = ref(true)
 const error = ref('')
 const rawSchedules = ref([])
+const selectedSemester = ref('')
 
-const days = computed(() => {
-  const dayNames = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat']
-  const todayName = new Date().toLocaleDateString('id-ID', { weekday: 'long' })
+const academicSubtitle = computed(() => {
+  const sem = selectedSemester.value ? `Semester ${selectedSemester.value}` : 'Semester Aktif'
+  return auth?.schoolName ? `${auth.schoolName} • ${sem}` : sem
+})
 
-  return dayNames.map(name => {
-    const matched = rawSchedules.value.filter(s => (s.day || s.hari || '').toLowerCase() === name.toLowerCase())
+const scheduleDays = computed(() => {
+  const dayNames = [
+    { key: 'senin', label: 'Senin' },
+    { key: 'selasa', label: 'Selasa' },
+    { key: 'rabu', label: 'Rabu' },
+    { key: 'kamis', label: 'Kamis' },
+    { key: 'jumat', label: 'Jumat' }
+  ]
+  const todayName = new Date().toLocaleDateString('id-ID', { weekday: 'long' }).toLowerCase()
+
+  return dayNames.map(d => {
+    const slots = rawSchedules.value.filter(s => {
+      const dayStr = (s.day || s.hari || '').toLowerCase()
+      return dayStr.includes(d.key)
+    })
     return {
-      name,
-      jp: matched.reduce((acc, cur) => acc + (Number(cur.jp) || 2), 0),
-      isToday: todayName.toLowerCase() === name.toLowerCase(),
-      schedules: matched
+      key: d.key,
+      label: d.label,
+      isToday: todayName.includes(d.key),
+      slots
     }
   })
 })
 
-const totalJp = computed(() => days.value.reduce((acc, d) => acc + d.jp, 0))
+function slotCardClass(state) {
+  if (state === 'active') return 'bg-primary-soft/30 border-primary/50'
+  if (state === 'completed') return 'bg-surface-subtle border-border opacity-75'
+  return 'bg-surface border-border'
+}
 
-onMounted(async () => {
+function slotMetaClass(state) {
+  if (state === 'active') return 'text-primary font-semibold'
+  return 'text-text-secondary'
+}
+
+async function fetchSchedules() {
+  loading.value = true
+  error.value = ''
   try {
-    const res = await getSchedules()
+    const params = {}
+    if (selectedSemester.value) params.semester = selectedSemester.value
+    const res = await getSchedules(params)
     rawSchedules.value = res.data || res.items || res || []
   } catch (err) {
     error.value = err.message || 'Gagal memuat jadwal dari API /schedules.'
   } finally {
     loading.value = false
   }
+}
+
+onMounted(async () => {
+  await fetchSchedules()
 })
 </script>

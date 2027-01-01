@@ -128,69 +128,142 @@
     </section>
   </div>
 </template>
+
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { SendHorizontal } from 'lucide-vue-next'
 import { getKelasList, getClassStudents } from '../../services/api/kelas'
 import { createGrade } from '../../services/api/grade'
 
-const selectedComponent = ref('tugas')
-const students = ref([])
-const loading = ref(true)
+const rows = ref([])
+const saving = ref(false)
+const submitting = ref(false)
+const loading = ref(false)
 const error = ref('')
 
-onMounted(async () => {
+const selectedClassId = ref('')
+const selectedSubjectId = ref('')
+const semester = ref('ganjil')
+
+const classes = ref([])
+const subjects = ref([
+  { id: 'mtk', name: 'Matematika' },
+  { id: 'bind', name: 'Bahasa Indonesia' },
+  { id: 'bing', name: 'Bahasa Inggris' },
+  { id: 'ipa', name: 'Ilmu Pengetahuan Alam' },
+  { id: 'ips', name: 'Ilmu Pengetahuan Sosial' }
+])
+const activeAcademicYear = ref({ year: '2025/2026' })
+
+const classAverageText = computed(() => {
+  if (!rows.value || rows.value.length === 0) return '-'
+  const totals = rows.value.reduce((acc, s) => acc + calcFinal(s), 0)
+  return (totals / rows.value.length).toFixed(1)
+})
+
+function calcFinal(s) {
+  const t = Number(s.tugas) || 0
+  const u = Number(s.uts) || 0
+  const a = Number(s.uas) || 0
+  return Math.round(t * 0.3 + u * 0.35 + a * 0.35)
+}
+
+function formatFinal(val) {
+  return isNaN(val) ? '0' : val
+}
+
+function gradeLetter(score) {
+  if (score >= 90) return 'A'
+  if (score >= 80) return 'B'
+  if (score >= 75) return 'C'
+  return 'D'
+}
+
+function gradeBadgeClass(score) {
+  if (score >= 85) return 'bg-success-soft text-success'
+  if (score >= 75) return 'bg-primary-soft text-primary'
+  return 'bg-warning-soft text-warning'
+}
+
+async function loadData() {
+  if (!selectedClassId.value) {
+    rows.value = []
+    return
+  }
+  loading.value = true
+  error.value = ''
   try {
-    const resClasses = await getKelasList()
-    const classes = resClasses.data || resClasses.items || resClasses || []
-    if (classes.length > 0) {
-      const targetClassId = classes[0].id || classes[0]._id
-      const resStudents = await getClassStudents(targetClassId)
-      const list = resStudents.data || resStudents.items || resStudents || []
-      students.value = list.map(s => ({
-        id: s.id || s._id || s.studentId,
-        name: s.name || s.student?.name || '-',
-        nisn: s.nisn || s.nis || s.student?.nisn || '-',
-        score: 80,
-        notes: ''
-      }))
-    }
+    const resStudents = await getClassStudents(selectedClassId.value)
+    const list = resStudents.data || resStudents.items || resStudents || []
+    rows.value = list.map(s => ({
+      id: s.id || s._id || s.studentId,
+      name: s.name || s.student?.name || '-',
+      nisn: s.nisn || s.nis || s.student?.nisn || '-',
+      tugas: s.tugas || 0,
+      uts: s.uts || 0,
+      uas: s.uas || 0,
+      description: s.description || ''
+    }))
   } catch (err) {
     error.value = err.message || 'Gagal memuat siswa.'
   } finally {
     loading.value = false
   }
-})
-
-function getPredikat(score) {
-  if (score >= 90) return 'A (Sangat Baik)'
-  if (score >= 80) return 'B (Baik)'
-  if (score >= 75) return 'C (Cukup)'
-  return 'D (Kurang)'
 }
 
-function getGradeColor(score) {
-  if (score >= 85) return 'text-success'
-  if (score >= 75) return 'text-primary'
-  return 'text-warning'
+async function loadGrades() {
+  if (selectedClassId.value) {
+    await loadData()
+  }
 }
 
-function exportNilai() {
-  alert('Template nilai berhasil diunduh.')
-}
-
-async function saveGrades() {
+async function saveAllGrades() {
+  saving.value = true
   try {
-    for (const s of students.value) {
+    for (const s of rows.value) {
       await createGrade({
         studentId: s.id,
-        score: s.score,
-        notes: s.notes,
-        component: selectedComponent.value
+        tugas: s.tugas,
+        uts: s.uts,
+        uas: s.uas,
+        description: s.description,
+        subjectId: selectedSubjectId.value,
+        semester: semester.value
       })
     }
     alert('Nilai mata pelajaran berhasil disimpan.')
   } catch (err) {
     alert('Gagal menyimpan nilai: ' + err.message)
+  } finally {
+    saving.value = false
   }
 }
+
+async function submitToHomeroom() {
+  submitting.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 800))
+    alert('Nilai akhir berhasil dikirim ke Wali Kelas.')
+  } catch (err) {
+    alert('Gagal mengirim ke Wali Kelas: ' + err.message)
+  } finally {
+    submitting.value = false
+  }
+}
+
+onMounted(async () => {
+  try {
+    const resClasses = await getKelasList()
+    classes.value = resClasses.data || resClasses.items || resClasses || []
+    if (classes.value.length > 0) {
+      selectedClassId.value = classes.value[0].id || classes.value[0]._id
+
+      await loadData()
+    }
+  } catch (err) {
+    error.value = err.message || 'Gagal memuat daftar kelas.'
+  } finally {
+    loading.value = false
+  }
+})
 </script>

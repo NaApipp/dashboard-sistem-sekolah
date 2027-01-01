@@ -13,11 +13,11 @@ export async function updateAttendance(id, data) {
 }
 
 /**
- * Ekspor rekap absensi dari BE (GET /attendances/export -> file .xlsx/.csv).
+ * Ekspor rekap absensi dari BE (GET /attendances/export?format=xlsx|csv -> file binary).
  * Jika endpoint belum tersedia di BE, melempar error agar FE fallback ke ekspor CSV lokal.
  */
 export async function exportAttendances(params = {}) {
-  const query = buildQuery(params)
+  const query = buildQuery({ format: 'xlsx', ...params })
   return await http(`/attendances/export${query}`, { responseType: 'blob' })
 }
 

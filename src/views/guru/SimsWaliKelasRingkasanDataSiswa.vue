@@ -198,43 +198,62 @@
     <span id="toast-message">Berhasil</span>
   </div>
 
-  <script>
-    lucide.createIcons();
-    const sidebar = document.getElementById('app-sidebar');
-    const backdrop = document.getElementById('mobile-sidebar-backdrop');
-    document.getElementById('open-mobile-sidebar')?.addEventListener('click', () => { sidebar.classList.remove('-translate-x-full'); backdrop.hidden = false; });
-    const closeSidebar = () => { sidebar.classList.add('-translate-x-full'); backdrop.hidden = true; };
-    document.getElementById('close-mobile-sidebar')?.addEventListener('click', closeSidebar);
-    backdrop?.addEventListener('click', closeSidebar);
+  </div>
+</template>
 
-    const toastEl = document.getElementById('toast-banner');
-    const toastMsg = document.getElementById('toast-message');
-    let timer;
-    function showToast(msg) {
+<script setup>
+import { reactive, onMounted } from 'vue'
+
+const auth = reactive({
+  displayName: 'Wali Kelas'
+})
+
+onMounted(() => {
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+
+  const sidebar = document.getElementById('app-sidebar');
+  const backdrop = document.getElementById('mobile-sidebar-backdrop');
+  document.getElementById('open-mobile-sidebar')?.addEventListener('click', () => { 
+    if (sidebar) sidebar.classList.remove('-translate-x-full'); 
+    if (backdrop) backdrop.hidden = false; 
+  });
+  
+  const closeSidebar = () => { 
+    if (sidebar) sidebar.classList.add('-translate-x-full'); 
+    if (backdrop) backdrop.hidden = true; 
+  };
+  
+  document.getElementById('close-mobile-sidebar')?.addEventListener('click', closeSidebar);
+  backdrop?.addEventListener('click', closeSidebar);
+
+  const toastEl = document.getElementById('toast-banner');
+  const toastMsg = document.getElementById('toast-message');
+  let timer;
+  function showToast(msg) {
+    if (toastMsg && toastEl) {
       toastMsg.textContent = msg;
       toastEl.hidden = false;
       clearTimeout(timer);
       timer = setTimeout(() => { toastEl.hidden = true; }, 3000);
     }
+  }
 
-    document.getElementById('student-quick-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      showToast('Data siswa XI IPA 2 berhasil diperbarui.');
-    });
+  document.getElementById('student-quick-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    showToast('Data siswa XI IPA 2 berhasil diperbarui.');
+  });
 
-    document.getElementById('toggle-add-student')?.addEventListener('click', () => {
-      document.getElementById('form-update-student').scrollIntoView({ behavior: 'smooth' });
-    });
+  document.getElementById('toggle-add-student')?.addEventListener('click', () => {
+    document.getElementById('form-update-student')?.scrollIntoView({ behavior: 'smooth' });
+  });
 
-    document.getElementById('search-student')?.addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase();
-      document.querySelectorAll('#student-table-body tr').forEach(tr => {
-        tr.hidden = !tr.textContent.toLowerCase().includes(q);
-      });
+  document.getElementById('search-student')?.addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    document.querySelectorAll('#student-table-body tr').forEach(tr => {
+      tr.hidden = !tr.textContent.toLowerCase().includes(q);
     });
-  </script>
-  </div>
-</template>
-<script setup>
-// Clean Vue SFC
+  });
+});
 </script>

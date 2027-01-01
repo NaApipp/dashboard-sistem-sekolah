@@ -84,6 +84,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { http } from '../../services/http'
+import { updateFavicon } from '../../services/api/schoolProfile'
 
 const route = useRoute()
 const slug = () => String(route.params?.schoolSlug || '').trim()
@@ -159,6 +160,9 @@ const saveProfile = async () => {
     const data = res?.data || res || {}
     form.value = { ...form.value, ...data }
     persistCache(form.value)
+    if (form.value.logo_sekolah) {
+      updateFavicon(form.value.logo_sekolah)
+    }
     feedback.value = 'Profil sekolah berhasil disimpan.'
   } catch (err) {
     feedback.value = err?.message || 'Gagal menyimpan profil sekolah (cek hak akses super_service).'
@@ -211,6 +215,9 @@ const onUploadImage = async (event, kind) => {
     const data = json?.data || {}
     form.value = { ...form.value, ...data }
     persistCache(form.value)
+    if (data.logo_sekolah) {
+      updateFavicon(data.logo_sekolah)
+    }
     feedback.value = 'Gambar profil sekolah berhasil diunggah.'
   } catch (err) {
     feedback.value = err?.message || 'Gagal mengunggah gambar.'
