@@ -75,7 +75,7 @@ const kpis = computed(() => {
 
 const shortcuts = computed(() => [
   {
-    title: 'Validasi E-Rapor',
+    title: 'Monitoring E-Rapor',
     desc: 'Pantau status rapor & pengaturan pengesahan',
     to: 'e-rapor',
     badge: reportCardStatusCounts.value.total > 0 ? String(reportCardStatusCounts.value.total) : null,

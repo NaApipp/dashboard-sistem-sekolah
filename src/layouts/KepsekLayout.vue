@@ -194,7 +194,7 @@ const navGroups = computed(() => [
   {
     section: 'Akademik & Validasi',
     items: [
-      { label: 'Validasi E-Rapor', to: '/kepsek/e-rapor', title: 'Validasi & Pengaturan E-Rapor', icon: FileCheck2, badge: null },
+      { label: 'Monitoring E-Rapor', to: '/kepsek/e-rapor', title: 'Validasi & Pengaturan E-Rapor', icon: FileCheck2, badge: null },
       { label: 'Capaian Nilai', to: '/kepsek/nilai', title: 'Ringkasan Capaian Nilai Akademik', icon: BarChart3, badge: null },
     ],
   },
