@@ -32,7 +32,7 @@
           </option>
         </select>
 
-        <button
+        <!-- <button
           v-if="activeReport && isPublished"
           type="button"
           @click="triggerBrowserPrint"
@@ -40,7 +40,7 @@
         >
           <Printer class="w-4 h-4" aria-hidden="true" />
           <span>Cetak E-Rapor</span>
-        </button>
+        </button> -->
       </div>
     </div>
 
@@ -130,176 +130,212 @@
           <div
             ref="paperSheetRef"
             :style="paperSheetStyle"
-            class="rapor-print-area bg-white text-black border border-neutral-300 rounded-xl shadow-sm p-7 flex flex-col gap-4 text-[12px] leading-snug text-neutral-900 print:border-0 print:shadow-none print:rounded-none print:p-0 print:text-[11px] print:leading-snug print:gap-3"
+            class="rapor-print-area relative overflow-hidden bg-white text-black border border-black/15 rounded-xl shadow-sm px-7 py-6 flex flex-col justify-between gap-4 text-[11.5px] leading-snug print:border-0 print:shadow-none print:rounded-none print:px-4 print:py-3 print:text-[10.5px] print:leading-tight print:gap-3"
           >
-            <div class="grid grid-cols-2 gap-x-8 gap-y-1 text-[12px]">
-              <div class="grid grid-cols-[122px_10px_1fr]">
-                <span>Nama Peserta Didik</span>
-                <span>:</span>
-                <span class="font-medium">{{ activeReport.student?.name || '-' }}</span>
-              </div>
-              <div class="grid grid-cols-[110px_10px_1fr]">
-                <span>Kelas</span>
-                <span>:</span>
-                <span>{{ activeReport.class?.name || '-' }}</span>
+            <!-- Watermark Tut Wuri Handayani -->
+            <img
+              v-if="resolvedSchool.logoTutWuri"
+              :src="resolvedSchool.logoTutWuri"
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none select-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] object-contain opacity-[0.06] mix-blend-multiply z-0"
+            />
+
+            <div class="relative z-10 flex flex-col gap-3">
+              <!-- Kop Surat dari API -->
+              <header class="grid grid-cols-[76px_minmax(0,1fr)_76px] items-center gap-3 text-black pb-3 mb-1 w-full border-b-[3px] border-black shadow-[inset_0_-6px_0_0_#fff,inset_0_-7.5px_0_0_#000]">
+                <div v-if="resolvedSchool.logoPemda" class="w-[76px] h-[76px] shrink-0 flex items-center justify-center overflow-hidden mx-auto">
+                  <img :src="resolvedSchool.logoPemda" alt="Logo Pemerintah Daerah" class="max-w-full max-h-full w-auto h-auto object-contain block mix-blend-multiply" />
+                </div>
+                <div v-else class="w-[76px] h-[76px] shrink-0 border border-black flex items-center justify-center text-[9px] font-bold tracking-wider text-center leading-tight mx-auto">
+                  PEMDA
+                </div>
+
+                <div class="flex flex-col items-center justify-center text-center min-w-0 w-full px-2">
+                  <p class="text-[11.5px] font-semibold uppercase tracking-[0.08em] leading-[1.3]">{{ resolvedSchool.kopBaris1 }}</p>
+                  <p class="text-[12.5px] font-bold uppercase tracking-[0.06em] leading-[1.3]">{{ resolvedSchool.kopBaris2 }}</p>
+                  <p class="text-[17.5px] font-extrabold uppercase tracking-[0.04em] leading-[1.2] mt-0.5">{{ resolvedSchool.schoolName }}</p>
+                  <p v-if="resolvedSchool.alamatLengkap" class="text-[10px] font-normal leading-[1.3] mt-1">{{ resolvedSchool.alamatLengkap }}</p>
+                  <p v-if="resolvedSchool.teleponEmailKop" class="text-[9.5px] font-normal leading-[1.25] mt-0.5">{{ resolvedSchool.teleponEmailKop }}</p>
+                </div>
+
+                <div v-if="resolvedSchool.logoSekolah" class="w-[76px] h-[76px] shrink-0 flex items-center justify-center overflow-hidden mx-auto">
+                  <img :src="resolvedSchool.logoSekolah" alt="Logo Sekolah" class="max-w-full max-h-full w-auto h-auto object-contain block mix-blend-multiply" />
+                </div>
+                <div v-else-if="resolvedSchool.logoPemda" class="w-[76px] h-[76px] shrink-0 border border-black flex items-center justify-center text-[9px] font-bold tracking-wider text-center leading-tight mx-auto">
+                  SEKOLAH
+                </div>
+                <div v-else class="w-[76px] h-[76px] shrink-0" aria-hidden="true"></div>
+              </header>
+
+              <!-- Judul Rapor -->
+              <h3 class="text-center font-bold text-[14.5px] tracking-tight">
+                {{
+                  activeReport.promotionDecision
+                    ? 'Laporan Hasil Belajar (Rapor) & Keputusan Kenaikan Kelas'
+                    : 'Laporan Hasil Belajar (Rapor)'
+                }}
+              </h3>
+
+              <!-- Identitas Siswa 2 Kolom Sejajar -->
+              <div class="grid grid-cols-2 gap-x-8 gap-y-1 text-[11px]">
+                <div class="grid grid-cols-[120px_10px_1fr]">
+                  <span>Nama Peserta Didik</span>
+                  <span>:</span>
+                  <span class="font-semibold">{{ activeReport.student?.name || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[115px_10px_1fr]">
+                  <span>Kelas</span>
+                  <span>:</span>
+                  <span>{{ activeReport.class?.name || '-' }}</span>
+                </div>
+
+                <div class="grid grid-cols-[120px_10px_1fr]">
+                  <span>NISN</span>
+                  <span>:</span>
+                  <span class="font-mono">{{ activeReport.student?.nisn || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[115px_10px_1fr]">
+                  <span>Fase</span>
+                  <span>:</span>
+                  <span>{{ resolvePhase(activeReport.class?.grade) }}</span>
+                </div>
+
+                <div class="grid grid-cols-[120px_10px_1fr]">
+                  <span>Sekolah</span>
+                  <span>:</span>
+                  <span>{{ resolvedSchool.schoolName }}</span>
+                </div>
+                <div class="grid grid-cols-[115px_10px_1fr]">
+                  <span>Semester</span>
+                  <span>:</span>
+                  <span class="capitalize">{{ activeReport.semester || '-' }}</span>
+                </div>
+
+                <div class="grid grid-cols-[120px_10px_1fr]">
+                  <span>Alamat</span>
+                  <span>:</span>
+                  <span>{{ activeReport.student?.address || '-' }}</span>
+                </div>
+                <div class="grid grid-cols-[115px_10px_1fr]">
+                  <span>Tahun Pelajaran</span>
+                  <span>:</span>
+                  <span>{{ activeReport.academicYear?.year || '-' }}</span>
+                </div>
               </div>
 
-              <div class="grid grid-cols-[122px_10px_1fr]">
-                <span>NISN</span>
-                <span>:</span>
-                <span class="font-mono">{{ activeReport.student?.nisn || '-' }}</span>
-              </div>
-              <div class="grid grid-cols-[110px_10px_1fr]">
-                <span>Fase</span>
-                <span>:</span>
-                <span>{{ resolvePhase(activeReport.class?.grade) }}</span>
-              </div>
-
-              <div class="grid grid-cols-[122px_10px_1fr]">
-                <span>Sekolah</span>
-                <span>:</span>
-                <span>{{ activeReport.school?.name || '-' }}</span>
-              </div>
-              <div class="grid grid-cols-[110px_10px_1fr]">
-                <span>Semester</span>
-                <span>:</span>
-                <span class="capitalize">{{ activeReport.semester || '-' }}</span>
-              </div>
-
-              <div class="grid grid-cols-[122px_10px_1fr]">
-                <span>Alamat</span>
-                <span>:</span>
-                <span>{{ activeReport.student?.address || '-' }}</span>
-              </div>
-              <div class="grid grid-cols-[110px_10px_1fr]">
-                <span>Tahun Pelajaran</span>
-                <span>:</span>
-                <span>{{ activeReport.academicYear?.year || '-' }}</span>
-              </div>
-            </div>
-
-            <table class="w-full border-collapse border border-neutral-800 text-[12px]">
-              <thead>
-                <tr class="rapor-thead bg-neutral-300 text-neutral-900">
-                  <th class="border border-neutral-800 px-2 py-1.5 w-11 text-center font-semibold">No</th>
-                  <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Mata Pelajaran</th>
-                  <th class="border border-neutral-800 px-2 py-1.5 w-20 text-center font-semibold">Nilai Akhir</th>
-                  <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Capaian Kompetensi</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(subj, idx) in activeReport.subjects || []" :key="subj.subjectId || idx">
-                  <td class="border border-neutral-800 px-2 py-1.5 text-center tabular-nums">{{ idx + 1 }}</td>
-                  <td class="border border-neutral-800 px-3 py-1.5">{{ subj.subjectName || subj.subjectCode || '-' }}</td>
-                  <td class="border border-neutral-800 px-2 py-1.5 text-center tabular-nums">{{ formatScore(subj.finalScore) }}</td>
-                  <td class="border border-neutral-800 px-3 py-1.5">{{ subj.description || '-' }}</td>
-                </tr>
-                <tr v-if="!activeReport.subjects || activeReport.subjects.length === 0">
-                  <td colspan="4" class="border border-neutral-800 px-3 py-3 text-center text-neutral-600">
-                    Belum ada rincian nilai mapel.
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <table class="w-full border-collapse border border-neutral-800 text-[12px]">
-              <thead>
-                <tr class="rapor-thead bg-neutral-300 text-neutral-900">
-                  <th class="border border-neutral-800 px-2 py-1.5 w-11 text-center font-semibold">No</th>
-                  <th class="border border-neutral-800 px-3 py-1.5 text-left w-1/3 font-semibold">Ekstrakurikuler</th>
-                  <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(ext, idx) in extracurricularRows" :key="idx">
-                  <td class="border border-neutral-800 px-2 py-1 text-center">{{ ext.no }}</td>
-                  <td class="border border-neutral-800 px-3 py-1">{{ ext.name }}</td>
-                  <td class="border border-neutral-800 px-3 py-1">{{ ext.note }}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <div class="grid grid-cols-2 gap-4 items-start">
-              <table class="w-full max-w-sm border-collapse border border-neutral-800 text-[12px]">
+              <!-- Tabel Nilai -->
+              <table class="w-full border-collapse border border-black text-[11px] bg-transparent">
                 <thead>
-                  <tr class="rapor-thead bg-neutral-300 text-neutral-900">
-                    <th colspan="2" class="border border-neutral-800 px-3 py-1 text-center font-semibold">
-                      Ketidakhadiran
-                    </th>
+                  <tr class="rapor-thead bg-slate-100 text-black">
+                    <th class="border border-black px-2 py-1.5 w-11 text-center font-semibold">No</th>
+                    <th class="border border-black px-3 py-1.5 text-left font-semibold">Mata Pelajaran</th>
+                    <th class="border border-black px-2 py-1.5 w-20 text-center font-semibold">Nilai Akhir</th>
+                    <th class="border border-black px-3 py-1.5 text-left font-semibold">Capaian Kompetensi</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td class="border border-neutral-800 px-3 py-1">Sakit</td>
-                    <td class="border border-neutral-800 px-3 py-1 text-center tabular-nums">
-                      {{ attSummary.sakit }} hari
-                    </td>
+                  <tr v-for="(subj, idx) in activeReport.subjects || []" :key="subj.subjectId || idx">
+                    <td class="border border-black px-2 py-1.5 text-center tabular-nums">{{ idx + 1 }}</td>
+                    <td class="border border-black px-3 py-1.5">{{ subj.subjectName || subj.subjectCode || '-' }}</td>
+                    <td class="border border-black px-2 py-1.5 text-center tabular-nums">{{ subj.finalScore ?? '-' }}</td>
+                    <td class="border border-black px-3 py-1.5">{{ subj.description || '-' }}</td>
                   </tr>
-                  <tr>
-                    <td class="border border-neutral-800 px-3 py-1">Izin</td>
-                    <td class="border border-neutral-800 px-3 py-1 text-center tabular-nums">
-                      {{ attSummary.izin }} hari
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="border border-neutral-800 px-3 py-1">Tanpa Keterangan</td>
-                    <td class="border border-neutral-800 px-3 py-1 text-center tabular-nums">
-                      {{ attSummary.alpa }} hari
+                  <tr v-if="!activeReport.subjects || activeReport.subjects.length === 0">
+                    <td colspan="4" class="border border-black px-3 py-3 text-center text-neutral-600">
+                      Belum ada rincian nilai mapel.
                     </td>
                   </tr>
                 </tbody>
               </table>
 
-              <div class="flex flex-col gap-1.5 text-[12px] pl-4">
-                <div>
-                  <span class="font-semibold">Tempat, Tanggal rapor: </span>
-                  <span>
-                    {{ activeReport.administration?.endorsementPlace || '-' }},
-                    {{ activeReport.administration?.endorsementDate || '-' }}
-                  </span>
-                </div>
-                <div class="border border-neutral-300 rounded p-2 bg-neutral-50">
-                  <span class="font-semibold block mb-0.5">Catatan Wali Kelas:</span>
-                  <span>{{ activeReport.homeroomNotes || '-' }}</span>
-                </div>
-                <div
-                  v-if="activeReport.promotionDecision"
-                  class="border border-neutral-800 rounded p-2 bg-neutral-100"
-                >
-                  <span class="font-semibold block mb-0.5">Keputusan:</span>
-                  <span>{{ promotionDecisionText }}</span>
+              <!-- Ketidakhadiran + Catatan & Keputusan Sejajar -->
+              <div class="grid grid-cols-[260px_1fr] gap-4 items-start">
+                <table class="w-full border-collapse border border-black text-[11px] bg-white">
+                  <thead>
+                    <tr class="rapor-thead bg-slate-100 text-black">
+                      <th colspan="2" class="border border-black px-3 py-1 text-center font-semibold">
+                        Ketidakhadiran
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="border border-black px-3 py-1">Sakit</td>
+                      <td class="border border-black px-3 py-1 text-center tabular-nums">
+                        {{ attSummary.sakit }} hari
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="border border-black px-3 py-1">Izin</td>
+                      <td class="border border-black px-3 py-1 text-center tabular-nums">
+                        {{ attSummary.izin }} hari
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="border border-black px-3 py-1">Tanpa Keterangan</td>
+                      <td class="border border-black px-3 py-1 text-center tabular-nums">
+                        {{ attSummary.alpa }} hari
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="flex flex-col gap-1.5 text-[11px]">
+                  <div class="text-right">
+                    <span class="font-semibold">Tempat, Tanggal rapor : </span>
+                    <span>
+                      {{ activeReport.administration?.endorsementPlace || '-' }},
+                      {{ activeReport.administration?.endorsementDate || '-' }}
+                    </span>
+                  </div>
+                  <div class="border border-black rounded px-3 py-1.5 bg-white">
+                    <span class="font-semibold block mb-0.5">Catatan Wali Kelas:</span>
+                    <span>{{ activeReport.homeroomNotes || '-' }}</span>
+                  </div>
+                  <div class="border border-black rounded px-3 py-1.5 bg-slate-50">
+                    <span class="font-semibold block mb-0.5">Keputusan :</span>
+                    <span>{{ promotionDecisionText }}</span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="pt-4 text-[12px] flex flex-col gap-5">
-              <div class="grid grid-cols-2 gap-6 text-center">
+            <!-- Blok Tanda Tangan -->
+            <div class="relative z-10 pt-8 text-[11px] flex flex-col gap-6 shrink-0">
+              <div class="grid grid-cols-2 gap-8 text-center">
                 <div class="flex flex-col items-center">
-                  <p class="mb-10">TTD Orang Tua Peserta Didik</p>
+                  <p class="mb-14 leading-tight">
+                    Mengetahui,<br />
+                    Orang Tua/Wali Peserta Didik
+                  </p>
                   <p class="font-medium underline">
-                    {{ activeReport.student?.parents?.fatherName || activeReport.student?.parents?.motherName || '..........................' }}
+                    {{ activeReport.student?.parents?.fatherName || activeReport.student?.parents?.motherName || activeReport.student?.guardian?.name || '..........................' }}
                   </p>
                 </div>
                 <div class="flex flex-col items-center">
-                  <p class="mb-10">TTD Wali Kelas</p>
+                  <p class="mb-14 leading-tight">Wali Kelas</p>
                   <p class="font-medium underline">{{ activeReport.homeroomTeacher?.name || '-' }}</p>
-                  <p class="text-[11px] text-neutral-600 font-mono">
+                  <p class="text-[10px] font-mono">
                     NIP. {{ activeReport.homeroomTeacher?.nip || '-' }}
                   </p>
                 </div>
               </div>
 
               <div class="flex flex-col items-center text-center">
-                <p class="mb-1">TTD Kepala Sekolah</p>
+                <p class="mb-2 leading-tight">
+                  Mengetahui,<br />
+                  {{ activeReport.administration?.principalTitle || 'Kepala Sekolah' }}
+                </p>
                 <img
                   v-if="activeReport.administration?.principalSignature"
-                  :src="activeReport.administration.principalSignature"
+                  :src="normalizeMediaUrl(activeReport.administration.principalSignature)"
                   alt="Tanda tangan Kepala Sekolah"
-                  class="h-10 object-contain mb-0.5"
+                  class="h-12 object-contain mb-1 mix-blend-multiply"
                 />
-                <div v-else class="h-8" />
+                <div v-else class="h-12" />
                 <p class="font-medium underline">{{ activeReport.administration?.principalName || '-' }}</p>
-                <p class="text-[11px] text-neutral-600 font-mono">
+                <p class="text-[10px] font-mono">
                   NIP. {{ activeReport.administration?.principalNip || '-' }}
                 </p>
               </div>
@@ -333,8 +369,11 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
 import { ShieldCheck, Award, Printer, Hourglass } from 'lucide-vue-next'
 import { getMyReportCards, getMyReportCardDetail } from '../../services/api/eRapor'
+
+const route = useRoute()
 
 const A4_WIDTH = 794
 
@@ -377,11 +416,98 @@ const selectedSemesterFilter = ref('')
 const loading = ref(true)
 const error = ref('')
 
-const extracurricularRows = [
-  { no: '1', name: 'Pramuka', note: '-' },
-  { no: '2', name: 'Jurnalistik', note: '-' },
-  { no: 'dst.', name: '', note: '' },
-]
+const schoolProfile = ref({
+  schoolName: '',
+  logo_sekolah: '',
+  logoPemda: '',
+  logoTutWuriHandayani: '',
+  kopBaris1: '',
+  kopBaris2: '',
+  alamatLengkap: '',
+  teleponEmailKop: '',
+})
+
+function normalizeMediaUrl(raw) {
+  const val = String(raw || '').trim()
+  if (!val) return ''
+  if (/^(https?:|data:|blob:)/i.test(val)) return val
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-ternant-v2.vercel.app'
+  return `${baseUrl}/${val.replace(/^\/+/, '')}`
+}
+
+function getActiveSlug() {
+  return String(route.params.schoolSlug || localStorage.getItem('sims_current_slug') || '').trim()
+}
+
+function mergeSchoolProfile(src) {
+  if (!src || typeof src !== 'object') return
+  const prev = schoolProfile.value
+  schoolProfile.value = {
+    schoolName: src.schoolName ?? src.name ?? prev.schoolName ?? '',
+    logo_sekolah: src.logo_sekolah ?? src.logoUrl ?? src.schoolLogo ?? prev.logo_sekolah ?? '',
+    logoPemda: src.logoPemda ?? src.logo_pemda ?? src.pemdaLogo ?? prev.logoPemda ?? '',
+    logoTutWuriHandayani:
+      src.logoTutWuriHandayani ?? src.logo_tut_wuri_handayani ?? src.tutWuriLogo ?? prev.logoTutWuriHandayani ?? '',
+    kopBaris1: src.kopBaris1 ?? src.kop_baris_1 ?? src.headerLine1 ?? prev.kopBaris1 ?? '',
+    kopBaris2: src.kopBaris2 ?? src.kop_baris_2 ?? src.headerLine2 ?? prev.kopBaris2 ?? '',
+    alamatLengkap: src.alamatLengkap ?? src.address ?? prev.alamatLengkap ?? '',
+    teleponEmailKop: src.teleponEmailKop ?? src.contactLine ?? prev.teleponEmailKop ?? '',
+  }
+}
+
+function loadCachedSchoolProfile() {
+  try {
+    const slug = getActiveSlug()
+    const keys = slug
+      ? [`sims_school_profile_${slug}`, `sims_school_settings_${slug}`, 'sims_school_profile']
+      : ['sims_school_profile']
+    for (const key of keys) {
+      const raw = localStorage.getItem(key)
+      if (!raw) continue
+      const parsed = JSON.parse(raw)
+      mergeSchoolProfile(parsed?.data || parsed?.school || parsed)
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function fetchSchoolProfileFromApi() {
+  const slug = getActiveSlug()
+  if (!slug) return
+  try {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://api-ternant-v2.vercel.app'
+    const sessionRaw = sessionStorage.getItem(`session:${slug}`)
+    const session = sessionRaw ? JSON.parse(sessionRaw) : null
+    const token = session?.accessToken || session?.token || ''
+    const res = await fetch(`${baseUrl}/api/v1/${encodeURIComponent(slug)}/school-profile`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    if (!res.ok) return
+    const json = await res.json().catch(() => null)
+    const data = json?.data || json
+    if (data) mergeSchoolProfile(data)
+  } catch {
+    // ignore if endpoint restricted to super_service
+  }
+}
+
+const resolvedSchool = computed(() => {
+  const s = activeReport.value?.school || {}
+  const cache = schoolProfile.value
+  return {
+    logoPemda: normalizeMediaUrl(s.logoPemda || s.logo_pemda || cache.logoPemda || ''),
+    logoSekolah: normalizeMediaUrl(s.logo_sekolah || s.logoUrl || cache.logo_sekolah || ''),
+    logoTutWuri: normalizeMediaUrl(
+      s.logoTutWuriHandayani || s.logo_tut_wuri_handayani || s.tutWuriLogo || cache.logoTutWuriHandayani || ''
+    ),
+    kopBaris1: s.kopBaris1 || cache.kopBaris1 || 'PEMERINTAH / YAYASAN',
+    kopBaris2: s.kopBaris2 || cache.kopBaris2 || 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
+    schoolName: s.schoolName || s.name || cache.schoolName || 'SEKOLAH',
+    alamatLengkap: s.alamatLengkap || s.address || cache.alamatLengkap || '',
+    teleponEmailKop: s.teleponEmailKop || s.contactLine || cache.teleponEmailKop || '',
+  }
+})
 
 const attSummary = computed(() => {
   const s = activeReport.value?.attendanceSummary
@@ -452,9 +578,12 @@ function formatPromotion(decision) {
 
 const promotionDecisionText = computed(() => {
   const decision = activeReport.value?.promotionDecision
-  if (!decision) return '-'
-  const label = formatPromotion(decision)
-  return `Berdasarkan pencapaian seluruh kompetensi, peserta didik ditetapkan: ${label.toUpperCase()}.`
+  if (!decision) return 'Belum ditetapkan oleh wali kelas.'
+  const raw = String(decision).trim().toLowerCase()
+  const target = activeReport.value?.promotedToGrade ? ` (${activeReport.value.promotedToGrade})` : ''
+  let label = formatPromotion(decision)
+  if (raw === 'promoted' || raw === 'naik' || raw === 'naik_kelas') label = `Naik Kelas${target}`
+  return `Keputusan: ${label.toUpperCase()}.`
 })
 
 function formatReportOption(rc) {
@@ -466,7 +595,11 @@ async function loadDetail(id) {
   if (!id) return
   try {
     const detail = await getMyReportCardDetail(id)
-    if (detail) activeReport.value = detail?.data || detail
+    const data = detail?.data || detail
+    if (data) {
+      activeReport.value = data
+      if (data.school) mergeSchoolProfile(data.school)
+    }
   } catch {
     activeReport.value = reportCards.value.find((r) => r.id === id) || null
   }
@@ -486,6 +619,7 @@ async function fetchReportCards() {
       const firstPublished = list.find((rc) => isPublishedCard(rc)) || list[0]
       selectedId.value = firstPublished.id
       activeReport.value = firstPublished
+      if (firstPublished.school) mergeSchoolProfile(firstPublished.school)
     } else {
       selectedId.value = ''
       activeReport.value = null
@@ -515,6 +649,8 @@ onMounted(() => {
     resizeObserver = new ResizeObserver(() => updatePaperScale())
   }
   window.addEventListener('resize', updatePaperScale)
+  loadCachedSchoolProfile()
+  fetchSchoolProfileFromApi()
   fetchReportCards()
 })
 
