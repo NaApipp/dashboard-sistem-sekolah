@@ -227,19 +227,22 @@ onMounted(loadExtra)
 
           <div
             v-if="reportCardStatusCounts.total > 0"
-            class="pt-3 border-t border-slate-200 grid grid-cols-3 gap-2 text-center"
+            class="pt-3 border-t border-slate-200 flex flex-col gap-2"
           >
-            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-              <p class="text-xs text-slate-500">Divalidasi</p>
-              <p class="font-mono font-semibold text-slate-900">{{ reportCardStatusCounts.validated }}</p>
-            </div>
-            <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
-              <p class="text-xs text-amber-800">Ke TU</p>
-              <p class="font-mono font-semibold text-amber-800">{{ reportCardStatusCounts.forwarded }}</p>
-            </div>
-            <div class="p-2.5 rounded-lg bg-green-50 border border-green-200">
-              <p class="text-xs text-green-800">Terbit</p>
-              <p class="font-mono font-semibold text-green-800">{{ reportCardStatusCounts.published }}</p>
+            <p class="text-xs font-medium text-slate-500">Ringkasan Status E-Rapor</p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="text-xs text-slate-500">E-Rapor Divalidasi</p>
+                <p class="font-mono font-semibold text-slate-900">{{ reportCardStatusCounts.validated }}</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+                <p class="text-xs text-amber-800">E-Rapor ke TU</p>
+                <p class="font-mono font-semibold text-amber-800">{{ reportCardStatusCounts.forwarded }}</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-green-50 border border-green-200">
+                <p class="text-xs text-green-800">E-Rapor Terbit</p>
+                <p class="font-mono font-semibold text-green-800">{{ reportCardStatusCounts.published }}</p>
+              </div>
             </div>
           </div>
         </article>
