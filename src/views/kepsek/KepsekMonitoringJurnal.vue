@@ -238,13 +238,13 @@ onBeforeUnmount(() => {
         >
           Muat Ulang
         </button>
-        <button
+        <!-- <button
           type="button"
           class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium shadow-sm hover:bg-blue-700 cursor-pointer"
           @click="printPage"
         >
           Cetak Rekap
-        </button>
+        </button> -->
       </div>
     </header>
 
