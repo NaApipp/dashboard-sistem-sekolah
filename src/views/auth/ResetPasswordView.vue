@@ -33,12 +33,18 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { http, getActiveSchoolSlug, clearSession } from '../../services/http'
+import { computed, reactive, ref } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import { useAuthStore } from '../../stores/auth'
+import { http, getActiveSchoolSlug } from '../../services/http'
 
 const router = useRouter()
-const slug = getActiveSchoolSlug()
+const route = useRoute()
+const auth = useAuthStore()
+const slug = computed(() => {
+  const raw = route.params.schoolSlug
+  return (Array.isArray(raw) ? raw[0] : raw) || getActiveSchoolSlug()
+})
 
 const form = reactive({
   currentPassword: '',
@@ -67,10 +73,11 @@ async function handleSubmit() {
     })
 
     success.value = true
-    clearSession(slug)
+    const activeSlug = slug.value
+    auth.clearAuthState(activeSlug)
     setTimeout(() => {
-      router.push(`/${slug}/auth/login`)
-    }, 2000)
+      router.replace(`/${activeSlug}/auth/login`)
+    }, 1500)
   } catch (err) {
     errorMessage.value = err.message || 'Gagal memperbarui kata sandi.'
   } finally {

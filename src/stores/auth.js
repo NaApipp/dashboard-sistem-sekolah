@@ -136,6 +136,13 @@ export const useAuthStore = defineStore('auth', () => {
     return user.value
   }
 
+  function clearAuthState(slug = getActiveSchoolSlug()) {
+    token.value = null
+    refreshToken.value = null
+    user.value = null
+    clearSession(slug)
+  }
+
   async function logout() {
     if (userRole.value === 'super_service' || isSuperServicePath()) {
       try {
@@ -199,6 +206,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     loginSuperService,
     logout,
+    clearAuthState,
     getDashboardRouteForRole
   }
 })
