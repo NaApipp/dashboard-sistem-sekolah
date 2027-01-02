@@ -4,11 +4,7 @@
       <!-- macOS Window Title Bar -->
       <div class="px-5 py-3 bg-surface-subtle/60 border-b border-border flex items-center justify-between gap-4">
         <div class="flex items-center gap-4 min-w-0">
-          <div class="flex items-center gap-2 shrink-0" aria-hidden="true">
-            <span class="w-3 h-3 rounded-full bg-macos-close"></span>
-            <span class="w-3 h-3 rounded-full bg-macos-minimize"></span>
-            <span class="w-3 h-3 rounded-full bg-macos-maximize"></span>
-          </div>
+          
           <span class="font-label text-label-md text-text-primary truncate">
             SIMS Service — <span class="font-normal text-text-secondary">Super Service Console</span>
           </span>
