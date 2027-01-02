@@ -33,21 +33,6 @@
       </article>
     </section>
 
-    <!-- Catatan Pengajuan Izin (Read-Only API Info) -->
-    <section class="bg-surface border border-border rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="flex items-start gap-3">
-        <Info class="w-5 h-5 text-primary shrink-0 mt-0.5" />
-        <div>
-          <h2 class="font-headline text-title-md text-text-primary">Pengajuan Izin / Sakit Online</h2>
-          <p class="font-body text-body-sm text-text-secondary mt-0.5">
-            Pada API backend saat ini, pencatatan dan koreksi absensi (Hadir, Izin, Sakit, Alpa) hanya dapat dilakukan oleh Wali Kelas atau Admin Sekolah. Silakan hubungi Wali Kelas untuk mengajukan izin atau sakit.
-          </p>
-        </div>
-      </div>
-      <span class="px-3 py-1 rounded-full bg-warning-soft text-on-warning-soft font-label text-label-sm shrink-0 self-start sm:self-center">
-        Belum Tersedia di API
-      </span>
-    </section>
 
     <!-- Filter Riwayat -->
     <section class="bg-surface border border-border rounded-2xl p-4 shadow-sm flex flex-wrap items-end gap-3">

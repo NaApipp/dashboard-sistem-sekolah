@@ -33,7 +33,7 @@
         </nav>
       </header>
 
-=      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
+      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[680px]">
         <aside class="lg:col-span-5 bg-secondary text-on-secondary p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
           <div class="space-y-6">
             <div class="flex items-center gap-3">
