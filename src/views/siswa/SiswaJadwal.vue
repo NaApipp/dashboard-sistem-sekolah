@@ -17,14 +17,6 @@
           <option value="ganjil">Ganjil</option>
           <option value="genap">Genap</option>
         </select>
-        <button
-          type="button"
-          @click="printSchedule"
-          class="px-3.5 py-1.5 rounded-full bg-primary hover:bg-blue-700 text-on-primary font-label text-label-sm cursor-pointer flex items-center gap-1.5 shrink-0"
-        >
-          <Printer class="w-4 h-4" />
-          <span>Cetak</span>
-        </button>
       </div>
     </div>
 
