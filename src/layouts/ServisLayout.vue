@@ -189,8 +189,8 @@ const operasiNavItems = computed(() => [
   { name: 'Sekolah', path: '/super-service/sekolah', icon: Building2 },
   { name: 'Monitoring Akun', path: '/super-service/monitoring-akun', icon: MonitorCheck },
   { name: 'Buat Admin & Visi-Misi', path: '/super-service/buat-admin-kop', icon: FilePlus2 },
-  { name: 'Fitur & Paket', path: '/super-service/paket', icon: SlidersHorizontal },
-  { name: 'Akun Superadmin', path: '/super-service/superadmin', icon: ShieldCheck },
+  // { name: 'Fitur & Paket', path: '/super-service/paket', icon: SlidersHorizontal },
+  // { name: 'Akun Superadmin', path: '/super-service/superadmin', icon: ShieldCheck },
 ])
 
 const keamananNavItems = [
