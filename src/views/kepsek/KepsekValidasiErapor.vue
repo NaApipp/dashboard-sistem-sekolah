@@ -201,15 +201,6 @@ onMounted(() => {
           • Pantau status validasi wali kelas hingga terbit ke siswa
         </p>
       </div>
-      <div class="flex items-center gap-2.5">
-        <button
-          type="button"
-          class="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium shadow-sm hover:bg-blue-700 cursor-pointer"
-          @click="settingsOpen = true"
-        >
-          Pengaturan Pengesahan
-        </button>
-      </div>
     </header>
 
     <section aria-label="Ringkasan Validasi Rapor" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
