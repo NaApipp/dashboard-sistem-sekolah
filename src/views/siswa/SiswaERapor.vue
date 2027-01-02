@@ -1,7 +1,7 @@
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-5 print:block print:gap-0">
     <!-- Action Header -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
       <div>
         <h1 class="font-headline text-headline-md text-text-primary">E-Rapor Digital</h1>
         <p class="font-body text-body-sm text-text-secondary">
@@ -31,18 +31,28 @@
             {{ formatReportOption(rc) }}
           </option>
         </select>
+
+        <button
+          v-if="activeReport && isPublished"
+          type="button"
+          @click="triggerBrowserPrint"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary hover:bg-blue-700 text-on-primary font-label text-label-sm cursor-pointer"
+        >
+          <Printer class="w-4 h-4" aria-hidden="true" />
+          <span>Cetak E-Rapor</span>
+        </button>
       </div>
     </div>
 
     <!-- Loading -->
-    <div v-if="loading" class="bg-surface border border-border rounded-2xl p-12 text-center font-body text-body-sm text-text-secondary">
+    <div v-if="loading" class="bg-surface border border-border rounded-2xl p-12 text-center font-body text-body-sm text-text-secondary print:hidden">
       Memuat E-Rapor...
     </div>
 
     <!-- Error -->
     <div
       v-else-if="error"
-      class="bg-surface border border-error/30 rounded-2xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      class="bg-surface border border-error/30 rounded-2xl p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden"
     >
       <div>
         <p class="font-headline text-title-md text-error">Gagal Memuat E-Rapor</p>
@@ -60,19 +70,19 @@
     <!-- Empty State -->
     <div
       v-else-if="!activeReport"
-      class="bg-surface border border-dashed border-border rounded-2xl p-12 text-center flex flex-col items-center gap-3"
+      class="bg-surface border border-dashed border-border rounded-2xl p-12 text-center flex flex-col items-center gap-3 print:hidden"
     >
       <Award class="w-10 h-10 text-text-muted" />
       <h2 class="font-headline text-title-lg text-text-primary">Belum Ada E-Rapor Diterbitkan</h2>
       <p class="font-body text-body-sm text-text-secondary max-w-md">
-        E-Rapor akan muncul di halaman ini setelah seluruh nilai divalidasi dan diterbitkan oleh Wali Kelas.
+        E-Rapor akan muncul di halaman ini setelah seluruh nilai divalidasi Wali Kelas dan diterbitkan oleh Tata Usaha.
       </p>
     </div>
 
     <!-- Active Report Card -->
     <template v-else>
       <!-- Status & KPI Ringkasan -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      <section v-if="isPublished" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 print:hidden">
         <article class="bg-secondary text-on-secondary rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col justify-between gap-0.5 sm:gap-1 min-w-0">
           <span class="font-label text-[11px] sm:text-label-sm text-slate-300 truncate">Rata-rata Nilai</span>
           <span class="font-headline text-xl sm:text-headline-md text-on-secondary tabular-nums leading-tight">
@@ -115,12 +125,12 @@
       </section>
 
       <!-- Lembar Laporan Hasil Belajar A4 (Skala proporsional di mobile, struktur sama dengan desktop) -->
-      <section ref="paperContainerRef" class="w-full overflow-hidden flex justify-center">
-        <div :style="scalerBoxStyle" class="shrink-0">
+      <section v-if="isPublished" ref="paperContainerRef" class="w-full overflow-hidden flex justify-center">
+        <div :style="scalerBoxStyle" class="shrink-0 print:w-full">
           <div
             ref="paperSheetRef"
             :style="paperSheetStyle"
-            class="bg-white text-black border border-neutral-300 rounded-xl shadow-sm p-7 flex flex-col gap-4 text-[12px] leading-snug text-neutral-900"
+            class="rapor-print-area bg-white text-black border border-neutral-300 rounded-xl shadow-sm p-7 flex flex-col gap-4 text-[12px] leading-snug text-neutral-900 print:border-0 print:shadow-none print:rounded-none print:p-0 print:text-[11px] print:leading-snug print:gap-3"
           >
             <div class="grid grid-cols-2 gap-x-8 gap-y-1 text-[12px]">
               <div class="grid grid-cols-[122px_10px_1fr]">
@@ -170,7 +180,7 @@
 
             <table class="w-full border-collapse border border-neutral-800 text-[12px]">
               <thead>
-                <tr class="bg-neutral-300 text-neutral-900">
+                <tr class="rapor-thead bg-neutral-300 text-neutral-900">
                   <th class="border border-neutral-800 px-2 py-1.5 w-11 text-center font-semibold">No</th>
                   <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Mata Pelajaran</th>
                   <th class="border border-neutral-800 px-2 py-1.5 w-20 text-center font-semibold">Nilai Akhir</th>
@@ -194,7 +204,7 @@
 
             <table class="w-full border-collapse border border-neutral-800 text-[12px]">
               <thead>
-                <tr class="bg-neutral-300 text-neutral-900">
+                <tr class="rapor-thead bg-neutral-300 text-neutral-900">
                   <th class="border border-neutral-800 px-2 py-1.5 w-11 text-center font-semibold">No</th>
                   <th class="border border-neutral-800 px-3 py-1.5 text-left w-1/3 font-semibold">Ekstrakurikuler</th>
                   <th class="border border-neutral-800 px-3 py-1.5 text-left font-semibold">Keterangan</th>
@@ -212,7 +222,7 @@
             <div class="grid grid-cols-2 gap-4 items-start">
               <table class="w-full max-w-sm border-collapse border border-neutral-800 text-[12px]">
                 <thead>
-                  <tr class="bg-neutral-300 text-neutral-900">
+                  <tr class="rapor-thead bg-neutral-300 text-neutral-900">
                     <th colspan="2" class="border border-neutral-800 px-3 py-1 text-center font-semibold">
                       Ketidakhadiran
                     </th>
@@ -297,14 +307,34 @@
           </div>
         </div>
       </section>
+
+      <!-- Status: Belum diterbitkan TU -->
+      <div
+        v-else
+        class="bg-surface border border-dashed border-border rounded-2xl p-gutter-lg flex flex-col items-center text-center gap-3 print:hidden"
+      >
+        <Hourglass class="w-10 h-10 text-text-muted" />
+        <h2 class="font-headline text-title-lg text-text-primary">E-Rapor Belum Diterbitkan</h2>
+        <p class="font-body text-body-sm text-text-secondary max-w-md">
+          E-Rapor Anda untuk {{ activeReport.class?.name || 'kelas ini' }} —
+          {{ activeReport.academicYear?.year || '-' }} (Semester
+          {{ activeReport.semester || '-' }}) saat ini berstatus
+          <span class="font-semibold text-text-primary">{{ formatStatus(activeReport.status) }}</span
+          >. Rapor masih dalam proses dan menunggu penerbitan oleh Tata Usaha.
+        </p>
+        <p class="font-body text-body-sm text-text-muted">
+          Detail nilai, ekstrakurikuler, rekap kehadiran, dan catatan wali kelas akan tersedia
+          setelah E-Rapor diterbitkan.
+        </p>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { ShieldCheck, Award } from 'lucide-vue-next'
-import { getStudentReportCards, getStudentReportCardDetail } from '../../services/api/siswaPortal'
+import { ShieldCheck, Award, Printer, Hourglass } from 'lucide-vue-next'
+import { getMyReportCards, getMyReportCardDetail } from '../../services/api/eRapor'
 
 const A4_WIDTH = 794
 
@@ -392,10 +422,22 @@ function formatDate(val) {
 }
 
 function formatStatus(status) {
-  if (status === 'published') return 'Diterbitkan'
-  if (status === 'forwarded_to_tu') return 'Diteruskan ke TU'
-  if (status === 'validated') return 'Divalidasi'
+  const s = String(status || '').trim().toLowerCase()
+  if (s === 'published') return 'Sudah Diterbitkan'
+  if (s === 'forwarded_to_tu' || s === 'forwarded') return 'Diteruskan ke TU'
+  if (s === 'validated') return 'Divalidasi'
   return status || '-'
+}
+
+function isPublishedCard(rc) {
+  return String(rc?.status || '').trim().toLowerCase() === 'published'
+}
+
+const isPublished = computed(() => isPublishedCard(activeReport.value))
+
+function triggerBrowserPrint() {
+  if (!isPublished.value) return
+  window.print()
 }
 
 function formatPromotion(decision) {
@@ -423,7 +465,7 @@ function formatReportOption(rc) {
 async function loadDetail(id) {
   if (!id) return
   try {
-    const detail = await getStudentReportCardDetail(id)
+    const detail = await getMyReportCardDetail(id)
     if (detail) activeReport.value = detail?.data || detail
   } catch {
     activeReport.value = reportCards.value.find((r) => r.id === id) || null
@@ -436,12 +478,14 @@ async function fetchReportCards() {
   try {
     const params = {}
     if (selectedSemesterFilter.value) params.semester = selectedSemesterFilter.value
-    const res = await getStudentReportCards(params)
+    const res = await getMyReportCards(params)
     const list = Array.isArray(res) ? res : res?.data || []
     reportCards.value = list
     if (list.length > 0) {
-      selectedId.value = list[0].id
-      activeReport.value = list[0]
+      // Prioritaskan rapor yang sudah diterbitkan TU sebagai tampilan awal
+      const firstPublished = list.find((rc) => isPublishedCard(rc)) || list[0]
+      selectedId.value = firstPublished.id
+      activeReport.value = firstPublished
     } else {
       selectedId.value = ''
       activeReport.value = null
@@ -479,3 +523,23 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', updatePaperScale)
 })
 </script>
+
+<style scoped>
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  .rapor-thead {
+    background-color: #d4d4d4 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .rapor-print-area {
+    transform: none !important;
+    width: 100% !important;
+  }
+}
+</style>

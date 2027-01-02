@@ -418,15 +418,16 @@ async function submitAttendance() {
 
   try {
     let izinCount = 0
+    // Catatan izin hanya disimpan di state lokal (fallback aman) karena
+    // skema POST /attendances hanya menerima { studentId, status }.
+    const savedPermissionNotes = {}
     const records = students.value.map((s) => {
       const sId = s.id || s.studentId
       const rec = attendanceMap[sId] || { status: 'hadir', note: '' }
       if (rec.status === 'izin') {
         izinCount += 1
-        return {
-          studentId: sId,
-          status: 'izin',
-          note: rec.note.trim(),
+        if (rec.note?.trim()) {
+          savedPermissionNotes[sId] = rec.note.trim()
         }
       }
       return {

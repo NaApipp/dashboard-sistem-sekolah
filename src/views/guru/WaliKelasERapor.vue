@@ -530,9 +530,10 @@ const extracurricularRows = [
 const statusCounts = computed(() => {
   const c = { validated: 0, forwarded: 0, published: 0 }
   reportCards.value.forEach((r) => {
-    if (r.status === 'published') c.published += 1
-    else if (r.status === 'forwarded_to_tu') c.forwarded += 1
-    else if (r.status === 'validated') c.validated += 1
+    const st = String(r.status || '').trim().toLowerCase()
+    if (st === 'published') c.published += 1
+    else if (st === 'forwarded_to_tu' || st === 'forwarded') c.forwarded += 1
+    else if (st === 'validated') c.validated += 1
   })
   return c
 })
@@ -550,7 +551,8 @@ function getDraft(rc) {
 }
 
 function isCardLocked(rc) {
-  return rc?.status === 'forwarded_to_tu' || rc?.status === 'published'
+  const s = String(rc?.status || '').trim().toLowerCase()
+  return s === 'forwarded_to_tu' || s === 'forwarded' || s === 'published'
 }
 
 const unlockedCards = computed(() => reportCards.value.filter((rc) => !isCardLocked(rc)))
@@ -576,9 +578,10 @@ function formatScore(v) {
 }
 
 function formatStatus(st) {
-  if (st === 'published') return 'Diterbitkan'
-  if (st === 'forwarded_to_tu') return 'Diteruskan ke TU'
-  if (st === 'validated') return 'Divalidasi'
+  const s = String(st || '').trim().toLowerCase()
+  if (s === 'published') return 'Sudah Diterbitkan'
+  if (s === 'forwarded_to_tu' || s === 'forwarded') return 'Diteruskan ke TU'
+  if (s === 'validated') return 'Divalidasi'
   return st || '-'
 }
 
@@ -644,8 +647,9 @@ function triggerBrowserPrint() {
 }
 
 function statusBadge(st) {
-  if (st === 'published') return 'bg-success-soft text-on-success-soft'
-  if (st === 'forwarded_to_tu') return 'bg-warning-soft text-on-warning-soft'
+  const s = String(st || '').trim().toLowerCase()
+  if (s === 'published') return 'bg-success-soft text-on-success-soft'
+  if (s === 'forwarded_to_tu' || s === 'forwarded') return 'bg-warning-soft text-on-warning-soft'
   return 'bg-primary-soft text-on-primary-soft'
 }
 

@@ -113,6 +113,10 @@ export function getMyReportCards(params = {}) {
   return http(`/report-cards/my${toQueryString(params)}`)
 }
 
+export function getMyReportCardDetail(id) {
+  return http(`/report-cards/${id}`)
+}
+
 export function getReportCardById(id) {
   return http(`/report-cards/${id}`)
 }

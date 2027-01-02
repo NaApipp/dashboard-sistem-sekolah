@@ -130,10 +130,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, inject, onMounted } from 'vue'
 import { SendHorizontal } from 'lucide-vue-next'
 import { getKelasList, getClassStudents } from '../../services/api/kelas'
 import { createGrade } from '../../services/api/grade'
+import { getTeacherAcademicYears, getTeacherSubjects, getTeacherSchedules } from '../../services/api/guru'
 
 const rows = ref([])
 const saving = ref(false)
@@ -145,15 +146,24 @@ const selectedClassId = ref('')
 const selectedSubjectId = ref('')
 const semester = ref('ganjil')
 
+const guruContext = inject('guruContext', null)
+
 const classes = ref([])
-const subjects = ref([
-  { id: 'mtk', name: 'Matematika' },
-  { id: 'bind', name: 'Bahasa Indonesia' },
-  { id: 'bing', name: 'Bahasa Inggris' },
-  { id: 'ipa', name: 'Ilmu Pengetahuan Alam' },
-  { id: 'ips', name: 'Ilmu Pengetahuan Sosial' }
-])
-const activeAcademicYear = ref({ year: '2025/2026' })
+const subjects = ref([])
+const activeAcademicYear = ref(null)
+
+const GRADE_TYPES = ['tugas', 'uts', 'uas']
+
+function normalizeList(res) {
+  if (Array.isArray(res)) return res
+  if (Array.isArray(res?.data)) return res.data
+  if (Array.isArray(res?.items)) return res.items
+  return []
+}
+
+function isObjectId(id) {
+  return typeof id === 'string' && /^[0-9a-fA-F]{24}$/.test(id)
+}
 
 const classAverageText = computed(() => {
   if (!rows.value || rows.value.length === 0) return '-'
@@ -220,20 +230,36 @@ async function loadGrades() {
 async function saveAllGrades() {
   saving.value = true
   try {
+    const subjectId = selectedSubjectId.value
+    if (!isObjectId(subjectId)) {
+      throw new Error('Pilih mata pelajaran yang valid terlebih dahulu (ID mapel tidak valid).')
+    }
+
+    const academicYearId = activeAcademicYear.value?.id || activeAcademicYear.value?._id
+    if (!academicYearId) {
+      throw new Error('Tahun ajaran aktif tidak ditemukan. Muat ulang halaman lalu coba lagi.')
+    }
+
     for (const s of rows.value) {
-      await createGrade({
-        studentId: s.id,
-        tugas: s.tugas,
-        uts: s.uts,
-        uas: s.uas,
-        description: s.description,
-        subjectId: selectedSubjectId.value,
-        semester: semester.value
-      })
+      for (const type of GRADE_TYPES) {
+        const raw = s[type]
+        if (raw === '' || raw === null || raw === undefined) continue
+        const score = Number(raw)
+        if (Number.isNaN(score)) continue
+
+        await createGrade({
+          studentId: s.id,
+          subjectId,
+          academicYearId,
+          type, // "tugas" | "uts" | "uas"
+          score, // number
+          semester: semester.value
+        })
+      }
     }
     alert('Nilai mata pelajaran berhasil disimpan.')
   } catch (err) {
-    alert('Gagal menyimpan nilai: ' + err.message)
+    alert('Gagal menyimpan nilai: ' + (err.message || 'kesalahan tidak diketahui'))
   } finally {
     saving.value = false
   }
@@ -252,7 +278,57 @@ async function submitToHomeroom() {
 }
 
 onMounted(async () => {
+  loading.value = true
   try {
+    // Ambil tahun ajaran aktif & mapel dari context layout (jika ada), fallback ke API
+    if (guruContext?.activeAcademicYear?.value) {
+      activeAcademicYear.value = guruContext.activeAcademicYear.value
+    } else {
+      try {
+        const ayList = normalizeList(await getTeacherAcademicYears())
+        activeAcademicYear.value = ayList.find((a) => a.isActive) || ayList[0] || null
+      } catch { /* biarkan null, divalidasi saat simpan */ }
+    }
+
+    // 1) Coba dari context layout (sudah dimuat oleh GuruLayout)
+    let subjectList = guruContext?.subjects?.value?.length
+      ? normalizeList(guruContext.subjects.value)
+      : []
+
+    // 2) Fallback: API /subjects (response fleksibel)
+    if (!subjectList.length) {
+      try {
+        subjectList = normalizeList(await getTeacherSubjects())
+      } catch { /* biarkan kosong, lanjut fallback */ }
+    }
+
+    subjects.value = subjectList
+      .map((s) => ({
+        id: s.id || s._id || s.subjectId,
+        name: s.name || s.nama || s.subjectName || '-'
+      }))
+      .filter((s) => isObjectId(s.id))
+
+    // 3) Fallback terakhir: daftar mapel unik dari jadwal mengajar guru
+    if (!subjects.value.length) {
+      try {
+        const schedList = guruContext?.schedules?.value?.length
+          ? normalizeList(guruContext.schedules.value)
+          : normalizeList(await getTeacherSchedules())
+        const seen = new Set()
+        const fromSchedules = []
+        for (const sch of schedList) {
+          const subj = sch.subject || {}
+          const id = subj.id || subj._id || sch.subjectId || sch.subject_id
+          const name = subj.name || subj.nama || subj.subjectName || sch.subjectName || '-'
+          if (!isObjectId(id) || seen.has(id)) continue
+          seen.add(id)
+          fromSchedules.push({ id, name })
+        }
+        subjects.value = fromSchedules
+      } catch { /* biarkan kosong */ }
+    }
+
     const resClasses = await getKelasList()
     classes.value = resClasses.data || resClasses.items || resClasses || []
     if (classes.value.length > 0) {
@@ -261,7 +337,7 @@ onMounted(async () => {
       await loadData()
     }
   } catch (err) {
-    error.value = err.message || 'Gagal memuat daftar kelas.'
+    error.value = err.message || 'Gagal memuat data awal.'
   } finally {
     loading.value = false
   }

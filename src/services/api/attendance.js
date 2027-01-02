@@ -12,15 +12,10 @@ export async function createAttendance(data) {
     classId: data.classId,
     date: data.date,
     records: Array.isArray(data.records)
-      ? data.records.map((rec) => {
-          const item = {
-            studentId: rec.studentId,
-            status: rec.status,
-          }
-          const note = typeof rec.note === 'string' ? rec.note.trim() : ''
-          if (note) item.note = note
-          return item
-        })
+      ? data.records.map((rec) => ({
+          studentId: rec.studentId,
+          status: rec.status,
+        }))
       : [],
   }
   return await http('/attendances', { method: 'POST', body: JSON.stringify(payload) })
