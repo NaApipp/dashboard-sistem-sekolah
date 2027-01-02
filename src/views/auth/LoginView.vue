@@ -37,12 +37,20 @@
         <aside class="lg:col-span-5 bg-secondary text-on-secondary p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
           <div class="space-y-6">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0 font-bold">
-                🎓
+              <div class="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center shadow-sm shrink-0 font-bold overflow-hidden border border-slate-700/60">
+                <img
+                  v-if="schoolProfile.logo_sekolah"
+                  :src="schoolProfile.logo_sekolah"
+                  :alt="`Logo ${displaySchoolName}`"
+                  class="w-full h-full object-contain bg-white p-1"
+                />
+                <span v-else>🎓</span>
               </div>
-              <div>
-                <p class="font-headline text-title-md text-on-secondary leading-tight">{{ schoolName }}</p>
-                <p class="text-body-sm text-slate-300">Sistem Informasi Manajemen Sekolah</p>
+              <div class="min-w-0">
+                <p class="font-headline text-title-md text-on-secondary leading-tight truncate">{{ displaySchoolName }}</p>
+                <p class="text-body-sm text-slate-300 truncate">
+                  {{ schoolProfile.npsn ? `NPSN ${schoolProfile.npsn} • ` : '' }}Sistem Informasi Manajemen Sekolah
+                </p>
               </div>
             </div>
 
@@ -53,6 +61,30 @@
               <h1 class="font-headline text-title-lg text-on-secondary leading-snug">
                 Portal Manajemen dan Akademik Multi-Tenant Sekolah Terintegrasi.
               </h1>
+              <p v-if="schoolProfile.alamatLengkap" class="text-body-sm text-slate-300 leading-relaxed">
+                {{ schoolProfile.alamatLengkap }}
+              </p>
+            </div>
+
+            <!-- Visi & Misi Sekolah dari GET /public/school-profile -->
+            <div v-if="profileLoading" class="space-y-2 pt-2">
+              <div class="h-4 w-24 bg-slate-800 rounded animate-pulse"></div>
+              <div class="h-14 w-full bg-slate-800/70 rounded-xl animate-pulse"></div>
+            </div>
+            <div
+              v-else-if="schoolProfile.visi || misiList.length > 0"
+              class="rounded-xl bg-slate-800/70 border border-slate-700/80 p-4 space-y-3"
+            >
+              <div v-if="schoolProfile.visi" class="space-y-1">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-accent">Visi Sekolah</p>
+                <p class="text-body-sm text-slate-100 leading-relaxed">{{ schoolProfile.visi }}</p>
+              </div>
+              <div v-if="misiList.length > 0" class="space-y-1.5" :class="schoolProfile.visi ? 'pt-2 border-t border-slate-700/80' : ''">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-accent">Misi Sekolah</p>
+                <ul class="space-y-1 text-body-sm text-slate-200 list-disc pl-4">
+                  <li v-for="(item, idx) in misiList" :key="idx" class="leading-relaxed">{{ item }}</li>
+                </ul>
+              </div>
             </div>
           </div>
 
@@ -136,16 +168,61 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed } from 'vue'
+import { reactive, ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import { tenantPath } from '../../router/tenant'
+import { http } from '../../services/http'
 
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 
-const schoolName = computed(() => auth.schoolName)
+const profileLoading = ref(false)
+const schoolProfile = ref({
+  schoolName: '',
+  npsn: '',
+  logo_sekolah: '',
+  visi: '',
+  misi: [],
+  alamatLengkap: '',
+})
+
+const displaySchoolName = computed(() => schoolProfile.value.schoolName || auth.schoolName)
+const misiList = computed(() => {
+  const m = schoolProfile.value.misi
+  if (Array.isArray(m)) return m.map((s) => String(s || '').trim()).filter(Boolean)
+  if (typeof m === 'string') return m.split('\n').map((s) => s.trim()).filter(Boolean)
+  return []
+})
+
+async function fetchPublicSchoolProfile() {
+  profileLoading.value = true
+  try {
+    const data = await http('/public/school-profile')
+    if (data && typeof data === 'object') {
+      schoolProfile.value = {
+        schoolName: data.schoolName || '',
+        npsn: data.npsn || '',
+        logo_sekolah: data.logo_sekolah || '',
+        visi: data.visi || '',
+        misi: data.misi || [],
+        alamatLengkap: data.alamatLengkap || '',
+      }
+      if (data.schoolName) {
+        document.title = `Masuk — ${data.schoolName} | SIMS`
+      }
+    }
+  } catch {
+    // Tetap tampilkan halaman login dengan fallback nama sekolah dari slug jika profil belum diisi
+  } finally {
+    profileLoading.value = false
+  }
+}
+
+onMounted(() => {
+  fetchPublicSchoolProfile()
+})
 
 const form = reactive({
   identifier: '',
