@@ -42,7 +42,6 @@
             <option value="all">Semua Status</option>
             <option value="paid">Paid (Aktif)</option>
             <option value="trial">Trial</option>
-            <option value="unpaid">Unpaid</option>
             <option value="inactive">Inactive</option>
           </select>
         </div>
@@ -100,7 +99,18 @@
                 <div class="font-mono text-[11px] text-text-secondary mt-0.5">ID: {{ school.id }}</div>
               </td>
               <td class="py-4 px-4 font-mono text-mono-sm text-primary whitespace-nowrap">
-                {{ school.schoolSlug }}
+                <div class="inline-flex items-center gap-2">
+                  <span>{{ school.schoolSlug }}</span>
+                  <button
+                    @click="copyLoginUrl(school.schoolSlug)"
+                    type="button"
+                    :title="`Salin ${buildLoginUrl(school.schoolSlug)}`"
+                    class="p-1 rounded-md border border-border bg-surface hover:bg-surface-subtle text-text-secondary hover:text-primary transition-colors cursor-pointer"
+                  >
+                    <Check v-if="copiedSlug === school.schoolSlug" class="w-3.5 h-3.5 text-success" />
+                    <Copy v-else class="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </td>
               <td class="py-4 px-4 font-mono text-mono-sm text-text-secondary whitespace-nowrap">
                 {{ school.dbName || '-' }}
@@ -167,7 +177,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { getSuperServiceSchoolsPaged } from '../../services/api/superService'
-import { Search, RefreshCw, X } from 'lucide-vue-next'
+import { Search, RefreshCw, X, Copy, Check } from 'lucide-vue-next'
 
 const schools = ref([])
 const loading = ref(false)
@@ -177,6 +187,22 @@ const statusFilter = ref('all')
 const page = ref(1)
 const limit = ref(50)
 const totalCount = ref(0)
+const copiedSlug = ref('')
+let copyTimer = null
+
+function buildLoginUrl(schoolSlug) {
+  return `${window.location.origin}/${schoolSlug}/auth/login`
+}
+
+function copyLoginUrl(schoolSlug) {
+  if (!schoolSlug) return
+  navigator.clipboard?.writeText(buildLoginUrl(schoolSlug))
+  copiedSlug.value = schoolSlug
+  clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    copiedSlug.value = ''
+  }, 1500)
+}
 
 const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / limit.value)))
 
