@@ -116,9 +116,6 @@
         <div class="flex items-start justify-between gap-4 mb-6">
           <div>
             <h2 class="font-display text-title-lg text-text-primary">Distribusi Status Tenant</h2>
-            <p class="font-body text-body-sm text-text-secondary mt-0.5">
-              Ringkasan langsung dari endpoint <span class="font-mono">GET /api/v1/super-service/schools</span>
-            </p>
           </div>
           <span class="px-2.5 py-1 rounded-md bg-accent-soft text-on-accent-soft font-label text-label-sm shrink-0">
             Live DB
